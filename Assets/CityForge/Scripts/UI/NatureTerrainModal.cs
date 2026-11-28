@@ -7,9 +7,19 @@ namespace CityForge.UI
     public sealed partial class NatureToolPopup
     {
         RectTransform terrainModal;
+        Button terrainUpdateButton;
+        bool terrainUpdatePending,terrainUpdateRunning;
+        public void SetTerrainUpdateState(bool pending,bool running)
+        {
+            terrainUpdatePending=pending;terrainUpdateRunning=running;
+            if(!terrainUpdateButton)return;
+            terrainUpdateButton.image.sprite=pending?ZoneModalArtwork.Gold:ZoneModalArtwork.Dark;
+            terrainUpdateButton.interactable=!running;
+        }
         readonly TerraformBrushSettings terrainSettings=new();
         public event Action<TerraformBrushSettings> TerrainRequested;
         public event Action TerrainUpdateRequested;
+        public event Action<float> DistrictFlattenRequested;
         void CloseTerrainModal(){if(!terrainModal)return;terrainModal.gameObject.SetActive(false);Destroy(terrainModal.gameObject);terrainModal=null;}
         void OpenTerrainModal()
         {
@@ -48,8 +58,19 @@ namespace CityForge.UI
             }
             else if(terrainSettings.Action==TerraformAction.Smooth)SliderRow("Smoothing",-156,.1f,1,terrainSettings.Blend,"",v=>terrainSettings.Blend=v,()=>terrainSettings.Blend);
             else SliderRow("Elevation step",-156,.25f,12,terrainSettings.Step," m",v=>terrainSettings.Step=Mathf.Round(v*4)/4,()=>terrainSettings.Step);
-            TextLabel(panel,"Clears trees and objects across the brush and banks.\nDrag to sculpt · Shift: double size · Tab: rotate · Esc: finish\nClick Update Terrain when ready to refresh water and sand",new Vector2(150,-255),new Vector2(980,86),20);
-            Action(panel,"Update terrain","Update Terrain",new Vector2(190,-338),new Vector2(300,55),()=>TerrainUpdateRequested?.Invoke());
+            TextLabel(panel,terrainSettings.Action==TerraformAction.Level?"Flatten District: land at 1 m above water + height adjustment; reshapes rivers with connected boundary transitions.\nClears trees and objects · Brush: drag, Shift doubles, Tab rotates, Esc finishes.\nUpdate Terrain refreshes water and sand after brush edits.":"Clears trees and objects across the brush and banks.\nDrag to sculpt · Shift: double size · Tab: rotate · Esc: finish\nClick Update Terrain when ready to refresh water and sand",new Vector2(150,-255),new Vector2(980,86),20);
+            if(terrainSettings.Action==TerraformAction.Level)
+            {
+                var flatten=Action(panel,"Flatten district","Flatten District",new Vector2(-160,-338),new Vector2(300,55),()=>
+                {
+                    float offset=terrainSettings.Offset;
+                    CloseTerrainModal();
+                    DistrictFlattenRequested?.Invoke(offset);
+                });
+                flatten.GetComponentInChildren<Text>().fontSize=24;
+            }
+            terrainUpdateButton=Action(panel,"Update terrain","Update Terrain",new Vector2(190,-338),new Vector2(300,55),()=>TerrainUpdateRequested?.Invoke());
+            SetTerrainUpdateState(terrainUpdatePending,terrainUpdateRunning);
             var start=Action(panel,"Sculpt terrain","Sculpt Terrain",new Vector2(540,-338),new Vector2(300,55),()=>{var copy=JsonUtility.FromJson<TerraformBrushSettings>(JsonUtility.ToJson(terrainSettings));CloseTerrainModal();TerrainRequested?.Invoke(copy);});start.image.sprite=ZoneModalArtwork.Gold;
             void Reopen(){CloseTerrainModal();OpenTerrainModal();}
             void SliderRow(string caption,float y,float min,float max,float value,string unit,Action<float> update,Func<float> read){

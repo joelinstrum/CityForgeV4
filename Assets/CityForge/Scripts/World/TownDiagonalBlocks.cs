@@ -47,7 +47,7 @@ namespace CityForge.World
                 lots.Add(record);
             }
             if (lots.Count == 0) return "No room for another complete lot here. Move onto open ground.";
-            var ring = plan.Street(ZoneCorner(plan.Bounds.min), DistrictGridCellMeters, SelectedDistrict);
+            var ring = plan.Street(ZoneCorner(plan.Bounds.min), DistrictGridCellMeters, SelectedDistrict, TownYear(SelectedDistrict));
             ring.points = ring.points.Select(point => DiagonalBlockPoint(plan, point)).ToArray();
             ring.gridAligned = false;
             var runs = new List<DistrictRoadRecord>();

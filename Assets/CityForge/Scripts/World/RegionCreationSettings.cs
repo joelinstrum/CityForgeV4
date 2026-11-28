@@ -15,7 +15,7 @@ namespace CityForge.World
     /// <summary>Versioned recipe; saved samples remain authoritative when opening a region.</summary>
     [Serializable] public sealed class RegionCreationSettings
     {
-        public int version=13, seed=PrototypeRegionData.DefaultSeed, topography, rivers, streams;
+        public int version=14, seed=PrototypeRegionData.DefaultSeed, topography, rivers, streams;
         public int districtGrid=8;
         public ResourceAbundance resourceAbundance;
         public ResourceDistribution resourceDistribution;
@@ -48,7 +48,7 @@ namespace CityForge.World
         public void Validate()
         {
             if(terrainImport?.Active==true)terrainImport.Validate();
-            if((version!=1&&version!=2&&version!=3&&version!=4&&version!=5&&version!=6&&version!=7&&version!=8&&version!=9&&version!=10&&version!=11&&version!=12&&version!=13)||(int)terrainShape<0||(int)terrainShape>8||topography<0||topography>4||rivers<0||rivers>3||streams<0||streams>2||(int)climate<0||(int)climate>1||(int)moisture<0||(int)moisture>2||(int)vegetation<0||(int)vegetation>2)
+            if((version!=1&&version!=2&&version!=3&&version!=4&&version!=5&&version!=6&&version!=7&&version!=8&&version!=9&&version!=10&&version!=11&&version!=12&&version!=13&&version!=14)||(int)terrainShape<0||(int)terrainShape>8||topography<0||topography>4||rivers<0||rivers>3||streams<0||streams>2||(int)climate<0||(int)climate>1||(int)moisture<0||(int)moisture>2||(int)vegetation<0||(int)vegetation>2)
                 throw new ArgumentException("Unsupported region creation settings.");
             if ((uint)riverBayVariant > RiverBayLayout.RemakeVariantCount)
                 throw new ArgumentException("Unsupported River & Bay layout variant.");
@@ -181,6 +181,7 @@ namespace CityForge.World
                 MaxDegreeOfParallelism=System.Math.Clamp(System.Environment.ProcessorCount-2,1,8)
             },FillTerrainRow);
             if(ocean!=null)bodies.Add(ocean);
+            if(recipe.version>=14)RegionalBuildableLand.Apply(recipe,heights,side,layout,bodies);
             if(deepOcean)foreach(var body in bodies)if(body.hasSurfaceLevel)body.surfaceLevelNormalized+=(TropicalOceanDepth.Sea-12)/PrototypeRegionData.Height;
             var data=new PrototypeRegionData(recipe.seed,heights,distances){WaterBodies=bodies.ToArray()};
             if(recipe.version>=2)data.Biomes=new RegionBiomeMap(recipe,data);

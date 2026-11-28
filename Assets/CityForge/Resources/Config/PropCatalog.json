@@ -1,0 +1,760 @@
+{
+  "schema": 1,
+  "props": [
+    {
+      "assetId": "wood-fence",
+      "settings": [
+        "residential",
+        "agrarian"
+      ],
+      "type": "fences",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "meadow-fence-02",
+      "settings": [
+        "residential",
+        "agrarian"
+      ],
+      "type": "fences",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "meadow-fence-03",
+      "settings": [
+        "residential",
+        "agrarian"
+      ],
+      "type": "fences",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "meadow-fence-04",
+      "settings": [
+        "residential",
+        "agrarian"
+      ],
+      "type": "fences",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "meadow-fence-05",
+      "settings": [
+        "residential",
+        "agrarian"
+      ],
+      "type": "fences",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "v3-white-picket",
+      "settings": [
+        "residential",
+        "agrarian"
+      ],
+      "type": "fences",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "v3-wrought-iron",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "fences",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "v3-wrought-iron-corner",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "fences",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "v3-decorative-iron",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "fences",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "v3-ornate-iron-gate",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "fences",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "pencil-cypress-small",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic",
+        "agrarian"
+      ],
+      "type": "gardens",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "pencil-cypress-medium",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic",
+        "agrarian"
+      ],
+      "type": "gardens",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "pencil-cypress-tall",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic",
+        "agrarian"
+      ],
+      "type": "gardens",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "mediterranean-cypress-compact",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic",
+        "agrarian"
+      ],
+      "type": "gardens",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "mediterranean-cypress-tall",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic",
+        "agrarian"
+      ],
+      "type": "gardens",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "boxwood-hedge",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "gardens",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "boxwood-corner-02",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "gardens",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "boxwood-curved-02",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "gardens",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "boxwood-rectangular-03",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "gardens",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "boxwood-round-02",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "gardens",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "square-flower-bed",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "gardens",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "rectangular-flower-bed",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "gardens",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "ornate-garden-bench",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "amenities",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "stone-garden-fountain",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "amenities",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "v3-ornate-bench",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "amenities",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "v3-simple-street-lamppost",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "lighting",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "v3-three-lantern-lamppost",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "lighting",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "corn-v2",
+      "settings": [
+        "agrarian"
+      ],
+      "type": "planting",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "corn-v3",
+      "settings": [
+        "agrarian"
+      ],
+      "type": "planting",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "corn-v4",
+      "settings": [
+        "agrarian"
+      ],
+      "type": "planting",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "corn-v5",
+      "settings": [
+        "agrarian"
+      ],
+      "type": "planting",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "corn-v6",
+      "settings": [
+        "agrarian"
+      ],
+      "type": "planting",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "wheat-v1",
+      "settings": [
+        "agrarian"
+      ],
+      "type": "planting",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "wheat-v2",
+      "settings": [
+        "agrarian"
+      ],
+      "type": "planting",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "wheat-v3",
+      "settings": [
+        "agrarian"
+      ],
+      "type": "planting",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "wheat-group-v1",
+      "settings": [
+        "agrarian"
+      ],
+      "type": "planting",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "wheat-dry-v1",
+      "settings": [
+        "agrarian"
+      ],
+      "type": "planting",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "wheat-dry-v2",
+      "settings": [
+        "agrarian"
+      ],
+      "type": "planting",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "wheat-dry-v3",
+      "settings": [
+        "agrarian"
+      ],
+      "type": "planting",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "wheat-dry-v4",
+      "settings": [
+        "agrarian"
+      ],
+      "type": "planting",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "wheat-dry-group-v1",
+      "settings": [
+        "agrarian"
+      ],
+      "type": "planting",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "wheat-dry-group-v2",
+      "settings": [
+        "agrarian"
+      ],
+      "type": "planting",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "wood-fence-section",
+      "settings": [
+        "residential",
+        "agrarian"
+      ],
+      "type": "fences",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "rustic-fence-half",
+      "settings": [
+        "residential",
+        "agrarian"
+      ],
+      "type": "fences",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "v3-18th-century-lamppost",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "lighting",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "founders-fence-panel",
+      "settings": [
+        "residential",
+        "agrarian"
+      ],
+      "type": "fences",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "corn-garden",
+      "settings": [
+        "agrarian"
+      ],
+      "type": "planting",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "wheat-garden",
+      "settings": [
+        "agrarian"
+      ],
+      "type": "planting",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "weathered-picket-section",
+      "settings": [
+        "residential",
+        "agrarian"
+      ],
+      "type": "fences",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "weathered-picket-partial",
+      "settings": [
+        "residential",
+        "agrarian"
+      ],
+      "type": "fences",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "flowered-picket-section",
+      "settings": [
+        "residential",
+        "agrarian"
+      ],
+      "type": "fences",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "flowered-picket-partial",
+      "settings": [
+        "residential",
+        "agrarian"
+      ],
+      "type": "fences",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "stone-column-wrought-iron-section",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "fences",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "beige-stone-wrought-iron-partial",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "fences",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "beige-stone-wrought-iron-section",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "fences",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "blue-gazebo",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "gardens",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "mediterranean-gazebo",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "gardens",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "rustic-gazebo",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "gardens",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "white-gazebo",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "gardens",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "boxwood-hedge-half",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "gardens",
+      "firstEra": "founders"
+    },
+    {
+      "assetId": "v3-art-deco-lamppost-01",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "lighting",
+      "firstEra": "modern"
+    },
+    {
+      "assetId": "v3-art-deco-lamppost-02",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "lighting",
+      "firstEra": "modern"
+    },
+    {
+      "assetId": "v3-art-deco-lamppost-03",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "lighting",
+      "firstEra": "modern"
+    },
+    {
+      "assetId": "v3-art-deco-lamppost-04",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "lighting",
+      "firstEra": "modern"
+    },
+    {
+      "assetId": "v3-art-deco-lamppost-05",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "lighting",
+      "firstEra": "modern"
+    },
+    {
+      "assetId": "v3-art-deco-iron-fence-01",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "fences",
+      "firstEra": "modern"
+    },
+    {
+      "assetId": "v3-art-deco-iron-fence-03",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "fences",
+      "firstEra": "modern"
+    },
+    {
+      "assetId": "v3-art-deco-iron-gate-01",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "fences",
+      "firstEra": "modern"
+    },
+    {
+      "assetId": "v3-art-deco-iron-gate-02",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "fences",
+      "firstEra": "modern"
+    },
+    {
+      "assetId": "v3-art-deco-iron-gate-03",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "fences",
+      "firstEra": "modern"
+    },
+    {
+      "assetId": "v3-art-deco-iron-gate-lamps",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "fences",
+      "firstEra": "modern"
+    },
+    {
+      "assetId": "v3-art-deco-iron-fence-02",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "fences",
+      "firstEra": "modern"
+    },
+    {
+      "assetId": "v3-art-deco-gas-pumps",
+      "settings": [
+        "commercial",
+        "agrarian"
+      ],
+      "type": "service",
+      "firstEra": "modern"
+    },
+    {
+      "assetId": "v3-art-deco-riverside-gas-sign",
+      "settings": [
+        "commercial",
+        "civic"
+      ],
+      "type": "signs",
+      "firstEra": "modern"
+    },
+    {
+      "assetId": "v3-art-deco-phone-booth",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "amenities",
+      "firstEra": "modern"
+    },
+    {
+      "assetId": "v3-art-deco-fire-hydrant-01",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "amenities",
+      "firstEra": "modern"
+    },
+    {
+      "assetId": "v3-art-deco-fire-hydrant-02",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "amenities",
+      "firstEra": "modern"
+    },
+    {
+      "assetId": "v3-art-deco-newspaper-stand",
+      "settings": [
+        "commercial",
+        "civic"
+      ],
+      "type": "amenities",
+      "firstEra": "modern"
+    },
+    {
+      "assetId": "v3-art-deco-traffic-signal",
+      "settings": [
+        "commercial",
+        "residential",
+        "civic"
+      ],
+      "type": "traffic",
+      "firstEra": "modern"
+    },
+    {
+      "assetId": "flowering-boxwood-hedge",
+      "settings": [
+        "residential",
+        "commercial",
+        "civic"
+      ],
+      "type": "gardens",
+      "firstEra": "founders"
+    }
+  ]
+}

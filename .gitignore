@@ -327,6 +327,27 @@ venv/
 !/Assets/CityForge/Resources/Config/BridgeStyles/*.json
 !/Assets/CityForge/Resources/Config/BridgeStyles/*.json.meta
 
+# Source-only prop browsing taxonomy
+!/Assets/CityForge/Resources/Config/PropCatalog.json
+!/Assets/CityForge/Resources/Config/PropCatalog.json.meta
+
+# Local reconstructed-office import and visual QA harness
+/Assets/CityForge/Scripts/Editor/RebuiltOfficeImport.cs*
+
+# Shared surface-weathering source/config/import metadata; PNG artwork remains private.
+!/Assets/CityForge/Resources/Region/SurfaceWeathering.hlsl
+!/Assets/CityForge/Resources/Region/SurfaceWeathering.hlsl.meta
+!/Assets/CityForge/Resources/Region/SurfaceWeatheringProperties.hlsl
+!/Assets/CityForge/Resources/Region/SurfaceWeatheringProperties.hlsl.meta
+!/Assets/CityForge/Resources/Region/PathMaterialInput.hlsl
+!/Assets/CityForge/Resources/Region/PathMaterialInput.hlsl.meta
+!/Assets/CityForge/Resources/SurfaceWeathering/
+!/Assets/CityForge/Resources/SurfaceWeathering.meta
+!/Assets/CityForge/Resources/SurfaceWeathering/*.asset
+!/Assets/CityForge/Resources/SurfaceWeathering/*.asset.meta
+!/Assets/CityForge/Resources/SurfaceWeathering/Textures/
+!/Assets/CityForge/Resources/SurfaceWeathering/Textures.meta
+!/Assets/CityForge/Resources/SurfaceWeathering/Textures/*.png.meta
 # Authored architectural window/facade shader source; private art remains ignored.
 !/Assets/CityForge/Shaders/
 !/Assets/CityForge/Shaders/Architecture/

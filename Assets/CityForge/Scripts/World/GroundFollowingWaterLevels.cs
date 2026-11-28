@@ -10,8 +10,11 @@ namespace CityForge.World
         Mesh foamMesh;
         Material foamMaterial;
         Color[] terraformLevelPixels;
+        bool riverSurface;
+        Vector2 levelOrigin;float levelSide;
         internal void RefreshTerraformOcean(MeadowDistrictLandscape land,Rect area)
         {
+            if(riverSurface){RefreshFlattenedRiver(land);return;}
             if(!levels)return;int n=levels.width;terraformLevelPixels??=levels.GetPixels();bool changed=false;
             // Zero a small halo of level samples, not only the wet pixel itself:
             // bilinear Crest levels must not lift a new bay toward the old hillside.
@@ -19,19 +22,36 @@ namespace CityForge.World
                 for(int z=Mathf.Max(0,c.y-1);z<=Mathf.Min(n-1,c.y+2);z++)for(int x=Mathf.Max(0,c.x-1);x<=Mathf.Min(n-1,c.x+2);x++){int i=z*n+x;if(terraformLevelPixels[i].r==0)continue;terraformLevelPixels[i]=Color.clear;changed=true;}}
             if(changed){levels.SetPixels(terraformLevelPixels);levels.Apply(false,false);}
         }
-        public void Initialize(MeadowDistrictLandscape land,WaterRenderer water,float datum,bool applyLevels=true,bool limitFoam=true)
+        internal void RefreshFlattenedRiver(MeadowDistrictLandscape land)
         {
+            if(!levels)return;int n=levels.width;var pixels=new Color[n*n];float datum=transform.position.y;
+            float low=float.PositiveInfinity,high=float.NegativeInfinity;
+            for(int z=0;z<n;z++)for(int x=0;x<n;x++){
+                var p=levelOrigin+new Vector2((x+.5f)/n,(z+.5f)/n)*levelSide;var uv=p/land.View.MapSide+Vector2.one*.5f;
+                float h=land.View.FlattenedRiverWaterLevel(p,land.View.NativeRiverWaterLevel(p));
+                low=Mathf.Min(low,h);high=Mathf.Max(high,h);pixels[z*n+x]=new Color(h-datum,0,0,1);
+            }
+            levels.SetPixels(pixels);levels.Apply(false,false);terraformLevelPixels=null;
+            GetComponent<LevelLodInput>().HeightRange=new Vector2(low,high);
+        }
+        public void Initialize(MeadowDistrictLandscape land,WaterRenderer water,float datum,bool applyLevels=true,bool limitFoam=true,bool isRiver=false)
+        {
+            riverSurface=isRiver;
             bool ocean=false;foreach(var body in land.View.Data.WaterBodies)if(body.kind==WaterBodyKind.Ocean)ocean=true;
             var tidalRiver=System.Array.Find(land.View.Data.WaterBodies,body=>body.id=="tidal-river");
             var riverBounds=tidalRiver?.Bounds??Rect.zero;
             var layout=tidalRiver!=null?new RegionTerrainLayout(land.View.CreationSettings):null;
             float mapSide=land.View.MapSide,side=land.Side;
-            var origin=land.Origin;
+            // Keep elevated river levels beyond the visible clip boundary. Otherwise
+            // Crest interpolates toward its sea datum across an open district portal.
+            float levelPadding=isRiver?64f:0f;
+            var origin=land.Origin-Vector2.one*levelPadding;side+=levelPadding*2;
+            levelOrigin=origin;levelSide=side;
             const int n=513;var pixels=applyLevels?new Color[n*n]:null;var foam=ocean&&limitFoam?new Color[n*n]:null;float low=float.PositiveInfinity,high=float.NegativeInfinity;
             for(int z=0;z<n;z++)for(int x=0;x<n;x++){
                 var p=origin+new Vector2((x+.5f)/n,(z+.5f)/n)*side;
                 var uv=p/mapSide+Vector2.one*.5f;
-                float h=applyLevels?RegionalRiverNetwork.GroundWaterLevel(land.View.Data,uv.x,uv.y):datum;
+                float h=applyLevels?land.View.FlattenedRiverWaterLevel(p,land.View.NativeRiverWaterLevel(p)):datum;
                 if(ocean)h=Mathf.Max(datum,h);
                 if(applyLevels){low=Mathf.Min(low,h);high=Mathf.Max(high,h);pixels[z*n+x]=new Color(h-datum,0,0,1);}
                 if(foam!=null){
@@ -53,7 +73,7 @@ namespace CityForge.World
                 }
             }
             transform.position=new Vector3(land.Origin.x+land.Side/2,datum,land.Origin.y+land.Side/2);
-            transform.localScale=new Vector3(land.Side,1,land.Side);
+            transform.localScale=new Vector3(side,1,side);
             if(applyLevels){
                 levels=new Texture2D(n,n,TextureFormat.RFloat,false,true){name="Ground-following channel water levels",wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Bilinear};
                 levels.SetPixels(pixels);levels.Apply(false,false);

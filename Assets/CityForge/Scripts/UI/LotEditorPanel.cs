@@ -87,7 +87,12 @@ namespace CityForge.UI
         private readonly List<string> recentAssets = new List<string>();
         private readonly List<string> recentPathMaterials = new List<string>();
         private string category;
-        private bool lotOpen;
+        private bool lotOpen, choosingNewLotType;
+        private PropBrowserState propBrowserState;
+        private RectTransform lotTypeChoices;
+        private Button lotGroundButton;
+        private Text inspectorHeading, lotEraCaption;
+        private readonly Dictionary<RectTransform, float> inspectorBaseY = new();
         private GameObject[] editingUi;
         private readonly System.Collections.Generic.Dictionary<string, Button> categoryButtons =
             new System.Collections.Generic.Dictionary<string, Button>();
@@ -157,14 +162,13 @@ namespace CityForge.UI
                 selectedPath = null;
                 Refresh();
             };
+            viewport.FocusViewport = CloseChoices;
             viewport.PlacedLotId = placedLotId;
             viewport.CommitEntryMarker = CommitEntryMarker;
             viewport.ConfigureFootprintEditing(CommitBuildingFootprint, SnapPoint, () =>
             {
-                selected = null;
-                selectedGroup.Clear();
-                selectedPath = null;
-                Refresh("Drag the footprint to move it. Drag a corner or edge handle to resize.");
+                PrepareFootprintEditing();
+                Refresh("Drag inside to move; drag a cyan edge or corner to resize. Esc or click again to deselect.", rebuildPreview: false);
             });
 
             lotTitle = Label(transform, "", 22, 72, 610, 27);
@@ -189,7 +193,7 @@ namespace CityForge.UI
             overlayModeLabel.color = Gold;
             AddCategory(categories, "Landscaping", "Landscaping", LotGlyph.Landscaping, 7);
             if (!PlayerMode) AddCategory(categories, "Characters", "Characters", LotGlyph.Character, 8);
-            AddCategory(categories, LotAssetCatalog.StreetFurniture, LotAssetCatalog.StreetFurniture, LotGlyph.StreetFurniture, 9);
+            AddCategory(categories, LotAssetCatalog.StreetFurniture, "Props", LotGlyph.StreetFurniture, 9);
             AddCategory(categories, LotAssetCatalog.Transport, "Transport", LotGlyph.Transport, 10);
             pathTools = AddImage("Ground path controls", transform, PanelColor).rectTransform;
             Place(pathTools, Vector2.zero, Vector2.zero, new Vector2(22, 121), new Vector2(770, 167));
@@ -345,7 +349,7 @@ namespace CityForge.UI
 
 
             growthPreviewTools = AddImage("Growable building preview", transform, PanelColor).rectTransform;
-            Place(growthPreviewTools, Vector2.zero, Vector2.zero, new Vector2(656, 69), new Vector2(1108, 115));
+            Place(growthPreviewTools, Vector2.zero, Vector2.zero, new Vector2(22, 121), new Vector2(632, 167));
             AddOutline(growthPreviewTools.GetComponent<Image>(), Stroke);
             previousGrowthPreview = Control(growthPreviewTools, "←", 5, 5, 38, () => CycleGrowthPreview(-1),
                 description: "Previous eligible building");
@@ -358,6 +362,13 @@ namespace CityForge.UI
                 () => RemoveGrowthPreview(), LotGlyph.Trash, "Remove this building from the lot’s growable options", true);
             rotateGrowthBuilding = Control(growthPreviewTools, "Rotate building", 331, 5, 114,
                 RotateGrowthBuilding, description: "Rotate to the next angle that fits the growable building slot");
+
+            Control(growthPreviewTools, "Edit footprint", 451, 5, 155, () =>
+            {
+                PrepareFootprintEditing();
+                Refresh("Click the cyan outline, then drag its handles to resize.");
+                viewport.SelectBuildingFootprint();
+            });
 
             var inspectorPanel = AddImage("Lot inspector", transform, PanelColor);
             var inspectorViewport = inspectorPanel.rectTransform;
@@ -374,7 +385,8 @@ namespace CityForge.UI
             inspector.pivot = Vector2.up;
             Place(inspector, Vector2.up, Vector2.one, new Vector2(0, -740), Vector2.zero);
             inspectorScroll.content = inspector;
-            Section(inspector, PlayerMode ? "Player Mode" : "Developer Mode", 14);
+            Section(inspector, PlayerMode ? "Player Mode" : "Single Building Lot", 14);
+            inspectorHeading = inspector.GetComponentsInChildren<Text>().First(text => text.text == "›   " + (PlayerMode ? "Player Mode" : "Single Building Lot"));
             Label(inspector, "Lot name", 20, 58, 85, 16);
             nameField = Field(inspector, "Lot name", 110, 58, 217);
             nameField.gameObject.name = "Lot name input";
@@ -452,7 +464,7 @@ namespace CityForge.UI
                 growableLayoutButton = Control(inspector, "Growable layout…", 15, 697, 150, OpenZoningLayout,
                     description: "Set zone, density, wealth, building slot and entrances");
             if (!PlayerMode)
-                Control(inspector, "Lot ground…", 177, 697, 150, OpenLotGround);
+                lotGroundButton = Control(inspector, "Lot ground…", 177, 697, 150, OpenLotGround);
             if(!PlayerMode)Control(inspector,"Terrain: slope / level…",15,739,312,OpenLotTerrainChoice,
                 description:"Keep the original terrain slope or opt into a level platform and retaining walls. Applies to this lot and its growable instances.");
             terrainInspector = AddImage("Terrain tile menu", inspector, ButtonColor).rectTransform;
@@ -464,6 +476,28 @@ namespace CityForge.UI
                 () => RotateOverlay(-1), description: "Rotate the selected tile's overlay counterclockwise");
             rotateOverlayRight = Control(terrainInspector, "Rotate right 90°", 158, 62, 145,
                 () => RotateOverlay(1), description: "Rotate the selected tile's overlay clockwise");
+
+            foreach (RectTransform child in inspector) inspectorBaseY[child] = child.anchoredPosition.y;
+
+            if (!PlayerMode)
+            {
+                lotTypeChoices = new GameObject("New lot type choices", typeof(RectTransform)).GetComponent<RectTransform>();
+                lotTypeChoices.SetParent(inspectorViewport, false);
+                Place(lotTypeChoices, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                Control(lotTypeChoices, "Growable Lot", 20, 28, 303, () => OpenZoningLayout());
+                var growableBlurb = Label(lotTypeChoices, "Create a lot that develops with zoning. Set its building footprint and choose which buildings can grow here.", 24, 78, 295, 17);
+                At(growableBlurb.rectTransform, 24, 78, 295, 110);
+                growableBlurb.horizontalOverflow = HorizontalWrapMode.Wrap;
+                Control(lotTypeChoices, "Single Building Lot", 20, 220, 303, () =>
+                {
+                    choosingNewLotType = false;
+                    Refresh();
+                });
+                var singleBlurb = Label(lotTypeChoices, "Create a fixed lot with the building and details you place. Set its name, category, costs and dimensions.", 24, 270, 295, 17);
+                At(singleBlurb.rectTransform, 24, 270, 295, 110);
+                singleBlurb.horizontalOverflow = HorizontalWrapMode.Wrap;
+                lotTypeChoices.gameObject.SetActive(false);
+            }
 
             var footer = AddImage("Status bar", transform, PanelColor).rectTransform;
             Place(footer, Vector2.zero, Vector2.right, new Vector2(7, 5), new Vector2(-7, 50));
@@ -568,6 +602,11 @@ namespace CityForge.UI
                 Refresh();
                 return;
             }
+            if (viewport && viewport.DeselectBuildingFootprint())
+            {
+                Refresh(rebuildPreview: false);
+                return;
+            }
             if (selected == null && selectedPath == null && armed == null && !moving) return;
             selected = null;
             selectedPath = null;
@@ -600,6 +639,11 @@ namespace CityForge.UI
 
         private void Update()
         {
+            if (districtTreeSelection != null)
+            {
+                if (Input.GetKeyDown(KeyCode.Escape)) CloseAssetPopup();
+                return;
+            }
             if (viewport && viewport.TexturePainting) return;
             var active = EventSystem.current ? EventSystem.current.currentSelectedGameObject : null;
             if (Input.GetKeyDown(KeyCode.Tab) && EventSystem.current)
@@ -774,7 +818,8 @@ namespace CityForge.UI
 
         private Button LotChoice(string label, float y, Action open, out Text value)
         {
-            Label(inspector, label, 20, y, 116, 15);
+            var caption = Label(inspector, label, 20, y, 116, 15);
+            if (label == "First era") lotEraCaption = caption;
             var button = Control(inspector, label + " dropdown", 140, y, 187, open,
                 description: "Choose the lot's " + label.ToLowerInvariant());
             value = button.GetComponentInChildren<Text>();
@@ -785,6 +830,7 @@ namespace CityForge.UI
             bool rebuildPreview = false)
         {
             if (PlayerMode) return;
+            if (session.Lot.zoningLayout.Configured) y = label == "First era" ? 184 : y + 96;
             string name = label + " choices";
             bool wasOpen = choices && choices.name == name;
             CloseChoices();
@@ -910,7 +956,22 @@ namespace CityForge.UI
             var offset = bounds.center - layout.buildingCenter;
             layout.buildingCenter = bounds.center;
             layout.buildingSize = bounds.size;
-            if (layout.hasEntrance) layout.entrance += offset;
+            if (layout.hasEntrance)
+            {
+                var entrance = layout.entrance + offset;
+                if (layout.buildingRow)
+                {
+                    int turn = (int)layout.frontage;
+                    var before = LotGroundOverlay.QuarterTurn(session.Lot.zoningLayout.BuildingSlot, -turn);
+                    var after = LotGroundOverlay.QuarterTurn(bounds, -turn);
+                    var original = LotGroundOverlay.QuarterTurn(session.Lot.zoningLayout.entrance, -turn);
+                    var local = LotGroundOverlay.QuarterTurn(entrance, -turn);
+                    local.y = Mathf.Clamp(after.yMin + original.y - before.yMin, after.yMin, after.yMax);
+                    entrance = LotGroundOverlay.QuarterTurn(local, turn);
+                }
+                layout.entrance = new Vector2(Mathf.Clamp(entrance.x, bounds.xMin, bounds.xMax),
+                    Mathf.Clamp(entrance.y, bounds.yMin, bounds.yMax));
+            }
             var problem = layout.FitProblem(session.Lot);
             if (problem == null && SlotOverlapsBuilding(session.Lot, layout))
                 problem = "Keep the building footprint clear of fixed buildings.";
@@ -1076,26 +1137,49 @@ namespace CityForge.UI
             var frame = CreateModal("Choose which buildings can be placed here", modalWidth, modalHeight);
             string use = (int)layout.zone <= 3 ? "Residential" : (int)layout.zone <= 6 ? "Commercial" : "Industrial";
             Label(frame, $"{era.Name} / {use} / {layout.Label}", 20, 57, modalWidth - 40, 18);
-            var overrideFit = Checkbox(frame, "Override does not fit", "Override does not fit", 20, 88, 450,
-                layout.overrideBuildingFit);
-            if(layout.buildingRow){overrideFit.isOn=false;overrideFit.interactable=false;}
-            var feedback = Label(frame, "", 20, modalHeight - 81, modalWidth - 40, 16);
-            CreatePickerResults(frame, 134, 82);
-
             var eligible = catalog ? catalog.entries
                 .Where(asset => asset != null && asset.CanPreviewGrowable(layout.zone, layout.wealth, era.id))
                 .OrderBy(asset => asset.label, StringComparer.OrdinalIgnoreCase).ToArray()
                 : Array.Empty<LotAssetCatalogEntry>();
             var fit = eligible.ToDictionary(asset => asset.id,
                 asset => LotGrowableBuildings.PlacementProblem(lot, asset, catalog, out _, enforceFit: true));
+            var overrideFit = Checkbox(frame, "Allow oversized buildings", "Allow oversized buildings", 20, 88, 450,
+                layout.overrideBuildingFit);
+            if (layout.buildingRow) Label(frame, "Rear overhang allowance · 50% of one tile (2 m)", 490, 92, 480, 16);
             bool CanSelect(string problem) => problem == null || overrideFit.isOn;
             var selectedIds = new HashSet<string>(eligible.Where(asset => CanSelect(fit[asset.id]) &&
                 layout.AllowsGrowthBuilding(asset.id)).Select(asset => asset.id));
+            var feedback = Label(frame, "", 20, modalHeight - 81, modalWidth - 40, 16);
+            void FitBuildings(LotAssetCatalogEntry[] choices)
+            {
+                if (choices.Length == 0) { feedback.text = "Choose at least one building to fit."; return; }
+                if (!LotGrowableFit.TryExpand(lot, choices, catalog, out var expanded, out var problem))
+                {
+                    feedback.text = problem;
+                    return;
+                }
+                session.Edit(draft =>
+                {
+                    draft.width = expanded.width;
+                    draft.length = expanded.length;
+                    draft.zoningLayout = expanded.zoningLayout;
+                });
+                CloseAssetPopup();
+                Refresh("Building footprint fitted to the chosen pool. Lot expanded only where needed.");
+            }
+            Control(frame, "Fit selected buildings", 20, 124, 450,
+                () => FitBuildings(eligible.Where(asset => selectedIds.Contains(asset.id)).ToArray()));
+            Control(frame, "Select all and expand lot to fit", 482, 124, 488, () => FitBuildings(eligible));
+            CreatePickerResults(frame, 174, 82);
+
             int y = 6;
             foreach (var asset in eligible)
             {
                 string problem = fit[asset.id];
-                string label = problem == null ? asset.label : $"{asset.label} · Does not fit";
+                string overhang = "";
+                if (layout.buildingRow && LotRowBuildings.PlacementProblem(lot, asset, catalog, out var measured, ignoreFit: true) == null)
+                    overhang = $" · Overhang ({LotRowBuildings.RearOverhang(lot, LotRuntimeLoader.Footprint(measured, asset)) * 100f:0}%)";
+                string label = asset.label + overhang + (problem == null ? "" : " · Does not fit");
                 var row = Checkbox(assetList, asset.id, label, 6, y, rowWidth, selectedIds.Contains(asset.id),
                     rowHeight: rowHeight, trailingWidth: previewSize + 16);
                 row.interactable = CanSelect(problem);
@@ -1209,6 +1293,7 @@ namespace CityForge.UI
             category = filter;
             Refresh(rebuildPreview: false);
             if (drawingPath) FinishGroundPath(false);
+            if (filter == LotAssetCatalog.StreetFurniture) { OpenPropsBrowser(); return; }
             if (filter == "Buildings")
             {
                 OpenBuildingPicker();
@@ -1229,6 +1314,19 @@ namespace CityForge.UI
             BindPickerSearch(search, PopulateAssets);
         }
 
+        private void OpenPropsBrowser()
+        {
+            ClearRepeat();
+            assetPopupOpener = EventSystem.current ? EventSystem.current.currentSelectedGameObject : null;
+            viewport.SetPlacementGhost(null, null);
+            propBrowserState ??= new PropBrowserState { era = PathAuthoringEra };
+            var assets = catalog ? catalog.entries.Where(asset => asset != null && !LotAssetCatalog.IsRetiredTree(asset.id) &&
+                (!PlayerMode || LotCustomizationService.IsCosmetic(catalog, asset.id))).ToArray() : Array.Empty<LotAssetCatalogEntry>();
+            var browser = PropBrowserModal.Create(transform, font, "Props", assets, propBrowserState,
+                recentAssets, ArmAsset, CloseAssetPopup);
+            assetPopup = browser.gameObject;
+        }
+
         private RectTransform CreatePicker(string title, string placeholder, out InputField search)
         {
             var frame = CreateModal(title);
@@ -1245,7 +1343,7 @@ namespace CityForge.UI
             shade.raycastTarget = true;
             Place(shade.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             assetPopup = shade.gameObject;
-            viewport.SetPlacementGhost(null, null);
+            if (viewport) viewport.SetPlacementGhost(null, null);
             var frame = AddImage("Picker window", shade.transform, PanelColor);
             Place(frame.rectTransform, Vector2.one * .5f, Vector2.one * .5f,
                 new Vector2(-width, -height) * .5f, new Vector2(width, height) * .5f);
@@ -1297,12 +1395,13 @@ namespace CityForge.UI
             assetScroll = null;
             if (EventSystem.current) EventSystem.current.SetSelectedGameObject(assetPopupOpener);
             assetPopupOpener = null;
+            if (districtTreeSelection != null) { if (!districtTreeReopening) Destroy(gameObject); return; }
             Refresh();
         }
 
         private void PopulateAssets(string query)
         {
-            var allowed = catalog ? catalog.entries.Where(asset => asset != null && asset.prefab && !LotAssetCatalog.IsRetiredTree(asset.id) &&
+            var allowed = catalog ? catalog.entries.Where(asset => asset != null && asset.prefab && !BuildingRoster.IsRetired(asset) && !LotAssetCatalog.IsRetiredTree(asset.id) &&
                 (!PlayerMode || LotCustomizationService.IsCosmetic(catalog, asset.id)) &&
                 (category != "Fences" || propWealthFilter == LotWealth.None || LotPropStyles.Find(asset.id)?.wealth == propWealthFilter) &&
                 (category.Length == 0 ? asset.category != "Buildings" : asset.category == category) &&
@@ -1347,10 +1446,9 @@ namespace CityForge.UI
 
         private void ArmAsset(LotAssetCatalogEntry item)
         {
+            if (BuildingRoster.IsRetired(item)) { status.text = "This building is retired from new placement."; return; }
             armed = item.id;
-            placementYaw = item.id is "v3-building-low-wealth-vertical-siding-front-gable" or "v3-building-low-wealth-front-gable-cottage" or
-                "v3-building-medium-wealth-old-yeller" or "v3-building-medium-wealth-stone-house"
-                ? LotGrowableBuildings.FrontageOffset(item.id) : 0f;
+            placementYaw = item.category == "Buildings" ? LotGrowableBuildings.SouthFacingYaw(item.id) : 0f;
             placementScale = item.DefaultPlacementScale;
             if (CanRotatePlacement(item) && item.category != "Fences" && varyPlacementSize)
             {
@@ -1999,15 +2097,15 @@ namespace CityForge.UI
                 MarkActive(overlayTab, overlay);
                 MarkActive(one, span == 1);
                 MarkActive(four, span == 2);
-                var textures = overlay
-                    ? LotGroundTexture.Overlay.Where(item => item.IsAvailable).ToArray()
-                    : LotGroundTexture.Base;
-                textures = textures.Where(item => item.Id.Length == 0 || textureWealth == LotWealth.None || item.Wealth(overlay) == textureWealth).ToArray();
+                var textures = (overlay ? LotGroundTexture.Overlay : LotGroundTexture.Base)
+                    .Where(item=>item.IsAvailable && item.IsAvailableInEra(overlay,PathAuthoringEra)).ToArray();
+                textures = textures.Where(item => item.Id.Length == 0 || textureWealth == LotWealth.None || item.AllowsWealth(overlay,textureWealth)).ToArray();
                 PopulatePicker(query, textures,
                     Array.Empty<string>(), item => item.Id, item => item.Label, item => item.WealthGroup(overlay), item => item.Label + " " + item.WealthGroup(overlay),
                     item => item.Texture, _ => LotGlyph.Textures,
                     item => item.Id == (overlay ? overlayBrush?.Id : lot.baseTexture), item =>
                     {
+                        if(!item.IsAvailableInEra(overlay,PathAuthoringEra)){Refresh("This texture is unavailable in the selected era.",rebuildPreview:false);return;}
                         if (overlay)
                         {
                             StopOverlay();
@@ -2111,6 +2209,7 @@ namespace CityForge.UI
 
         private void EditOverlayTiles(List<Rect> tiles, LotGroundTexture brush, int rotate = 0)
         {
+            if(brush!=null && !brush.IsAvailableInEra(true,PathAuthoringEra)){Refresh("This texture is unavailable in the selected era.",rebuildPreview:false);return;}
             var lot = session.Lot;
             if (brush == null && string.IsNullOrEmpty(lot.overlayTexture) &&
                 !lot.overlays.Any(overlay => overlay.Bounds.Overlaps(tiles[0]))) return;
@@ -3139,7 +3238,7 @@ namespace CityForge.UI
             CloseChoices();
             if (!HasUnfinishedLot)
             {
-                OpenLot(new LotDefinition());
+                OpenLot(new LotDefinition(), chooseType: true);
                 return;
             }
             var frame = CreateModal("Start a new lot");
@@ -3147,12 +3246,14 @@ namespace CityForge.UI
             Control(frame, "Discard and start new", 322, 115, 218, () =>
             {
                 CloseAssetPopup();
-                OpenLot(new LotDefinition());
+                OpenLot(new LotDefinition(), chooseType: true);
             });
         }
 
-        private void OpenLot(LotDefinition lot)
+        private void OpenLot(LotDefinition lot, bool chooseType = false)
         {
+            choosingNewLotType = chooseType && !PlayerMode;
+            propBrowserState = null;
             pickingLotEntrance = false;
             if (!lotOpen)
             {
@@ -3202,7 +3303,16 @@ namespace CityForge.UI
                 });
                 MarkActive(tab, type == target);
             }
-            var search = Field(frame, $"Search saved {itemName}s", 20, 88, 700);
+            var search = Field(frame, $"Search saved {itemName}s", 20, 88, 420);
+            var eraObject = DefaultControls.CreateDropdown(new DefaultControls.Resources());
+            eraObject.name = "Saved lot First Era filter";
+            eraObject.transform.SetParent(frame, false);
+            At((RectTransform)eraObject.transform, 452, 88, 268, 36);
+            var eraFilter = eraObject.GetComponent<Dropdown>();
+            eraFilter.ClearOptions();
+            eraFilter.AddOptions(new[] { "First Era: All" }.Concat(CityForgeTimeline.Eras.Select(e => e.Name)).ToList());
+            foreach (var text in eraObject.GetComponentsInChildren<Text>(true)) { text.font = font; text.fontSize = 16; text.color = Gold; }
+            foreach (var image in eraObject.GetComponentsInChildren<Image>(true)) image.color = ButtonColor;
             var wealth = new bool[3];
             var uses = new bool[3];
             void AddFilter(string label, bool[] values, int index, int x, int width)
@@ -3235,6 +3345,7 @@ namespace CityForge.UI
                 }
             }
 
+            eraFilter.onValueChanged.AddListener(_ => Render(search.text.Trim()));
             BindPickerSearch(search, Render);
 
             void Render(string query)
@@ -3281,6 +3392,7 @@ namespace CityForge.UI
             }
 
             bool Matches(LotDefinition lot, string query) =>
+                (eraFilter.value == 0 || LotClassification.Era(lot)?.id == CityForgeTimeline.Eras[eraFilter.value - 1].id) &&
                 (type != LotType.Zoning || (Allows(wealth, (int)lot.zoningLayout.wealth - 1) &&
                     Allows(uses, ((int)lot.zoningLayout.zone - 1) / 3))) &&
                 (lot.name.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
@@ -3406,6 +3518,7 @@ namespace CityForge.UI
 
         private string Validate()
         {
+            if (choosingNewLotType) return "Choose Growable Lot or Single Building Lot to get started.";
             var zoning = session.Lot.zoningLayout;
             if (zoning.Configured)
             {
@@ -3456,6 +3569,12 @@ namespace CityForge.UI
             lotCategoryLabel.text = ChoiceLabel(parentCategory?.name ?? lot.category);
             lotSubcategoryLabel.text = ChoiceLabel(LotClassification.SubcategoryName(lot.category, lot.subcategory));
             bool growable = lot.zoningLayout.Configured;
+            if (growable) choosingNewLotType = false;
+            inspector.gameObject.SetActive(!choosingNewLotType);
+            if (lotTypeChoices) lotTypeChoices.gameObject.SetActive(choosingNewLotType);
+            if (inspectorHeading && !PlayerMode) inspectorHeading.text = "›   " + (growable ? "Growable Lot" : "Single Building Lot");
+            if (growableLayoutButton) growableLayoutButton.gameObject.SetActive(growable);
+            if (lotGroundButton) At((RectTransform)lotGroundButton.transform, growable ? 177 : 15, 697, growable ? 150 : 312, 36);
             var inspectorWealth = growable ? lot.zoningLayout.wealth : lot.wealth;
             string wealthIndicator = inspectorWealth == LotWealth.None ? "Unspecified" : new string('$', (int)inspectorWealth);
             bool industrial = LotClassification.FindCategory(lot.category)?.id == "industrial";
@@ -3531,6 +3650,23 @@ namespace CityForge.UI
                 terrainTile = null;
             terrainInspector.gameObject.SetActive(terrainTile.HasValue);
             float inspectorHeight = terrainTile.HasValue ? (PlayerMode ? 740 : 904) : (PlayerMode ? 618 : 782);
+            if (!PlayerMode)
+            {
+                foreach (var pair in inspectorBaseY)
+                {
+                    if (!pair.Key) continue;
+                    var point = pair.Key.anchoredPosition;
+                    point.y = pair.Value - (growable && pair.Value <= -95 ? 96 : 0);
+                    pair.Key.anchoredPosition = point;
+                }
+                if (growable)
+                {
+                    At((RectTransform)growableLayoutButton.transform, 15, 102, 312, 36);
+                    At((RectTransform)lotEra.transform, 140, 146, 187, 36);
+                    At(lotEraCaption.rectTransform, 20, 146, 116, 24);
+                    inspectorHeight += 96;
+                }
+            }
             inspector.sizeDelta = new Vector2(0, inspectorHeight);
             MarkActive(saveLot, session.Dirty);
             if (terrainTile.HasValue)
@@ -3574,6 +3710,8 @@ namespace CityForge.UI
                 : armed != null ? "Click to place"
                 : selectedGroup.Count > 1 ? "Arrow keys to nudge · Drag to move the group"
                 : CanEdit(item) ? "Arrow keys to nudge · Shift-click to select a range · R to repeat · H to hide/show"
+                : !PlayerMode && lot.zoningLayout.Configured && lot.zoningLayout.buildingRow
+                    ? "Cyan edges resize · inside moves · Esc deselects · Shift-drag or Shift + arrows to orbit · Building choices explains fit limits"
                 : !PlayerMode && lot.zoningLayout.Configured && growthPreviews.Length > 0
                     ? "Delete removes the preview building from this lot’s growable options"
                     : "Drag an asset to move · Right drag or Shift + arrows to orbit · Shift + 0 to reset";
@@ -3608,11 +3746,15 @@ namespace CityForge.UI
 
             if(lot.zoningLayout.buildingRow){
                 bool fits=LotRowBuildings.TryPack(lot,catalog,lot.id+":"+rowPreviewSeed,out var row,out var problem);
+                var rowChoices = catalog.entries.Where(a => a != null && layoutChoice(a)).ToArray();
+                int fitChoices = rowChoices.Count(a => LotRowBuildings.PlacementProblem(lot, a, catalog, out _) == null);
+                bool layoutChoice(LotAssetCatalogEntry a) => lot.zoningLayout.AllowsGrowthBuilding(a.id) &&
+                    a.CanPreviewGrowable(lot.zoningLayout.zone, lot.zoningLayout.wealth, ResidentialGround.LotEra(lot));
                 growthPreviews=Array.Empty<LotObjectDefinition>();
                 rotateGrowthBuilding.interactable=fits;removeGrowthBuilding.interactable=false;
                 previousGrowthPreview.interactable=nextGrowthPreview.interactable=fits;
                 rotateGrowthBuilding.GetComponentInChildren<Text>().text=rowPreviewVisible?"Hide Row":"Preview Row";
-                growthPreviewLabel.text=fits?$"Building row · {row.Length} buildings\n{(rowPreviewVisible?"Preview only · arrows reshuffle":"Empty template · preview optional")}":problem;
+                growthPreviewLabel.text=fits?$"Building row · {row.Length} buildings\n{fitChoices}/{rowChoices.Length} choices fit here · {(rowPreviewVisible ? "preview" : "hidden")}":problem;
                 return null;
             }
             rotateGrowthBuilding.GetComponentInChildren<Text>().text="Rotate building";
@@ -3666,9 +3808,35 @@ namespace CityForge.UI
             return true;
         }
 
+        private void PrepareFootprintEditing()
+        {
+            CloseChoices();
+            dragged = null;
+            armed = null;
+            moving = false;
+            repeatSource = null;
+            selected = null;
+            selectedGroup.Clear();
+            selectedPath = null;
+            pickingLotEntrance = false;
+            ClearGroundPath();
+            ClearFencePath();
+            StopOverlay();
+            viewport.HandTool = false;
+            handTool.GetComponentInChildren<Text>().text = "Pan: Off";
+            MarkActive(handTool, false);
+            if (EventSystem.current) EventSystem.current.SetSelectedGameObject(null);
+        }
+
         private void RotateGrowthBuilding()
         {
-            if(session.Lot.zoningLayout.buildingRow){rowPreviewVisible=!rowPreviewVisible;Refresh();return;}
+            if(session.Lot.zoningLayout.buildingRow)
+            {
+                PrepareFootprintEditing();
+                rowPreviewVisible = !rowPreviewVisible;
+                Refresh();
+                return;
+            }
             var lot = session.Lot;
             var asset = catalog ? catalog.Find(growthPreviewId) : null;
             if (asset == null) return;

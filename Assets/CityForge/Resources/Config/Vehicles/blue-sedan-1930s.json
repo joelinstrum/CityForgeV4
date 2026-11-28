@@ -1,0 +1,28 @@
+{
+  "assetId": "v3-vehicle-blue-sedan-1930s",
+  "eras": [
+    "modern"
+  ],
+  "label": "1930s Blue Mid-level Sedan",
+  "modelFolder": "DecoBlueSedan",
+  "length": 4.8,
+  "colorExtension": ".jpg",
+  "speed": 8.9408,
+  "speedVariation": 0.08,
+  "rigidWheels": true,
+  "driverPoseFolder": "DecoBlueSedan",
+  "spawnEvery": 6,
+  "trafficGroup": "motor-car",
+  "wealthTiers": [
+    "Medium",
+    "High"
+  ],
+  "zones": [
+    "Residential2",
+    "Residential3",
+    "Commercial2",
+    "Commercial3"
+  ],
+  "glassMaterialResource": "Lots/V3Vehicles/DecoBlueSedan/Glass",
+  "oneWayTraffic": true
+}

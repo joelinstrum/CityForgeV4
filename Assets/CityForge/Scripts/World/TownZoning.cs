@@ -200,7 +200,7 @@ namespace CityForge.World
                 authoredSizes = LotLibrary.Local.List(LotType.Zoning).Select(entry => entry.Lot)
                     .Where(lot => lot.zoningLayout.zone == residentialZone &&
                         lot.zoningLayout.wealth == selectedZoneWealth && lot.zoningLayout.Fits(lot) &&
-                        !lot.IsWaterfront && (string.IsNullOrEmpty(lot.firstEraId) || lot.firstEraId == "founders"))
+                        !lot.IsWaterfront && ResidentialGround.LotEra(lot) == DistrictAppearanceEra(SelectedDistrict))
                     .Select(GrowthFrontageSize).Distinct().OrderBy(size => size.x).ThenBy(size => size.y).ToArray();
             }
             catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
@@ -226,7 +226,7 @@ namespace CityForge.World
 
         private void ArmZone(TownZone zone)
         {
-            if(!ResidentialWealthPolicy.Allows(zone, selectedZoneWealth, "founders"))selectedZoneWealth=LotWealth.Medium;
+            if(!ResidentialWealthPolicy.Allows(zone, selectedZoneWealth, DistrictAppearanceEra(SelectedDistrict)))selectedZoneWealth=LotWealth.Medium;
             CancelZoneDrag();
             SelectDistrictLot(null);
             activeZone = zone;

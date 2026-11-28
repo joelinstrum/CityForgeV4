@@ -98,6 +98,7 @@ namespace CityForge.World
             land.ClearTreesUnderLot(p=>plane.Contains(p,feather)&&InActiveDistrict(p),true,affected);
             ApplyZoneGroundPlanes(affected);land.RefreshHarborStones();
             MergeLevelerSweep(plane,last,grading);
+            if(plane.nature)terraformPendingDistricts.Add(plane.district);
             LastLevelerMilliseconds=(System.Diagnostics.Stopwatch.GetTimestamp()-started)*1000.0/System.Diagnostics.Stopwatch.Frequency;
             return null;
         }

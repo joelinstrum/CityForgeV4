@@ -23,7 +23,7 @@ namespace CityForge.World
         private readonly List<CommercialSoundArea> commercial = new();
         private readonly AudioCanopyIndex canopy = new();
         private readonly Voice[] voices = new Voice[VoiceLimit];
-        private readonly AudioClip[] clips = new AudioClip[10];
+        private readonly AudioClip[] clips = new AudioClip[13];
         private PrototypeRegionView region;
         private CityForgeCameraController rig;
         private Camera viewCamera;
@@ -43,7 +43,7 @@ namespace CityForge.World
         {
             region = source; rig = controller; viewCamera = rig.GetComponent<Camera>(); catalog = LotAssetCatalog.Load();
             string[] names = { "", "walking-1", "walking-on-concrete", "horse-and-wagon", "wooden-wagon",
-                "children-playing", "commercial-area", "stream-longer", "nature", "night-time-summer" };
+                "children-playing", "commercial-area", "stream-longer", "nature", "night-time-summer", "car-smooth", "car-model-t", "truck-and-wagon" };
             for (int i = 1; i < clips.Length; i++)
             {
                 clips[i] = Resources.Load<AudioClip>("Audio/CitySounds/" + names[i]);
@@ -165,7 +165,7 @@ namespace CityForge.World
                 if (!emitter || !emitter.Probe(clock)) continue;
                 var position = emitter.transform.position; var point = new Vector2(position.x, position.z);
                 bool child = emitter.Sound == CitySound.Children;
-                float radius = child ? 45f : emitter.Sound is CitySound.Horse or CitySound.WoodenWagon ? 65f : 32f;
+                float radius = child ? 45f : emitter.Sound is CitySound.Horse or CitySound.WoodenWagon or CitySound.Car or CitySound.EarlyCar or CitySound.HeavyVehicle ? 65f : 32f;
                 float gain = (child ? .20f : .24f) * DistanceGain(Vector2.Distance(point, ListeningPoint), radius);
                 if (child)
                 {

@@ -42,6 +42,7 @@ namespace CityForge.World
             // fitted visual's parent so fence spans and crop height scaling apply to both.
             var source = asset.PrefabFor(season).transform;
             var distantModel = Instantiate(asset.distantPrefab, closeModel.parent, false).transform;
+            UrbanFrontGardens.Attach(distantModel, asset.id, true);
             float fit = closeModel.localScale.x / source.localScale.x;
             distantModel.localPosition = closeModel.localPosition +
                 (distantModel.localPosition - source.localPosition) * fit;
@@ -53,14 +54,14 @@ namespace CityForge.World
                 AlignFenceDistant(closeModel, distantModel);
 
             var detail = instance.gameObject.AddComponent<DistrictBuildingDetail>();
-            detail.distantZoom = asset.category == "Fences" || asset.id.StartsWith("v3-building-r3-", System.StringComparison.Ordinal) ||
+            detail.distantZoom = asset.id is "v3-art-deco-traffic-signal" or "v3-art-deco-phone-booth" or "v3-art-deco-fire-hydrant-01" or "v3-art-deco-fire-hydrant-02" or "v3-art-deco-newspaper-stand" or "v3-building-c1-art-deco-gas-station" or "v3-art-deco-gas-pumps" or "v3-art-deco-riverside-gas-sign" || asset.id.StartsWith("v3-art-deco-lamppost-", System.StringComparison.Ordinal) || VehicleProfile.Find(asset.id)?.rigidWheels == true || asset.category == "Fences" || asset.id.StartsWith("v3-building-r3-", System.StringComparison.Ordinal) ||
                 asset.id.StartsWith("v3-building-r2-art-deco-", System.StringComparison.Ordinal) ||
                 asset.id.StartsWith("v3-building-c2-", System.StringComparison.Ordinal) ||
                 asset.id is LotAssetCatalog.ArtDecoCityCenter or "v3-building-new-england-church" or "v3-building-chapel" or "v3-building-constable-station" or
                     "v3-building-founders-academy" or "v3-building-founders-courthouse" or
                     "v3-building-founders-infirmary" or "v3-building-founders-schoolhouse" or
                     "v3-building-founders-college" ? 3 : DistantZoom;
-            bool authoredMaterials = distantModel.GetComponent<AuthoredBuildingLighting>();
+            bool authoredMaterials = distantModel.GetComponent<AuthoredBuildingLighting>() || asset.id == "flowering-boxwood-hedge";
             if (authoredMaterials) detail.distantZoom = 3;
             detail.closeRoot=closeModel;detail.distantRoot=distantModel;
             detail.closeRenderers = closeRenderers;
@@ -77,7 +78,8 @@ namespace CityForge.World
                     for (int slot = 0; slot < materials.Length; slot++) materials[slot] = asset.materialOverride;
                     renderer.sharedMaterials = materials;
                 }
-                else if (!authoredMaterials) renderer.sharedMaterials = original.sharedMaterials;
+                else if (!authoredMaterials && asset.id != CityForge.Props.TrafficSignalVisual.AssetId)
+                    renderer.sharedMaterials = original.sharedMaterials;
             }
             detail.Bind(rig);
         }

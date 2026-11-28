@@ -5,7 +5,7 @@ namespace CityForge.World
     internal static class VehicleCornering
     {
         internal static float Speed(Vector2[] route, Vector2 position, int next, int direction, bool closed,
-            float cruise, float current, float delta)
+            float cruise, float current, float delta, bool motor = false)
         {
             if (route == null || route.Length < 2) return cruise;
             float distance = Vector2.Distance(position, route[next]);
@@ -13,7 +13,7 @@ namespace CityForge.World
             if (incoming.sqrMagnitude < .001f) incoming = (route[next] - route[Index(next - direction, route.Length)]).normalized;
             float turn = 0, firstTurn = float.PositiveInfinity;
             int at = next;
-            for (int i = 0; i < route.Length && distance < 7f; i++)
+            for (int i = 0; i < route.Length && distance < (motor ? 24f : 7f); i++)
             {
                 int following = at + direction;
                 if (!closed && (following < 0 || following >= route.Length)) break;
@@ -30,10 +30,10 @@ namespace CityForge.World
             float desired = cruise;
             if (turn > 8f)
             {
-                float corner = Mathf.Lerp(cruise, Mathf.Min(.85f, cruise), Mathf.InverseLerp(8f, 85f, turn));
-                desired = Mathf.Min(cruise, Mathf.Sqrt(corner * corner + 2f * .9f * Mathf.Max(0, firstTurn - .6f)));
+                float corner = Mathf.Lerp(cruise, Mathf.Min(motor ? 3.6f : .85f, cruise), Mathf.InverseLerp(8f, 85f, turn));
+                desired = Mathf.Min(cruise, Mathf.Sqrt(corner * corner + 2f * (motor ? 2.5f : .9f) * Mathf.Max(0, firstTurn - (motor ? 1f : .6f))));
             }
-            return Mathf.MoveTowards(current, desired, (desired < current ? 1.5f : .65f) * delta);
+            return Mathf.MoveTowards(current, desired, (desired < current ? (motor ? 3f : 1.5f) : (motor ? 1.6f : .65f)) * delta);
         }
 
         internal static Vector2 Heading(Vector2[] route, Vector2 position, int next, int direction, bool closed)

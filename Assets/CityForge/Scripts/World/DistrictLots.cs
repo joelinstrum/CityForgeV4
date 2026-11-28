@@ -648,8 +648,8 @@ namespace CityForge.World
             {
                 if (!body.Bounds.Contains(uv) || !body.Contains(uv)) continue;
                 level = body.playerChannel ? PlayerChannelGeometry.Level(body, point, MapSide) :
-                    body.kind == WaterBodyKind.River && RegionalRiverNetwork.HasGroundFollowingWater(Data)
-                        ? RegionalRiverNetwork.GroundWaterLevel(Data, uv.x, uv.y)
+                    body.kind == WaterBodyKind.River && (RegionalRiverNetwork.HasGroundFollowingWater(Data)||HasFlattenedRiverGrades)
+                        ? FlattenedRiverWaterLevel(point,NativeRiverWaterLevel(point))
                         : body.hasSurfaceLevel ? body.surfaceLevelNormalized * VerticalHeight : SeaLevel;
                 if (height <= level + .025f) return true;
             }

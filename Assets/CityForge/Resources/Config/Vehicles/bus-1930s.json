@@ -1,0 +1,27 @@
+{
+  "assetId": "v3-vehicle-bus-1930s",
+  "eras": [
+    "modern"
+  ],
+  "label": "1930s Green and Cream Bus",
+  "modelFolder": "DecoBus",
+  "length": 7.5,
+  "colorExtension": ".jpg",
+  "speed": 8.9408,
+  "speedVariation": 0.08,
+  "rigidWheels": true,
+  "driverPoseFolder": "DecoBus",
+  "spawnEvery": 24,
+  "trafficGroup": "artdeco-bus",
+  "wealthTiers": [
+    "Medium",
+    "High"
+  ],
+  "zones": [
+    "Residential2",
+    "Residential3",
+    "Commercial2",
+    "Commercial3"
+  ],
+  "oneWayTraffic": true
+}

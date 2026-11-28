@@ -862,16 +862,17 @@ namespace CityForge.World
 
         private void Update()
         {
+            // Clock owns its pause/loading guards; UI early returns must not freeze it.
+            TickDistrictClock();
             if (UpdateGameplayTools())
             {
-                TickDistrictClock(); TickRegionEvents(); TickPlacedPedestrians(); UpdateLotGrowth();
+                TickRegionEvents(); TickPlacedPedestrians(); UpdateLotGrowth();
                 return;
             }
             UpdateAnimalPlacementPreview();
             var rideRig = GetComponentInChildren<CityForge.CameraSystem.CityForgeCameraController>();
             if (rideRig && rideRig.HandleRideInput(this))
             {
-                TickDistrictClock();
                 TickRegionEvents();
                 TickPlacedPedestrians();
                 return;
@@ -888,7 +889,6 @@ namespace CityForge.World
                 regionHudVisibility.interactable = show;
                 regionHudVisibility.blocksRaycasts = show;
             }
-            TickDistrictClock();
             TickRegionEvents();
             RefreshTownConstruction();
             RefreshDeveloperTools();

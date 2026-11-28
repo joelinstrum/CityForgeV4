@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace CityForge.World
 {
-    public enum CitySound { None, Walking, ConcreteWalking, Horse, WoodenWagon, Children, Commercial, Stream, Nature, NightNature }
+    public enum CitySound { None, Walking, ConcreteWalking, Horse, WoodenWagon, Children, Commercial, Stream, Nature, NightNature, Car, EarlyCar, HeavyVehicle }
 
     // Passive registration only: one manager samples motion and budgets all voices.
     public sealed class DistrictAudioEmitter : MonoBehaviour
@@ -22,11 +22,17 @@ namespace CityForge.World
             if (character)
                 return ChildrenAtPlay.IsChild(id) ? CitySound.Children : (variation & 1) == 0 ? CitySound.Walking : CitySound.ConcreteWalking;
             if (string.IsNullOrEmpty(id) || !transport) return CitySound.None;
-            if (id.Contains("lumber-wagon", StringComparison.Ordinal) || id.Contains("food-wagon", StringComparison.Ordinal) ||
-                id.Contains("wooden-cart", StringComparison.Ordinal) || id.Contains("cargo-cart", StringComparison.Ordinal)) return CitySound.WoodenWagon;
             var profile = VehicleProfile.Find(id);
-            return profile?.team == true || id.Contains("horse", StringComparison.Ordinal) || id.Contains("mounted-", StringComparison.Ordinal) ||
-                id is "covered-wagon" or "food-wagon" or "lumber-wagon" ? CitySound.Horse : CitySound.None;
+            // Heavy vehicles take precedence over model year, including horse-drawn wagons.
+            if (id.Contains("wagon", StringComparison.Ordinal) || id.Contains("truck", StringComparison.Ordinal) ||
+                id.Contains("bus", StringComparison.Ordinal) || id.Contains("buggy", StringComparison.Ordinal) ||
+                id.Contains("cart", StringComparison.Ordinal)) return CitySound.HeavyVehicle;
+            if (profile?.team == true || id.Contains("horse", StringComparison.Ordinal) ||
+                id.Contains("mounted-", StringComparison.Ordinal)) return CitySound.Horse;
+            if (profile != null)
+                return id.Contains("1920", StringComparison.Ordinal) || id.Contains("1926", StringComparison.Ordinal) ||
+                    id.Contains("model-t", StringComparison.Ordinal) ? CitySound.EarlyCar : CitySound.Car;
+            return CitySound.None;
         }
 
         internal static void Attach(GameObject instance, LotAssetCatalogEntry asset)

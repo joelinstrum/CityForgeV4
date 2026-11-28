@@ -332,6 +332,10 @@ namespace CityForge.World
 
         private string StreetscapePlacementProblem(LotObjectDefinition piece, Vector2 center, WildlifeWaterAccess water)
         {
+            var asset = LotAssetCatalog.Load()?.Find(piece.assetId);
+            if (movingStreetscape == null && asset != null && PropCatalog.IsProp(asset) &&
+                !PropCatalog.Available(asset, DistrictAppearanceEra(SelectedDistrict)))
+                return "This prop is unavailable in the district appearance era.";
             if (!EraAppearance.Allows(new LotDefinition(), LotAssetCatalog.Load()?.Find(piece.assetId), DistrictAppearanceEra(SelectedDistrict)))
                 return "This transport is unavailable in the district appearance era.";
             var direction = new Vector2(Mathf.Cos(piece.yaw * Mathf.Deg2Rad), -Mathf.Sin(piece.yaw * Mathf.Deg2Rad));

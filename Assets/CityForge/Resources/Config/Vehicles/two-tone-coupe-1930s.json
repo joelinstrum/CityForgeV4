@@ -1,0 +1,27 @@
+{
+  "assetId": "v3-vehicle-two-tone-coupe-1930s",
+  "eras": [
+    "modern"
+  ],
+  "label": "1930s Two-tone Coupe",
+  "modelFolder": "DecoTwoTone",
+  "length": 4.7,
+  "colorExtension": ".jpg",
+  "speed": 8.9408,
+  "speedVariation": 0.08,
+  "rigidWheels": true,
+  "driverPoseFolder": "DecoTwoTone",
+  "spawnEvery": 6,
+  "trafficGroup": "motor-car",
+  "wealthTiers": [
+    "Medium",
+    "High"
+  ],
+  "zones": [
+    "Residential2",
+    "Residential3",
+    "Commercial2",
+    "Commercial3"
+  ],
+  "oneWayTraffic": true
+}

@@ -303,3 +303,28 @@ Original restores the effective original textures, UV mapping, source mean/calmi
 53 isolated native cases passed: all six plus Original on both tiers of all three families; blue day/night/opposite-front samples; original restoration after a finish; save/load JSON roundtrip; and actual Building Look buttons clicked with their bounds checked; unchanged eight-color palettes and bounds verified for Limestone and Sandstone. Tested source, six native prefabs and shared maps were installed and byte-verified. Main live Unity was left to import normally; no player saves were written.
 
 Reusable private package: SharedArchitecture/Materials/cf-material-user-weathered-brick-finishes-001/v001 in CityForgeAssets. Existing immutable architectural/brick master packages remain unchanged.
+
+
+### Historical: Sandstone townhouse reduced to 2x5
+
+Superseded by the November27 residential roster retirement; do not restore this building.
+
+The active Sandstone townhouse now uses the native-integrated v003 kit at8x20m,
+matching the other four active townhouses. Its front and rear assemblies move
+toward the lot centre by2m each; regenerated side/roof spans shorten4m without
+scaling windows, doors or front ornament. Both garden beds move2m with the front.
+The wall paint profiles retain identical bindings.
+
+SandstoneFootprintSetup updates all six native Warm/Off prefabs and only the
+Sandstone catalog entry; it preserves material mappings and uses a revision
+marker to avoid shifting anchors twice. Both footprint and buildingDimensionsMeters
+are8x20m. The complete envelope is7.96x18.96x13.415m. Near/Medium with gardens
+are60,112/35,078 triangles; refreshed authored Far remains392 and is not routed
+by the current two-tier runtime. All four other townhouse pairs remain unchanged.
+
+Fifteen native roster/viewport cases passed, including four corner views, both
+routed tiers, evening/night, open doors, materials, lantern positions, gardens,
+fit and lot JSON roundtrip. Three FBX reimports and source geometry/UV/texture/
+seven-pose door checks passed. The GUID-stable revised native payload is installed;
+v002 remains immutable and v003 is sealed and registered. Evidence: ple
+outputs/Sandstone-Townhouse-2x5. No player saves were edited.

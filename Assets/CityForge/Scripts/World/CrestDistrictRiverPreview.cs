@@ -52,14 +52,32 @@ namespace CityForge.World
                 }
             }
         }
+        // One metre of raster padding prevents bilinear Crest clip samples from
+        // drawing a false shoreline across an open river at the district cut.
+        bool RiverMaskContains(Vector2 point)
+        {
+            if(landscape.View.SelectedDistrict<0)return point.x>=landscape.Origin.x-1&&point.y>=landscape.Origin.y-1&&point.x<=landscape.Origin.x+landscape.Side+1&&point.y<=landscape.Origin.y+landscape.Side+1;
+            foreach(int cell in landscape.View.ActiveDistrictMembers){var origin=landscape.View.DistrictOrigin(cell);float side=landscape.View.DistrictSide;
+                if(point.x>=origin.x-1&&point.y>=origin.y-1&&point.x<=origin.x+side+1&&point.y<=origin.y+side+1)return true;}
+            return false;
+        }
         public bool ContainsWetPoint(Vector2 point){
+            if(!landscape.Contains(point))return false;
             if(RegionalRiverNetwork.HasContinuousChannels(landscape.View.Data)&&RegionalRiverNetwork.SignedDistance(landscape.View.Data,point/landscape.View.MapSide+Vector2.one*.5f)>0)return false;
             float localLevel=RegionalRiverNetwork.HasGroundFollowingWater(landscape.View.Data)?RegionalRiverNetwork.GroundWaterLevel(landscape.View.Data,point.x/landscape.View.MapSide+.5f,point.y/landscape.View.MapSide+.5f):level;
+            localLevel=landscape.View.FlattenedRiverWaterLevel(point,localLevel);
             if(landscape.Height(point)>=localLevel-.02f)return false;
             if(landscape.View.CreationSettings?.version>=5)return true;
             if(!legacyRiverCells.TryGetValue(Vector2Int.FloorToInt(point/RiverCellSide),out var reaches))return false;
             foreach(var reach in reaches){var delta=reach.b-reach.a;float t=delta.sqrMagnitude>0?Mathf.Clamp01(Vector2.Dot(point-reach.a,delta)/delta.sqrMagnitude):0;if((point-reach.a-delta*t).sqrMagnitude<=reach.radiusSquared)return true;}
             return false;
+        }
+        internal void RefreshFlattenedRiver()
+        {
+            var inputs=GetComponentsInChildren<GroundFollowingWaterLevels>();
+            if(inputs.Length==0&&landscape.View.HasFlattenedRiverGrades){var host=new GameObject("Regraded river water elevation");host.transform.SetParent(transform,false);host.AddComponent<GroundFollowingWaterLevels>().Initialize(landscape,water,level,isRiver:true);}
+            else foreach(var levels in inputs)levels.RefreshFlattenedRiver(landscape);
+            foreach(var probe in GetComponentsInChildren<DepthProbe>())probe.Populate();
         }
         public int GeneratedRendererCount => engine?engine.GetComponentsInChildren<MeshRenderer>(true).Length:0;
         public int EnabledGeneratedRendererCount {get{int count=0;if(engine)foreach(var renderer in engine.GetComponentsInChildren<MeshRenderer>(true))if(renderer.enabled)count++;return count;}}
@@ -115,9 +133,9 @@ namespace CityForge.World
             }
             for(int z=0;z<clipSize;z++)for(int x=0;x<clipSize;x++){
                 var point=land.Origin-Vector2.one*padding+new Vector2((x+.5f)/clipSize,(z+.5f)/clipSize)*clipSide;
-                bool within=point.x>=land.Origin.x+.5f&&point.x<=land.Origin.x+land.Side-.5f&&point.y>=land.Origin.y+.5f&&point.y<=land.Origin.y+land.Side-.5f;
+                bool within=RiverMaskContains(point);
                 if(continuous&&(x<first[z]||x>last[z])){clipPixels[z*clipSize+x]=Color.white;continue;}
-                if(within&&continuous&&land.View.InActiveDistrict(point)){
+                if(within&&continuous){
                     float d=RegionalRiverNetwork.SignedDistance(land.View.Data,point/land.View.MapSide+Vector2.one*.5f)*land.View.MapSide;
                     float value=Mathf.Clamp01(.5f+d/8f);clipPixels[z*clipSize+x]=new Color(value,value,value,1);
                 }else clipPixels[z*clipSize+x]=within&&ContainsWetPoint(point)?Color.black:Color.white;
@@ -130,9 +148,9 @@ namespace CityForge.World
             for(int z=0;z<size;z++)for(int x=0;x<size;x++){var p=land.Origin+new Vector2((x+.5f)/size,(z+.5f)/size)*land.Side;var direction=LakeWaterRenderer.RiverCurrentCoordinates(land.View.Data,land.View.MapSide,p);pixels[z*size+x]=new Color(direction.z*.5f+.5f,direction.w*.5f+.5f,0,1);}
             flow.SetPixels(pixels);flow.Apply();var input=WaveHarmonic.Crest._Extensions.AddComponent<FlowLodInput>(inputObject,LodInputMode.Texture);var data=input.GetData<FlowTextureLodInputData>();data.Texture=flow;data.Multiplier=new Vector4(.55f,.55f,1,1);data.NegativeValues=false;
             var probe=new GameObject("River bed depth").AddComponent<DepthProbe>();probe.transform.SetParent(transform,false);probe.transform.position=center;probe.transform.localScale=new Vector3(land.Side,1,land.Side);probe.Type=DepthProbeMode.RealTime;probe.RefreshMode=DepthProbeRefreshMode.ViaScripting;probe.Layers=1<<30;probe.Resolution=512;probe.SavedTexture=null;probe.CaptureRange=new Vector2(-15,land.DisplayTerrain.terrainData.size.y+10);probe.GenerateSignedDistanceField=false;
-            if(RegionalRiverNetwork.HasGroundFollowingWater(land.View.Data)){
+            if(RegionalRiverNetwork.HasGroundFollowingWater(land.View.Data)||land.View.HasFlattenedRiverGrades){
                 var levelsObject=new GameObject("Local meadow water elevation");levelsObject.transform.SetParent(transform,false);
-                levelsObject.AddComponent<GroundFollowingWaterLevels>().Initialize(land,water,level);
+                levelsObject.AddComponent<GroundFollowingWaterLevels>().Initialize(land,water,level,isRiver:true);
             }
             Configure(0);LateUpdate();engine.SetActive(true);fallback.enabled=false;
             yield return null;

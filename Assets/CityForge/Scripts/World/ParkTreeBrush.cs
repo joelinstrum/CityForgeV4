@@ -68,6 +68,8 @@ namespace CityForge.World
                 : System.Array.Empty<LotAssetCatalogEntry>();
         }
 
+        private LotEditorPanel parkTreeGallery;
+
         private void OpenParkTreePicker()
         {
             if (!townPanel || !CanBuildTown || IsSaving) return;
@@ -78,59 +80,9 @@ namespace CityForge.World
                 return;
             }
 
-            var byId = available.ToDictionary(asset => asset.id);
-            var recent = Enumerable.Reverse(PlacedActors).Where(actor => actor.tree && byId.ContainsKey(actor.assetId))
-                .Select(actor => actor.assetId).Distinct().Take(4).Select(id => byId[id]).ToArray();
-            var recentIds = new HashSet<string>(recent.Select(asset => asset.id));
-            var other = available.Where(asset => !recentIds.Contains(asset.id))
-                .OrderBy(asset => asset.label, System.StringComparer.CurrentCultureIgnoreCase).ToArray();
-
-            var picker = FounderRect(townPanel, "Place a Tree picker", Vector2.zero, townPanel.sizeDelta);
-            StyleTownPanel(picker, TownPanelColor);
-            TownButton(picker, lotFont, "Back", 16, -9, 86, () =>
-            {
-                picker.gameObject.SetActive(false);
-                Destroy(picker.gameObject);
-            });
-            FounderText(picker, "Place a Tree", new Vector2(0, 163), new Vector2(400, 34), 25).color = TownGold;
-            TownButton(picker, lotFont, "×", (int)picker.sizeDelta.x - 47, -9, 36, CloseTownSection);
-
-            const int width = 750;
-            var window = FounderRect(picker, "Tree list", new Vector2(0, -23), new Vector2(width, 292));
-            window.gameObject.AddComponent<Image>().color = new Color(.05f, .07f, .09f);
-            window.gameObject.AddComponent<RectMask2D>();
-            var scroll = window.gameObject.AddComponent<ScrollRect>();
-            scroll.horizontal = false;
-            scroll.movementType = ScrollRect.MovementType.Clamped;
-            scroll.viewport = window;
-            var content = FounderRect(window, "Available trees", Vector2.zero, Vector2.zero);
-            content.anchorMin = new Vector2(0, 1);
-            content.anchorMax = Vector2.one;
-            content.pivot = new Vector2(.5f, 1);
-            scroll.content = content;
-
-            int top = 6;
-            AddGroup("Recently planted", recent);
-            AddGroup(recent.Length > 0 ? "All other trees" : "Available trees", other);
-            content.sizeDelta = new Vector2(0, top + 6);
-            content.anchoredPosition = Vector2.zero;
-
-            void AddGroup(string title, LotAssetCatalogEntry[] trees)
-            {
-                if (trees.Length == 0) return;
-                var heading = FounderText(content, title, Vector2.zero, new Vector2(width - 20, 24), 16);
-                heading.alignment = TextAnchor.MiddleLeft;
-                heading.color = TownGold;
-                Position(heading.rectTransform, new Vector2(10, -top), new Vector2(width - 20, 24));
-                top += 28;
-                for (int index = 0; index < trees.Length; index++)
-                {
-                    var asset = trees[index];
-                    TownButton(content, lotFont, asset.label, 10 + index % 2 * 370, -top - index / 2 * 42,
-                        360, () => ArmParkTreeBrush(false, asset));
-                }
-                top += (trees.Length + 1) / 2 * 42 + 8;
-            }
+            if (parkTreeGallery) Destroy(parkTreeGallery.gameObject);
+            parkTreeGallery = LotEditorPanel.ShowDistrictTreeGallery(townPanel, lotFont, asset => available.Any(a => a.id == asset.id),
+                asset => ArmParkTreeBrush(false, asset));
         }
 
         private void ArmParkTreeBrush(bool remove, LotAssetCatalogEntry selected = null)

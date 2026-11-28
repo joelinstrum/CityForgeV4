@@ -20,6 +20,8 @@ namespace CityForge.Lots
         public Vector3 cargoCenter, cargoSize, cargoCutCenter, cargoCutSize, cargoKeepCenter, cargoKeepSize;
         public bool enclosedCargo;
         public int spawnEvery;
+        public string driverPoseFolder, glassMaterialResource;
+        public bool rigidWheels, oneWayTraffic;
         public bool parked, team, rollWheels, supportsLumberFreight, supportsResourceFreight;
 
         public IEnumerable<string> EraIds()

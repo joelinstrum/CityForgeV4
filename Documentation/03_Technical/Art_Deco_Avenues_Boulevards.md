@@ -6,7 +6,7 @@ Transport → Roads → Avenues now offers Concrete Avenue (12m roadway with sid
 
 A new boulevard defaults to city-tree-small planting in its middle. Existing tree-style choices work for median trees; an explicit No trees choice is honored. Avenue planting remains curbside. Median grass uses the existing textured tileable-grass material and concrete curb ribbon. Owned meshes/materials follow the existing sidewalk rebuild/cleanup path, with no idle scans. Medians stop before endpoints/intersections; automatic tree clearance protects intersection openings and lot entrances. Closed median circuits join at their seam.
 
-Vehicle routes use a paved-side alignment, offset6m from a20m boulevard's center. It rejoins original road endpoints and crossing centers through the median openings; bridge routing and existing vehicle safety checks are retained. The separate motor-fleet/driver/following implementation is outside this checkpoint. Road authors' saved centerlines are unchanged.
+Motor traffic uses a paved-side alignment, offset6m from a20m boulevard's center. It rejoins original road endpoints and crossing centers through the median openings; current one-way direction, smooth motor cornering, bridge routing and safety checks are retained. Road authors' saved centerlines are unchanged.
 
 Wide road validation and restore preserve12m/20m widths; repaving chooses the matching width. Stable surface IDs are art-deco-concrete-avenue and art-deco-divided-boulevard. No new save fields or player-save migration. Existing road IDs/width behavior remain unchanged.
 

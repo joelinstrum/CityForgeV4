@@ -13,7 +13,8 @@ namespace CityForge.UI
         private int footprintHandle;
         private Rect footprintStart, footprintDraft;
         private Vector2 footprintDragStart;
-        private Transform footprintRoot, footprintPreview;
+        private Transform footprintRoot;
+        private readonly System.Collections.Generic.List<(Transform model, Vector3 position)> footprintPreviews = new();
         private Material footprintMaterial;
 
         private bool CanEditFootprint => !PickingEntryMarker && footprintEditing && previewLot != null &&
@@ -34,6 +35,25 @@ namespace CityForge.UI
                 footprintSelected = false;
                 SetFootprintCursor(-1);
             }
+        }
+
+        internal void SelectBuildingFootprint()
+        {
+            if (!CanEditFootprint) return;
+            footprintSelected = true;
+            DrawBuildingFootprint(previewLot.zoningLayout.BuildingSlot);
+        }
+
+        internal bool DeselectBuildingFootprint()
+        {
+            if (!footprintSelected && !footprintDragging) return false;
+            footprintSelected = footprintDragging = false;
+            foreach (var preview in footprintPreviews)
+                if (preview.model) preview.model.localPosition = preview.position;
+            if (previewLot != null && previewLot.zoningLayout.Configured)
+                DrawBuildingFootprint(previewLot.zoningLayout.BuildingSlot);
+            SetFootprintCursor(-1);
+            return true;
         }
 
         internal Action<Vector2> CommitEntryMarker;
@@ -196,11 +216,13 @@ namespace CityForge.UI
             footprintRoot.SetParent(content, false);
             DrawTileOutline(bounds, footprintMaterial, footprintRoot, "Building footprint edge");
             if (!footprintSelected || !CanEditFootprint) return;
+            float handleSize = Mathf.Clamp(cameraView.orthographicSize * 16f /
+                Mathf.Max(1f, image.rectTransform.rect.height), .45f, 1.5f);
             for (int i = 0; i < 8; i++)
             {
                 var point = HandlePoint(bounds, i);
                 var handle = Box("Footprint resize handle", new Vector3(point.x, .22f, point.y),
-                    new Vector3(.45f, .08f, .45f), footprintMaterial);
+                    new Vector3(handleSize, .08f, handleSize), footprintMaterial);
                 handle.transform.SetParent(footprintRoot, false);
             }
         }
@@ -215,11 +237,30 @@ namespace CityForge.UI
             for (int i = 0; i < 8; i++)
             {
                 var p = HandlePoint(bounds, i);
-                var projected = cameraView.WorldToViewportPoint(Origin + new Vector3(p.x, .2f, p.y));
+                var projected = cameraView.WorldToViewportPoint(content.TransformPoint(new Vector3(p.x, .2f, p.y)));
                 var position = rect.min + Vector2.Scale(rect.size, new Vector2(projected.x, projected.y));
                 if ((position - local).sqrMagnitude <= 12f * 12f)
                 {
-                    handle = footprintSelected ? i : -1;
+                    handle = i;
+                    return true;
+                }
+            }
+            // Every visible edge is a selection target, including between resize handles.
+            // Keep interior props selectable until the footprint itself is selected.
+            for (int i = 0; i < 4; i++)
+            {
+                var a = HandlePoint(bounds, i * 2);
+                var b = HandlePoint(bounds, (i * 2 + 2) % 8);
+                var pa = cameraView.WorldToViewportPoint(content.TransformPoint(new Vector3(a.x, .2f, a.y)));
+                var pb = cameraView.WorldToViewportPoint(content.TransformPoint(new Vector3(b.x, .2f, b.y)));
+                if (pa.z <= 0f || pb.z <= 0f) continue;
+                var start = rect.min + Vector2.Scale(rect.size, new Vector2(pa.x, pa.y));
+                var end = rect.min + Vector2.Scale(rect.size, new Vector2(pb.x, pb.y));
+                var edge = end - start;
+                var t = edge.sqrMagnitude > 0f ? Mathf.Clamp01(Vector2.Dot(local - start, edge) / edge.sqrMagnitude) : 0f;
+                if ((local - (start + edge * t)).sqrMagnitude <= 12f * 12f)
+                {
+                    handle = i * 2 + 1;
                     return true;
                 }
             }
@@ -271,8 +312,9 @@ namespace CityForge.UI
             }
             footprintDraft = bounds;
             DrawBuildingFootprint(bounds);
-            if (footprintPreview)
-                footprintPreview.localPosition = new Vector3(bounds.center.x, 0, bounds.center.y);
+            var movement = bounds.center - footprintStart.center;
+            foreach (var preview in footprintPreviews)
+                if (preview.model) preview.model.localPosition = preview.position + new Vector3(movement.x, 0, movement.y);
         }
     }
 }

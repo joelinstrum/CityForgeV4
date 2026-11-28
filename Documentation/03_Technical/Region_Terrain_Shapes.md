@@ -1,3 +1,7 @@
+## Buildable lowlands — November23,2026
+
+New procedural recipes default to version14. Broad buildable areas prioritize districts containing rivers or bordering the coast; default target28% usable dry land, measured over128m footprints. Major separated river routes favor original district interiors where clearance permits while retaining seeded bends. New heights are shared across district edges and feed native river levels before biome/resource composition. Stored maps and older recipes retain their existing terrain. See Buildable_Land.md for algorithm and native validation.
+
 ## One-metre native banks and textured shore transitions — November22,2026
 
 New recipes default to version13: coastal dry land starts1m above the actual sea

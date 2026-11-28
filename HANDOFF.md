@@ -1,3 +1,239 @@
+## Compact Bay and south-facing defaults — November28,2026
+
+User requested half-height Bay foundation/stairs and smaller frontage/footprint, six windows each side. Installed Bayv004-Compact-2x4 and gardenkitv004:2×4/8×16m, entrance.91m,6risers, stair projection1.79m, body13.915m. Upper original facade retained rigidly;12real recessed side windows with night variation. Body57230/26682tri; withgardens62414/29426. Original reduced front reused, other shared profiles byte-identical. Outward door movement, bounds/anchors4rotations, private lot roundtrip, LODbothways, real viewportday/night and gallery checked. Far14737 remains an offline prototype. Source/native packages sealed; old revisions kept. New defaults for F03/F04/Bay were missing: FrontageOffset180 now confirmed through actual ArmAsset. Saved rotations/cities/old lot dimensions untouched. F02 was rejected by user as too dark/droopy/inconsistent; leave for planned remake, not a visual benchmark. Evidence:2026-11-27/main/outputs/Bay-Revision.
+
+## F04 hedge normal correction — November28,2026
+
+v006-Hedge-Normals-Fix supersedes v005 for F04. Mirrored source conversion left hedge faces/normals inward; reversed/recomputed in master and all native tiers, original texture/UV/material unchanged. Native upper normals positive (mean0.68124,692 samples each Near/Medium), live day/night/Medium reviewed. Counts, bounds, IDs/GUIDs, prefabs and architecture retained;3072 wall rays per tier still match. No player cities changed. Evidence:2026-11-27/main-chat-architectural-work-in-this/outputs/F04-Hedge-Fix/F04-Hedge-Fix-Review.html.
+
+## F13 Light Blue townhouse installed — November28,2026
+
+Prepared v003 installed without remodelling/rebaking; library receipt v004-Unity-Integrated. ID cf-building-artdeco-lightblue-013, RebuiltBuildings/F13LightBlueTownhouse, actual Art Deco Residential gallery searchable F13.2×5 lot, closed flowering boxwood/iron gardens, aged roof, warm furnished rooms and lantern pools. Near32,080 /Medium16,147tri; sourceFar2,778 offline. Actual Lot Editor day/night both tiers, gallery, .cflot roundtrip,40 texture bindings, body-front-7.75m fourrotations and LODbothdirections checked. Keeps current F04/F03/other roster IDs; no duplicate garden. Native176file receipt matches, repeatstaging0. No player cities or commits changed. Runtime door controller and district performance not included. Evidence:2026-11-27/main/outputs/F13-In-Game.
+
+## F04 Egyptian Townhouse installed — November28,2026
+
+Installed approved clean Egyptian facade with continuous rough-cut stone foundation in private RebuiltBuildings/F04EgyptianTownhouse, stable ID cf-building-artdeco-egyptian-004. Available in actual Art Deco Residential picker;2×5 reservation, included garden, clear furnished rooms, district-clock lighting and outward88° AuthoredBuildingDoor. Near210937/97 groups;Medium104037/90 groups.362 native checks and3072 wall rays per tier pass; actual Lot Editor day/night/Near/Medium and gallery reviewed, private cflot save/load and native zoom0–5 both directions checked. Sealed explicit-material library v005-Unity-Integrated preserves v004. No populated-city performance result; Far103164 is offline only and not optimized. Preferred stone direction recorded in building skill. No player cities changed or commit. See Prepared_Building_Imports.md and outputs/F04-In-Game/F04-Unity-Review.html.
+
+## F03 missing-wall correction — November27,2026
+
+User caught a badly collapsed Medium wall in v006. Installed v007-Solid-Wall-LOD-Fix: original approved Near211,893 triangles; furnishings-only Medium97,446. Structural shell, openings, trim, roof, room panels and door are protected; no position welding across separate objects. Previous Medium fails1121/3072 wall samples; each fixed mesh has0 mismatches. Four native corners day/night and actual Lot Editor Near/Medium reviewed. Fixed PBR alpha packing/authored roughness and unpacked the model instance so door meshes actually parent/move with the hinge;488 native checks pass. Stable ID/folder/GUIDs,2×5 lot, garden, clock controls and other catalog entries preserved. Far87,907 is offline prototype, not optimized; city performance unprofiled. No saved cities changed or commit. Source packagev007 supersedes brokenv006. Evidence:2026-11-27/main-chat-architectural-work-in-this/outputs/F03-Wall-Fix/F03-Wall-Fix-Review.html.
+
+## F03 Three-Column Garden Townhouse installed — November27,2026
+
+Installed approved full-right garden version under private RebuiltBuildings/F03ThreeColumnTownhouse, ID cf-building-artdeco-three-column-green-003. Available in actual Art Deco Residential gallery;2×5 lot, body-front alignment independent of stairs, clear front/six side windows, furnished rooms, warm clock lighting and outward door. NativeNear58,922 /Medium27,907 triangles,141 renderer groups;479 native checks and actual Lot Editor day/night/door/gallery review pass. Existing kept/retired roster entries preserved. Shared garden not auto-attached because garden is included. Sealed library v006-Unity-Integrated; explicit material package104 files matches installed bytes, zero changes on repeat staging. Far8277 offline prototype; city-scale performance not profiled. No player saved regions changed, no commit. Evidence:2026-11-27/main-chat-architectural-work-in-this/outputs/F03-In-Game/F03-Unity-Review.html. See Prepared_Building_Imports.md.
+
+## Noon sun reduction test — November 27, 2026
+
+User requested15% less noon sun to reduce washed-out colors, including Lot Editor.
+Shared PrototypeRegionView.NoonSunScale=.85 applies to fallback/calibrated noon,
+the morning approach endpoint, and actual Lot Editor noon override. Existing
+exposure/ambient/colors/headings, afternoon E2 and evening/night presets/timing
+remain. Lot Editor retains its separate preview rig; same reduction is not full
+world/editor lighting parity. Afternoon E2 changes ambient/tonemapping separately,
+so the reported abrupt afternoon darkening is not solved by this test.
+11 isolated native checks passed, including Linear/Gamma noon ratio, unchanged
+other-phase sun and actual LotEditorViewport.Initialize/ApplyLighting path. Matched
+preview captures reviewed. Evidence:2026-11-27/h/outputs/Noon-Sun-15. Prior source
+edits preserved. No player regions/scenes/art/pipeline assets changed; no commit.
+
+## Afternoon, night schedule, Parks tree browser and clock follow-up — November 27
+
+Production E2 afternoon heading now110° (was290°), with rays travelling east from the west. Warm directional/full ambient preset begins20h; darker cool directional/.83 blue ambient begins22h. Existing phase IDs/hours and saved-clock schema remain. Dawn interpolation uses the darker night baseline. Parks → Place a Tree now uses the existing ornate LotEditorPanel tree gallery through a standalone adapter, filtered to current available climate/player-placeable trees and selecting through ArmParkTreeBrush. Lot-specific randomization options are hidden. Gallery closes with section changes. Region clock ticks once before UI/tool early returns; explicit clock/zoning/loading/saving pauses remain. Unity Editor pause was also observed active and cleared during verification.22 native checks passed for1PM and phase-boundary progression,20/22h presets,west heading,real gallery search/filter/selection callback. Native gallery visual inspected. Exact user's frozen13h scene not reproduced; no saved regions were loaded/written. Evidence:2026-11-27/main-chat-architectural-work-in-this/outputs/Gameplay-Followup. No commit/push.
+
+## Removed pre-November27 residential Art Deco assets
+
+The user authorized physical removal of16 old residential models and lots using them. This supersedes earlier hidden/retained compatibility policies. Today’s Lived-in Bay and Italianate, other-era housing and commercial/civic Art Deco content remain. Seven saved lots and12 Burlington County placements removed; terrain payloads unchanged. See Residential_Roster_Cleanup.md. Do not restore old model registrations or installer tools.
+
+## Muted road soil and varied bluestone — November 27, 2026
+
+Installed darker desaturated road sediment tint(0.55,0.52,0.47) and optional RGB-only bluestone face shuffling from the original image. Recognizable2m photo groups are replaced by stable per-slab crops/flips/tones and varied staggered joints. Same artwork, new joint pattern; no blended masonry ghosting. Controls in Sidewalk profile: Paver Face Variation/width/height/joint/tone/tint. Production binding gates material ID weathered-bluestone and rejects active PBR maps. Other sidewalks/roads protected. One base lookup replaces one; no new textures/meshes/passes. Exact repeat MAD0→23.22, deterministic and far-average tests, guards, zero restoration and all native SRP/curve/X/T/stability regressions pass. No new GPU timing for this sampler. Evidence:2026-11-26/ple/outputs/Street-Brown-Pavers. Main scene/saves/biome unchanged; no commit. See Surface_Weathering.md.
+
+## Multi-scale surface weathering — November 27, 2026
+
+Extended current system with optional micro/medium/macro physical layers, independent sidewalk phases, broad base brightness/tint/roughness modulation without masonry UV/normal changes, independently varying gutter width/darkness/sediment/debris, distance-filtered micro/medium/macro and gutter fields plus six unlit Inspector debug views. Shared SurfaceWeatheringLayers.hlsl adds procedural ALU, no textures/geometry/passes. Defaults enabled; debug None. Existing stochastic weathering and master-zero fallback remain. Native120m straight/actual sidewalks, curves/closed loop, X/T, layer controls and debug modes validated. Rebuild/road JSON reload/frame pixels identical; camera translation MAD0; distant micro fade exact; left/right gutter field correlations abs<0.324. Both shaders SRP code0. Standalone M1Max/Metal1440×900 full-screen PBR-quad GPU medians: disabled0.6889ms, previous2.7607ms, new3.5957ms; +0.8350ms in isolated microbenchmark, not a city-frame guarantee. Invalid setup runs excluded; final real-shader captures and366 unique positive hardware timestamps/condition verified. Production variant stripping untouched. Evidence:2026-11-26/ple/outputs/Street-Multiscale. See Surface_Weathering.md. Main scenes/saves/biome untouched, no commit.
+
+## Street weathering anti-repetition — November 27, 2026
+
+Installed stable world-space stochastic sampling for grime/sediment/leaves, nonperiodic gutter pocket noise, smooth hashed quarter-turn/offset blending and explicit mip gradients. New profile controls: Remove Repetition (ON), Variation Scale 24m, Seed 137; keep road/sidewalk seeds matched. Base PBR maps/UVs and effective 5.4% broad grime remain. Default weathering samples increase from 6 to 10; no extra geometry/passes. GPU/city-scale cost unmeasured. GPU probe checks confirm loss of exact source-period leaf/sediment repetition, same-seed pixel-exact stability and seed-controlled layout changes. Native variation toggle, zero/original pixel equality, X/T boundaries, overrides, shader compilation and both SRP codes0 pass. Evidence: 2026-11-26/ple/outputs/Street-Anti-Repetition. Main files match validated QA; scenes/saves untouched, no commit. See Surface_Weathering.md.
+
+## Reference-tuned streets/sidewalks — November 27, 2026
+
+Four render iterations against Clean Weathered Isometric City Builder (1).png are complete and installed. Broad grime remains effective 5.4%; stronger localized sediment, readable dry ochre leaf scatter, irregular gutter pockets and faint grass-facing sidewalk edge shading now use the existing supplied textures. New profile controls: Edge Breakup, Edge Patch Scale, Debris Scatter, HDR Debris Tint. No base PBR/mesh/UV changes. Native curved closed roads and actual bluestone sidewalks rendered at production boundary resolution; isometric/detail/driving evidence: 2026-11-26/ple/outputs/Street-Reference-Iteration. Native zero/original exact equality (warmed rendering), effect deltas, X/T seams, overrides and both SRP compatibility code0 pass. New patterns add two optional texture samples, no new passes/geometry; GPU/city-scale performance still unmeasured. Main scenes and saves untouched; no commit. See Surface_Weathering.md.
+
+## Art Deco driving era/audio follow-up — November 27, 2026
+
+DrivingCockpitOverlay now gates by DistrictAppearanceEra(selected)==modern (the catalog Art Deco ID), including live era switches. Other eras retain original drive controls without this overlay/audio. Existing car-model-t MP3 is reused as a non-spatial loop at quiet 0.12 gain with fade-in; exit/disable/era changes stop it. Inspector settings expose independent audio enable, volume, fade and optional clip override. See Driving_Cockpit.md.
+
+## Driving cockpit overlay — November 27, 2026
+
+The existing first-person ride now attaches DrivingCockpitOverlay on entry and hides it on exit. Camera and StepRide physics remain authoritative. Private full-alpha Sprite and Inspector settings live under Resources/Driving/Cockpit; importer menu: CityForge/Driving/Import Cockpit PNG…. Screen Space Overlay at sorting -100 preserves normal HUD above it; ride instructions are at 10 and input passes through both canvases. Five independently configurable effects move/tint only artwork. Uniform aspect fit uses opaque dark edge extensions. Road vibration responds to travel/height, without material-specific sampling. See Documentation/03_Technical/Driving_Cockpit.md. Disposable QA: 291 assertions passed; actual day captures 1920×1080, 1600×1200, 2560×1080 and night 1920×1080. No player saves changed; no commit made.
+
+# Procedural surface weathering — November27,2026
+
+Installed shared SurfaceWeatheringProfile road/sidewalk assets, live Inspector
+material/era overrides, original-shader restoration at zero for formerly opaque
+sidewalks, and shared in-pass gutter/camber/contact/grime/sediment/debris effects.
+Meshes, UV0 and base PBR textures/normals remain. Gutters reuse the native combined
+road boundary field; no geometry/decals/draw passes added. Camber defaults OFF.
+Supplied PNGs are unchanged, private and imported with their prescribed settings.
+Native curved-PBR/individual-stage/X/T tests pass, including exact original-shader
+pixels at zero and SRP batcher compatibility code0 for both shaders. GPU-instancing
+variants are included. Shader QA waits for synchronous compilation.
+GPU timing is unavailable from the M1 Max/Metal Editor recorder; isolated CPU render
+submission measurements are evidence only, not a GPU or city-scale benchmark.
+Representative full-city visual review and supported player/GPU profiling remain
+acceptance work. Existing1024px road-distance-field cap limits very narrow gutters
+on widely spread networks. Read Documentation/03_Technical/Surface_Weathering.md.
+Evidence: 2026-11-27/files-pasted-by-the-user-cityforge/outputs/Surface-Weathering.
+Main scene/Play state and saved regions preserved; no commit or push.
+
+# Additional road shape stamps — November26,2026
+
+Selected road: r roundabout, d D loop, t T junction, x diagonal crossing,
+s gentle S-curve, i square intersection. Lowercase works; Shift enlarges,
+Tab rotates90°, click repeats. Current key/Escape returns to freehand. No new buttons.
+PointWire supports independent open/closed stamp paths and atomic road commits.
+1492 isolated native shape checks passed; actual translucent previews inspected.
+All60 roundabout and899 cardinal/diagonal regression checks passed (2451 total).
+Main Unity refresh/compile passed with no C# errors; installed hashes verified.
+Main remains at its menu outside Play, matching the state observed before installation.
+Read Documentation/03_Technical/Road_Shapes.md. No player saves written.
+
+# Road roundabout stamps — November26,2026
+
+Road selected → R: translucent grid-centred roundabout; hold Shift for larger.
+Click repeats stamps. R/Escape returns to ordinary road drawing; Cancel exits.
+Uses the selected surface/width/sidewalk/tree settings and existing closed-road
+persistence/site validation/transport routing. No new toolbar buttons or save schema.
+Standard4m roads have28m/52m outer diameters. Existing roads are preserved.
+60 isolated native checks passed and solid/translucent renders inspected.
+See Documentation/03_Technical/Road_Roundabouts.md. Evidence in this chat's
+outputs/Roundabouts. Main Unity refresh/compile passed with no C# errors; game restored to its main menu.
+All899 existing diagonal/cardinal road checks also passed.
+
+# Art Deco sidewalks as base and overlay textures — November 23, 2026
+
+All six supplied Art Deco concrete textures now appear in Lot Editor → Textures →
+Base Textures and Overlay Textures. LotPropStyles path metadata opts in with
+baseTexture/overlayTexture flags; LotGroundTexture derives both catalogs, labels,
+resource paths and inherited era/wealth rules from those records. All three wealth
+filters include them from Art Deco onward. Old ground entries keep their rules.
+Existing authored IDs remain loadable/renderable; stale future-era brushes cannot
+stamp into earlier-era lots. Ground registry warms before scene loading to support
+background parsing. Existing8/16m repeat, rotation, anchors and clipping remain.
+
+79 isolated native checks passed for both real UI tabs, base selection and overlay
+painting, original texture identity, all wealth levels, era filtering, background
+parse, native lot save/load, district material lookup and old classifications. Source
+and config changes are limited to LotGroundTexture.cs, LotPropStyles.cs,
+LotEditorPanel.cs and Config/LotPropStyles.json. No texture images, saved lots or
+player regions were altered. Read Documentation/03_Technical/Path_Texture_Eras.md.
+Evidence: /Users/joelinstrum/Documents/Codex/2026-11-23/b/outputs/ArtDeco-Ground.
+Main observed outside Play before guarded installation. Main refresh/compile completed; the primary assembly contains the warmed ground
+catalog. All four source/config hashes match the tested QA files, whitespace checks
+pass, and main remains outside Play. Bridge, vehicle and canonical character work
+is preserved.
+
+# Art Deco motor vehicles and drivers — November 23, 2026
+
+Imported eleven prepared vehicles plus Burgundy from the i chat's ArtDeco-Vehicles
+handoff. Private V3Vehicles/Deco* and BurgundySedan plus ArtDecoDrivers contain both
+mesh tiers, independent wheels/front steering pivots, headlights and 96 static seated
+fits. All 72 canonical ArtDecoCharacters source files remain byte-identical; the 57
+shared pack files already present were kept. No canonical walking assets or metadata
+were replaced. ArtDecoDriverPreparation is an explicit authoring helper only.
+
+New vehicle JSON opts into rigidWheels and oneWayTraffic. Initial speed is 2 m/s
+(7.2 km/h), ±8%. Ambient eligibility remains modern/Art Deco, medium/high R2/R3/C2/C3:
+car pool one per6 opportunities, service one per12, bus one per24. Installed prepared
+cars replace generic ambient motor-car choices; older models remain placeable and
+provide a fallback without the private fleet. Open routes normalize endpoint order,
+closed routes have one circulation direction. Cars repeat forward trips, restarting
+after the existing gap, and skip carriage-avoidance/passing offsets. Existing road /
+water / terrain checks and horse-team articulation remain. No collision simulation,
+transit passengers or new delivery mechanics added. Authored placements stay parked.
+
+RigidVehiclePresentation derives wheel rotation from real displacement and individual
+radii, steers front pivots from curvature, stops idle rolling and resets teleport /
+reactivation tracking. Both near/far meshes follow it. VehicleDrivers attaches one
+fitted static driver using the saved lot object ID, with no runtime character Animator
+or skinning. Runtime loader, lot preview, district LOD and daylight paths are integrated.
+The main LocalCatalog is regenerated independently; no other catalog is copied.
+
+104 native isolated checks passed: all twelve registrations, reduced meshes, all96
+fits, actual curved-road rolling/steering/idle stops, stable driver seeds/native lot
+persistence, night emission/light pairs, both-tier glass, consistent routes, actual
+opportunity spawning, legacy route/freight regressions and all twelve real models
+crossing both elevated bridge approaches and deck. Inspected native fleet render.
+Evidence: /Users/joelinstrum/Documents/Codex/2026-11-23/b/outputs/ArtDeco-Vehicles.
+Scratch harness/logs, baseline and install hashes: work/artdeco-vehicles in that chat.
+Read Documentation/03_Technical/Art_Deco_Vehicles_And_Drivers.md for model paths/limits.
+
+Primary source installation preserves the bridge prototype/20% slope setting and
+existing building integration. Main observed outside Play before transferring. No
+normal player saves changed. Private art stays ignored. Local/uncommitted on
+feature/era-content-profiles; no push. Main Unity refresh/compile completed; compiled assembly contains the vehicle runtime
+types, and the regenerated local catalog resolves all12 correct near/far model pairs.
+All40 installed source/config files match tested hashes; all72 original character
+files remain unchanged. All805 new private files remain Git-ignored. Whitespace
+checks pass. Main remains outside Play at its menu.
+
+# Steeper bridge approaches — November 23, 2026
+
+Timber trestle maxSlope increased from 12% to 20% (1:5). For the same rise the
+minimum ramp length is now 40% shorter. Endpoints remain player-selected: drag
+closer to both banks for compact crossings; existing bridge alignments stay as saved.
+Reopen Transport → Bridges to reload the style catalog in an existing Play session.
+No production C# or save schema changed. Native isolated 76 m crossing with under-20 m
+ramps passes the new limit and fails the former 12% rule. All 67 checks passed,
+including live vehicle/pedestrian movement, navigation, edits, grading/cancellation,
+save/fresh reopen and vessel/demolition regressions. Compact renders inspected.
+Evidence: /Users/joelinstrum/Documents/Codex/2026-11-23/b/outputs/Bridge-Steeper.
+Installed JSON exactly matches the tested style. No normal player saves changed.
+
+# Bridge assembly prototype — November 23, 2026
+
+Implemented Transport → Bridges using separate versioned JSON styles and additive
+saved BridgeInstance records. Read Documentation/03_Technical/Bridge_Assembly.md.
+The built-in Art Deco-era timber trestle uses only plain shapes/flat colors.
+PointWire supplies road-like drag/release; the minimal designer adjusts elevation,
+carriageway, lane/sidewalk settings, under-deck water clearance and pier-free opening.
+Cyan construction ghosts and yellow approach grades remain transient until confirm.
+Cancel leaves terrain/roads unchanged. Right-click the actual deck or use the paginated
+catalog to edit; edits preserve IDs. Demolish restores bounded owned ramp samples and
+leaves ordinary connected roads. Whole-area demolition removes whole bridges; partial
+selections preserve them. Destructive terrain removes touched crossings immediately.
+
+Supports retain actual sampled bed heights on both sides. Deck/ramps have a physical
+collider, explicit elevated transport heights, freight/immigrant graph connectivity,
+sidewalk routes and ambient vehicle routes. Lane count is stored/validated; existing
+centerline movement remains. Ground-road crossings midway are rejected because the
+graph is planar. Harbor routes AND live movement check headroom/opening/piers;
+confirmation waits for a vessel occupying the crossing. No automatic forest clearing:
+clear the corridor first. Lots/camps/other crossings and district-union gaps are protected.
+
+BridgeEarthwork owns only dry approach samples and a lateral feather. Its source
+height query prevents edits from mistaking old ramps for natural banks; repeated
+application is idempotent, restoration batches sparse tiles and respects later edits.
+Older saves have no bridges. Missing style assets preserve full instance data and
+show repair without creating unsafe routes; reinstall/select a style or explicitly
+remove the record. Mods use the same JSON envelope from persistentDataPath/Mods/
+BridgeStyles. Installed Resources parts remain required; source import files do not.
+
+65 native isolated acceptance checks passed, including live vehicle/pedestrian crossing,
+unchanged complete terrain after cancellation, connected freight, boat motion and
+clearance, edits, binary save/load/fresh reopen, repair pagination and demolition /
+terrain integration. Existing freight and established-route checks passed. Inspected
+native designer, constructed crossing and close trestle renders. Evidence is under
+/Users/joelinstrum/Documents/Codex/2026-11-23/b/outputs/Bridge-Assembly; scratch harness,
+logs, saved fixtures, guarded baselines and installation hashes are in work/bridge-assembly.
+This is a plain-shape functional prototype, not final artwork or a city-scale benchmark.
+
+Source-only installation on feature/era-content-profiles after observing the main
+Unity editor outside Play at its menu. No normal player saves or private art/catalog
+were copied or changed. No commit/push. Main Unity refresh/compile completed successfully; compiled Assembly-CSharp contains
+the bridge types and designer. Installed source/config hashes match the tested QA
+files, scoped whitespace checks pass, and main remains outside Play as found.
 # Expanded road and bridge checkpoint — November26,2026
 
 This checkpoint includes45° snapping and all six keyboard road stamps,12m avenues,
@@ -4609,6 +4845,192 @@ Pre-built map choice: Region Shape now offers Pre-built Maps (Manhattan only) se
 
 Repair checkbox report: immediate freeze was not reproduced in isolated Editor or real Play pointer-click checks. Added automatic next-frame preview refresh for preset option changes and an input-key guard so repeated unchanged Toggle/Dropdown callbacks cannot queue regeneration. Old/cancelled preview jobs cannot overwrite newer state. Real Play pointer click returned in1.18ms, frames continued, repaired preview completed, Create re-enabled, and repair OFF rebuilt original geometry. Evidence: current chat outputs/Terrain-Repair-Play-QA.txt. No save/generation schema change. Maximized Game layout was not changed: CUA still binds the primary Unity process instead of this isolated editor.
 
+## November 23 — growable footprint outline reselection
+
+LotEditorFootprint.TryHitFootprint now accepts the complete projected cyan perimeter within the existing 12-pixel tolerance, rather than only the eight corner/midpoint targets. Unselected interior props retain picking priority; selected handles retain resizing. Projection uses preview content transform to account for elevation. Isolated native Unity Play checks cover 36 perimeter positions despite prop hits, repeated pointer-click reselection, all eight resize handles and edit-tool gating. Primary editor refreshed and compilation completed outside Play. Evidence: /Users/joelinstrum/Documents/Codex/2026-11-23/b/outputs/Growable-Footprint/Verification.txt. QA-only FootprintQA.cs remains in the isolated QA project, not primary.
+
+## November 23 — new-lot type chooser
+
+LotEditorPanel.NewLot now opens the right inspector with exactly two buttons and explanatory blurbs: Growable Lot opens the existing Growable Lot Layout modal; Single Building Lot reveals the existing info panel without the growable layout action. Closing an unapplied growable modal leaves the chooser active; applying it completes setup. Existing saved lots/templates open directly and infer their info from zoningLayout.Configured. No saved schema change. Validate blocks saving an unchosen new lot. Inspector heading identifies the chosen type; single lots use a full-width Lot ground action. Native QA passed 11 flow checks and visual captures; primary compiled outside Play. Evidence: /Users/joelinstrum/Documents/Codex/2026-11-23/b/outputs/Lot-Type-Setup. QA-only LotTypeQA.cs stays isolated.
+
+## November 23 — five Art Deco street lamps
+
+Imported all five ZIPs from Downloads/art-deco-street-lamps into private V3StreetFurniture/art-deco-lamppost-01..05 folders and PropLOD/v3-art-deco-lamppost-01..05.fbx. Labels: Art Deco · Curved Shade / Triple Globe / Fluted Lantern / Tiered Lantern / Twin Lantern. Shared catalog Street Furniture / Lighting (also Streetscape), 5 m height, modern and later era IDs. Source LotCatalogSetup registers them and PBR materials. LamppostLight adds 1/3/1/1/2 glass-centered spots, 20 m range, 135° cone, total39.6 night /28.8 evening intensity per design, off in day; no new shadow maps. Mesh anchors account for Unity FBX handedness. Original UV-preserving glass emission masks and reduced meshes private. DistrictBuildingDetail keeps these lamps near through Zoom2 and reduced fromZoom3. Runtime-owned lantern materials now clear EmissiveIsBlack and update their own emission/keyword with property blocks, fixing the URP validation issue visibly reproduced during QA. Existing lamp pool intensities and pipeline settings unchanged.
+
+70 native Play checks passed with bright glass and actual pavement illumination, both mesh directions and original/reduced index counts, era/category/bulb-count checks, day/evening/night, and saved IDs. Main imported/compiled outside Play; all5 LocalCatalog entries independently verified with correct near/distant GUIDs, three source hashes match QA and no C# compile errors. Left main at MainMenu outside Play after stopping only its menu preview. See Documentation/03_Technical/Art_Deco_Street_Lamps.md and /Users/joelinstrum/Documents/Codex/2026-11-23/b/outputs/ArtDeco-Street-Lamps. QA-only harness stays isolated.
+
+## November 23 — Art Deco wrought-iron fences and gates
+
+Imported all7 ZIPs from Downloads/wrought-iron-fences: three repeatable panels (Spearhead/Oval/Scrollwork Fence) and four individual static gates (Scrollwork/Spiked Double/Sunburst/Sunburst with Lamps). IDs v3-art-deco-iron-fence-01/02/03 and v3-art-deco-iron-gate-01/02/03/lamps; all4m wide at default, original proportions preserved. Catalog Fences from modern and later; LotPropStyles.json classifies $$$ Art Deco wrought iron with unique part labels to preserve authored designs through growable variation. Gates retain zero fenceSpan; panels use4m native span and existing fence-run tooling. Private V3Fences/<id>/Model.fbx plus PropLOD/<id>.fbx, approximately65% distant triangles. Both tiers front local−Z; native stretched endpoints/seating verified.
+
+LamppostLight explicitly handles lit gate: two glass-fitted spots at~2.09m,7m range, warm light,7.15 night/5.2 evening intensity each, glow scale1.5, no shadows; day off. Mask restricted to the two front panes, same emission ownership/URP validation protection as new streetlamps. Existing five streetlamp output unchanged. Native QA75 checks passed, including actual glass/pavement output, panel12m runs,6m stretches, original/reduced switching both directions and saved IDs. Primary imported/compiled at menu outside Play with no C# errors. Independently verified all7 LocalCatalog GUID pairs/era/category and all3 guarded source/config hashes. Evidence /Users/joelinstrum/Documents/Codex/2026-11-23/b/outputs/ArtDeco-Wrought-Iron; technical notes Documentation/03_Technical/Art_Deco_Wrought_Iron.md. Raw archives unchanged; private art remains ignored. QA harness stays isolated.
+
+## November 23 — era/setting/type prop browsers
+
+New shared Props modal in Lot Editor (Street Furniture tile renamed Props) and district Streetscape: era dropdown defaults to lot/district, settings All/Residential/Commercial/Agrarian/Civic & Streets, type navigation, intersecting multiword search, Recent filter and12-card pages. Plain dark/gold header, no artwork. Responsive fit and preview work bounded to3 thumbnails/frame after initial URP frame; owned caches disposed on teardown. The delayed render fixed gray startup thumbnails and all lighting previews were visually verified. Existing fence/landscaping galleries, fence-run tools, trees/characters/buildings/transport remain accessible. Streetscape retains profiled vehicles.
+
+Source PropCatalog.cs plus public Config/PropCatalog.json classify72 current props with overlapping settings and firstEra/optional lastEra or explicit eras. No duplicate models or saved schema change. Current authored props remain untouched; modern lamps/fences begin in modern and persist later. Future type tabs (Signs, Traffic, Fuel & Service, Farm Equipment) have clear empty states until imported. New Streetscape props cannot be placed outside actual district era even when browsing another era; legacy existing-prop moves exempt from new guard. Existing vehicle guards preserved.
+
+101 native isolated Play checks passed, including all72 classifications, overlapping membership, retired/discontinuous eras, native filter/card callbacks, lot era defaults/reset, recents/pagination, small viewport fit, native thumbnails, blocked future Streetscape callbacks, profiled vehicles and retained fence gallery. Native screenshots inspected. Six installed source/config hashes match QA, main compiled without C# errors, Assembly-CSharp contains both new types. Added .gitignore exceptions for PropCatalog.json/meta; no private art added. Main left outside Play at MainMenu. See Documentation/03_Technical/Prop_Browser.md; evidence /Users/joelinstrum/Documents/Codex/2026-11-23/b/outputs/Prop-Browser. QA harness remains isolated.
+
+## November 23 — Riverside Art Deco gas station kit
+
+Imported station v3-building-c1-art-deco-gas-station (Commercial1/Medium, 8m width), pump pair v3-art-deco-gas-pumps (2.25m high, Commercial/Agrarian Fuel & Service), corrected sign v3-art-deco-riverside-gas-sign (5m high, Commercial/Civic Signs & Billboards). Modern onward. All three near through Zoom2, distant from3. Corrected sign uses new matching albedo/normal/RGB emission atlas, day off/evening .45/night .9 neutral scaling. Station has window emission and four exterior lights. Pump source round geometry preserved: generated prefab globe UV-only clones fix Unity mirrored/blank GAS faces on both sides, vertices/normals unchanged. Stable generated mesh/prefab GUIDs; source archives unchanged.
+
+70 isolated native Play checks passed: catalog/materials, physical scale, both detail transitions, pump geometry preservation, actual clock phases, all IDs/transforms through native lot save/reload. Four generated mesh names passed narrow Editor follow-up. Five installed source/config hashes verified; six main catalog model GUIDs verified; main imported/compiled at MainMenu outside Play, no C# errors. Private art ignored, no publication. Technical notes Documentation/03_Technical/Art_Deco_Gas_Station.md; evidence /Users/joelinstrum/Documents/Codex/2026-11-23/b/outputs/ArtDeco-Gas-Station. QA harness isolated.
+
+## November 23 — corrected telephone booth and street amenities
+
+Imported four new stable IDs: v3-art-deco-phone-booth, v3-art-deco-fire-hydrant-01 (red), v3-art-deco-fire-hydrant-02 (yellow), v3-art-deco-newspaper-stand. No prior catalog entry for these found, including newspaper stand. All Street Furniture, modern onward, Props / Street Amenities, shared Commercial+Civic; booth/hydrants additionally Residential. Booth2.8m, hydrants1.05m, newspaper stand2.6m. Browser now78 entries. Near Zoom0–2, reduced3–5. Newspaper distance reduction eased to3323/3911 triangles after native review exposed awning distortion at58%. Hydrants1275/1964 and1245/1917. Phone authored near6609/far4286.
+
+Complete Phone-Booth-Header-Fix models/maps used together unchanged byte-for-byte. Static closed opaque frosted booth, four exact mesh TELEPHONE labels readable. Existing emissive-prop adapter gives neutral RGB day0/evening.45/night.9 on both tiers; one bounded3.5m shadowless pool at local(0,1.8,0), evening.72/night.99, off by day. No global lighting changes. Raw hydrant/news albedo/normal retained; private PBR metallic/smoothness packing. Source ArtDecoStreetPropsPreparation.cs, narrow catalog/detail/lighting integration, PropCatalog.json.
+
+50 isolated native Play checks passed: scale/ground seating, textures, browser memberships, unique newspaper entry, both Zoom2/3 directions, both-tier clock phases/pool, actual lot save/reload and night initialization. Native day/distant/night and four booth sides visually checked. Main import/compile complete at MainMenu outside Play, zero C# errors; five source/config hashes and12 model/material GUID references verified. Private artwork ignored, no publication; QA harness remains isolated. Technical notes Documentation/03_Technical/Art_Deco_Street_Amenities.md, evidence /Users/joelinstrum/Documents/Codex/2026-11-23/b/outputs/Street-Props.
+
+## November 23 — growable row footprint and one-click fit
+
+User reported Preview Row blocks cyan footprint resizing, row size override broken, requested select-all/auto-expand. Added LotGrowableFit.TryExpand (clone/atomic): all eligible era/zone/wealth choices, union envelopes, any-pair row width including widest repeated +gap/overhang, preserve front-step line, expand footprint and minimum larger dry tile counts up to32, retain default model scales/object coordinates/water rows; driveway follows new dry frontage. Checks every eligible building strictly then row packing. One session edit supports undo/redo; errors leave source unchanged. Eligible Buildings modal now has Select all and expand lot to fit. Auto-fit saves full pool and clears override after strict success.
+
+Enabled row Allow oversized buildings checkbox (previously explicitly disabled) and retained override through Apply Layout (previously cleared). Row PlacementProblem supports enforced/ignored-fit queries; ordinary override bypasses footprint width/depth eligibility but retains dry-lot/fixed-building checks and actual packing capacity. Preview Row now clears armed placement/hand/sketch tools; explicit Edit footprint selects handles. Moved preview toolbar onto own row above viewing controls after native screenshot exposed overlap/inspector-hidden buttons. Hand label follows cleared state. Track all preview row transforms and move by footprint delta (previously final building only); ray pick uses elevated content plane.
+
+93 isolated native Play checks passed: single/row all four frontages, original scales, atomic oversize/fixed collision failure, four waterfront sides, real armed-state reproduction and Preview Row recovery, all cyan edge pointer clicks, resize/commit with full row movement, elevated picking, override persisted through both modals, real-pool one-click action, undo/redo/save/reload, explicit Edit footprint and actual UI raycast reachability. Native screenshots inspected. Seven installed source hashes match QA; primary compiled without C# errors at MainMenu outside Play. No player data/artwork changed, no publication. Source notes Documentation/03_Technical/Growable_Fit.md; evidence /Users/joelinstrum/Documents/Codex/2026-11-23/b/outputs/Growable-Fit. QA stays isolated.
+
+## November 23 — Art Deco traffic signal installed
+
+User supplied ArtDeco-Traffic-Signal kit. Prepared/tested in isolated QA while main was in Play with unsaved RII $$ Townhouses; no main changes until user saved/exited and native state confirmed. Installed v3-art-deco-traffic-signal, Street Furniture / Traffic Controls, modern onward, shared Residential/Commercial/Civic, height4.5m. Original4350 triangles Zoom0–2, authored reduced3500 Zoom3–5. Source FBXs/JPGs unchanged; private housing metallic/smoothness packing. Original Housing and Lens_Red/Amber/Green groups retained, separate remapped materials, no global material override.
+
+TrafficSignalVisual/TrafficSignalTiming in CityForge.Props derive from supplied source; exactly one controller added by LotRuntimeLoader after both tiers exist, property blocks update both opposing faces and all tiers, no per-instance material clones/scans per frame. Default Red, previewCycle=false. SetAspect supports Off/Red/Amber/Green. Neutral2.5 emission keeps original RGB hues, active tint.3/inactive.08, housing unlit. Independent of day/night. URP validation removed _EMISSION with GI flags None; lens asset now RealtimeEmissive flag keeps variant enabled despite black default color. DistrictBuildingDetail preserves far per-group remaps. No road behavior, vehicle stopping, junction coordination or phase persistence added.
+
+75 isolated native Play checks passed: binding, exclusivity, all aspects on both tiers, original/reduced switch both ways, shared materials, day/evening/night operation, timing boundaries/wrap/invalid inputs and actual lot save/reload. Native front/back/day/night/distant screenshots inspected. Seven installed hashes match QA; primary compiled at MainMenu outside Play without C# errors. Main catalog unique ID/two GUIDs/null override/era/browser memberships/emission variant verified; LocalCatalog reconciled natively, never copied from QA. Private art ignored, no publication. Documentation/03_Technical/Art_Deco_Traffic_Signal.md; evidence /Users/joelinstrum/Documents/Codex/2026-11-23/b/outputs/Traffic-Signal.
+
+## November 23 — C2 overlarge cyan footprint corrected
+
+Investigated user screenshot: all six Art Deco C2 mesh bounds match catalog footprints exactly in native Unity; offline FBX audit found zero loose vertices or extra geometry in any. Cyan=allowed building slot, yellow=row frontage/front-step guide. Prior fitter over-reserved two widest copies and unioned old slot, keeping oversized guides forever; Hotel also genuinely35.427m deep vs Cartier12.143m.
+
+LotGrowableFit now recomputes guide from requested pool only (preserving entrance/front-step anchor) and budgets widest+narrowest neighbour plus gap/overhang; one-entry pool still reserves two copies. Existing outer land dimensions/props preserved unless larger land required. Added Fit selected buildings beside Select all and expand lot to fit in eligible picker; both atomic/undoable. Existing saved lots updated only when user invokes fitting. No model/scale/marker data changes.
+
+Saved C2 source lot tested on copy: old42.30×34.70m guide -> all-six32.70×37.40m (depth genuinely needed to include hotel and front projections); Theater+Cartier25.00×17.75m.103 native Play checks passed incl previous interaction/fit/override/undo/waterfront/save tests plus oversized recompute/idempotence/single-pool and real C2 subset callback. Native modal/preview screenshots inspected. Two installed hashes match QA; main compiled at MainMenu outside Play, zero C# errors. Source notes Growable_Fit.md updated; evidence /Users/joelinstrum/Documents/Codex/2026-11-23/b/outputs/C2-Footprint. Player saves untouched.
+
+## November 23 — First Era controls and concrete block defaults
+
+User asked First Era in growable controls, Growable Layout directly under Lot Name, saved-lot First Era filtering and concrete Art Deco default streets. Inspector now places Growable Layout102 then First Era146 immediately below Name; cached base positions shift remaining growable fields96px without changing single/player ordering. Popup positions and scroll height follow. Growable Layout modal has a First Era dropdown, saves both ID and FirstYear in the same layout edit before Eligible Buildings; removed obsolete requirement to first leave modal and set era elsewhere. Modal body shifted48px/height1204 so new row has space; dropdown height40 prevents text truncation.
+
+Saved-lot Open modal has exact First Era filter across Playable/Zoning/Template tabs, combines with search/wealth/use via LotClassification.Era (legacy year fallback). New ZonedBlockPlan street rings choose weathered-concrete-street from modern onward; TownZonedBlocks and TownDiagonalBlocks pass TownYear(SelectedDistrict). Optional year0 retains legacy calls; earlier-era dirt/cobblestone and existing saved roads untouched. No manual palette changes.
+
+116 native isolated Play checks passed including existing103 fit/input checks plus inspector order, modal era-to-building-picker flow, exact First Era+search in all3 library types, modern concrete and Founders/legacy preservation. Native inspector/library screenshots reviewed and caption text confirmed after height correction. Five installed source hashes match tested files, main compiled at menu outside Play with zero C# errors. No player saves/artwork changed, no publication. Technical notes Documentation/03_Technical/Growable_Era_Controls.md; evidence /Users/joelinstrum/Documents/Codex/2026-11-23/b/outputs/Era-Editor. QA harness isolated.
+
+
+## November 23 — Nature Flatten District
+
+Added Flatten District to the = Level Land modal. Entire active original-member union levels to SeaLevel+1+height adjustment using bounded, yielded existing leveler commits. Retains destructive clearing, persisted plane records and forest masks; final shoreline refresh; cancellation prevents overlapping jobs. Native L-union, excluded corner, binary save/replay, adjusted repeat and cancellation checks passed in isolated QA. See Documentation/03_Technical/Flatten_District.md. Installed four tested source files; no main map edits.
+
+
+## November 23 — Flatten District river repair
+
+User reported floating/extended river after combining28/36 and flattening. User explicitly chose to preserve river channels. Five source files now preserve original bed/bank12m with smooth12–60m blend, additive per-plane preserveWater metadata, exact-pattern legacy full-member migration and stream/coast mask exclusion. Crest river mask/query now require actual landscape membership in every branch. Tested the actual saved Providence County on a copy: migration, native height samples, unchanged river level texture, adjusted repeat, binary save/replay passed; render no longer extends outside district. Existing save repairs on reopen; cleared trees/objects remain cleared. See Flatten_District.md and outputs/Flatten-Water-Fix. No source save overwritten.
+
+
+## November 23 — Connected river regrading replaces fixed-height preservation
+
+User rejected raised river ribbon and authorized reshaping river together with flat land, keeping neighboring river connections. Bulk preserveWater stamps now lower/raise native river water to land target−1m; move bed/profile by same delta; smooth dry-bank join64m. Per-stroke flattenMembers persists intended union. Exterior16m collar keeps native level/tangent; smooth grade reaches new level256m inward. Combined internal seams retain continuous interior grade. Shared evaluator drives Crest levels, fallback mesh/depth initialization, waterfront/wildlife queries and stream placement. Refresh live river levels/depth after bulk completion; old full-member stamps migrate on reopen. Regional heightfields/routes and original saves unchanged. Native QA on reported Providence County28/36 passed submerged bed, actual lowered water, exterior continuity, internal seam, repeat adjustment, texture update, binary membership save/replay; rendered image inspected.10 source files installed. See Flatten_District.md and outputs/River-Regrade. Previous fixed-water bed-preservation policy superseded.
+
+
+## November 23 — Update Terrain highlight and progress
+
+Nature commits mark original member IDs pending; Update Terrain uses existing gold artwork while active union has pending edits. Manual Update Terrain now runs through phased RegionLoadingOverlay, queues historical edits in bounded batches, refreshes shoreline and regraded rivers, restores camera/view enabled states. DistrictLoading blocks save/navigation; duplicate/overlapping updates rejected. Modal stays behind overlay. Success clears captured pending IDs; failure retains them. Session-only feedback, no save schema. Native terrain/UI checks passed on Providence County copy including progress monotonicity, duplicate guard, input restoration, highlight reset and reopened state. Four source files installed. See Terrain_Update_Feedback.md. No original region saves modified.
+
+
+## November23 — Buildable lowlands and bridge-friendly river districts
+
+User chose terrain generation first, with flat land favoring water-facing/river districts and some rivers cutting through district middles for bridges. New default recipe14 adds RegionalBuildableLand after shared height/coast composition and before biome/resource/camp generation. Target28% dry land suitable for128m footprint/2.5m total relief; water-facing candidate priority plus35% waterfront usability aim. Seeded broad cores (.48 district) with .42-district quintic/product-union feather, common lowland datum, coastal plain within3m of sea with64m smooth shoreline join. Native rivers derive grade from same field. Major separated routes favor district centers subject to disjoint corridor clearance; meanders, stream random sequence and custom River & Bay mouths retained. No imported/loaded terrain migration. Existing lot/brush reconciliation is still a separate follow-up.
+
+Twenty generated cases passed (hills/mountains, two seeds, inland/border/coast/nine islands plus peninsula/Pangea/four islands/bay); all >=25% buildable. Standard inland/coast28–29%; water districts40–46%; mountain-border naturally~61%; tiny islands32–38%. Major river crosses eight district interiors in tested standard/border layouts; representative mountain map7/8 major-river districts >=25% usable, several~60%. Worker/direct exact match, binary14 roundtrip, native overview and river district checked including rendered water after warmup. Four source files installed incl new helper/default assertion; metadata GUID copied from QA. Main user saves untouched. See Buildable_Land.md; evidence outputs/Buildable-Land in current chat.
+
+
+## November23 — River end caps removed
+
+User reported bathtub-like river exits and asked to continue working in Unity. Prepared/tested in isolated QA, left primary scripts untouched until user saved/exited Play. River bed already crossed district boundary; visible caps came from half-metre mask inset and earth slab sea-level clamp. CrestDistrictRiverPreview now uses bounded1m raster padding around actual member squares; combined gaps stay excluded, negative-selection preview preserves square domain. DistrictSlab top uses actual terrain height; DistrictLotGrading.Finish refreshes owned slab vertices after grading/restore so old edge walls cannot remain. Native sea-level fixture checked both crossings: bed/slab below water, GPU mask open at both edges, later grading/restore alignment; screenshot inspected. Final QA compile clean. Three source files installed, original saves unchanged. Reopen existing district; no regeneration needed. See River_District_Ends.md and outputs/River-Ends.
+
+
+## November23 — Available zone sizes and Art Deco offices
+
+Compact nonstandard saved-layout size buttons added to zoning modal, counts filtered by type/density/wealth/current district era; one-click8×3 native callback verified. Shared discovery/growth no longer hardcodes Founders; exact First Era and asset availability follow current era, Founders compatibility fallback retained. Modal height expanded, text-only list scrolls. Metropolitan Office and Mansfield Tower imported as user-approved Art Deco C2 $$, original/reduced models, explicit original PBR maps and4096 corrected warm clock masks.24m/36m native height, Metropolitan geometry-measured night entry pools. No rejected NightGlazing overlay. Isolated native QA and four-corner day/night/storefront visual review passed; copied library only, player saves unchanged. Six source files plus private asset folders installed; QA catalog never copied. See Available_Zone_Sizes.md and Art_Deco_Office_Buildings.md. Evidence in current chat outputs/Available-Zone-Sizes and Office-Buildings.
+
+
+## November23 — Art Deco office batch2
+
+User approved C2 $$ Art Deco: Commerce Exchange, Continental Insurance, Franklin Department Store. Added stable v3-building-c2-art-deco IDs commerce-exchange/continental-insurance/franklin-department-store through existing ArtDecoOfficePreparation; previous Metropolitan/Mansfield retained. Native heights24/24/16m and measured rectangular bounds; supplied original/reduced tiers and UV-aligned4096 warm clock masks, explicit source PBR maps with packed inverted roughness. No NightGlazing overlay. LamppostLight adds measured fixture pools2/2/4 (Franklin front and back),6.5m range.46 native Play checks passed including scale/contact, both clock tiers, night pools, Zoom3/2 switch and three saved-lot roundtrips; all four day/night corners, storefront closeups and reduced views inspected.24 original model/texture files byte-match supplied ZIP. Source geometry/lettering imperfections retained per handoff. Installed only after user saved/exited Play. Two tested sources/private folders copied; QA catalog never copied, no player saves modified. See Art_Deco_Office_Batch2.md; evidence current chat outputs/Office-Batch2.
+
+
+## November23 — Burlington elevated river input boundary
+
+Actual Burlington County capital17 reproduced bathtub end with bed/clip already open. Elevated GroundFollowingWaterLevels input ended at exact cut and interpolated toward sea datum. River-only input now pads64m, initial and refresh share origin/side; clip/member domain, ocean handling and native water/terrain/saves unchanged. Existing map repairs on reopen. Native saved-copy portal level samples and rendered river edge passed. Era on saved/native capital already1921/modern. R2 $$ actual candidates/materialized rows are Art Deco; user report of Founders grown buildings remains un-reproduced, not declared solved. Removed remaining Founders manual size/wealth/diagnostic constants and resolved legacy blank-era layout meaning consistently (Founders), rather than allowing unclassified layouts in every era. Four tested sources installed after user saved/exited Play. No player save/library changes. See Burlington_River_Era.md and outputs/Burlington.
+
+
+## November23 — R2 Art Deco stronger LODs
+
+User requested~30% reduction for distant rendering and panning. All12 private Distant.fbx townhome meshes replaced, metadata count fields updated; original Model.fbx/materials/2048BC7 masks/pivots/IDs/lighting/saves preserved. Native total264,356->185,992 (29.64%); previous distant233,238, so another20.26% saving. Conservative07=26.16%,09=29.69%,others30% within rounding. UV-seam/boundary/extrema and masked-face protection; bounded manifold-safe collapse. Existing DistrictBuildingDetail/CameraMotionQuality already switch to reduced meshes while moving at every zoom and restore0.2s after settling; no runtime changes needed.373 native checks passed incl enabled triangle counts at motion/settle andZoom0/2/3/5/2, both-tier day/evening/night masks and night pan. Four distant day corners plus near/day and near/far night views inspected for each. Installed outside Play; importer GUIDs retained, QA catalog never copied. See R2_Art_Deco_LOD_Reduction.md and current chat outputs/R2-LOD. Not an FPS benchmark. Office texture-memory optimization remains separate/unimplemented.
+
+
+## November23 — Town motor cruise and rolling corners
+
+User requested cars faster than wagons (~20mph), slowing through smooth corners without stopping.12 rigid-wheel one-way profiles set8.9408m/s, existing8% variation retained. Cached MotorTrafficRoutes now applies bounded3m quadratic fillets (30% adjacent-edge clamp,~.3m samples,20–160degree bends), without editing roads/saves. VehicleCornering optionalmotor flag adds24m anticipation,3.6m/s bend target,2.5 braking envelope/3 maxdeceleration/1.6 acceleration; wagon defaults untouched. DistrictPlacedActors passes flag for one-way motors and bounds body yaw180deg/s. Existing wheel distance/steering, grade/clearance/pause and one-way direction preserved.30 native QA checks passed incl4 simulation rates, no corner stop, closed-loop seam, wagon regressions and actual Blue Sedan wheel/steer presentation.15 tested source/profile files installed outside Play; no player saves/art changed. See Motor_Rolling_Corners.md and current chat outputs/Car-Turns.
+
+
+## November23 — Art Deco avenues and planted boulevards
+
+User reported promised transportation options missing. Avenues tab was only a placeholder. Added stable art-deco-concrete-avenue12m and art-deco-divided-boulevard20m (8m paved sides/4m median) from modern onward under Transport→Roads→Avenues. Sidewalk/frontage/junction semantics retained; wide validation/restore and repave widths fixed instead of legacy4m shrink. New DistrictBoulevards helper renders owned textured grass/concrete median ribbons in existing sidewalk jobs, with endpoint/junction gaps and closed seam; native street-tree system plants selected style centrally for boulevards, curbside for avenues. New boulevard defaults city-tree-small; explicit No trees honored. Motor routes offset6m onto carriageway and taper to shared endpoints/junction centers, preserving cached one-way direction and smooth cornering; no road guide/save centerlines changed.19 native checks passed including actual median/tree rendering, lane/intersection clearance, closed circuit, serialization+native region binary roundtrip, restore widths, modern/earlier-era UI gating, placement widths and default-tree callback. Scene/modal images reviewed. Seven tested source files installed outside Play, new helper metadata GUID retained. Main player saves/art unchanged. See Art_Deco_Avenues_Boulevards.md and current chat outputs/Boulevards.
+
+
+## November23 — Cars following traffic
+
+Cars now follow active one-way motor traffic using a pooled 50m spatial snapshot and projection along their own forward route. A 1.2-second headway, 2m stopped bumper gap and real vehicle lengths limit speed; acceleration/deceleration is gradual, while movement budget cannot cross the remaining bumper clearance. Maintains existing motor cruise, corner braking, wheel animation, clearance and zoning pause. Handles leaders around corners and closed seams; ignores opposite/crossing flow, parallel lanes and height separation over3m. Initial/recycled spawns wait for an unoccupied entry. No physics collision or intersection right-of-way system.
+
+Native isolated Unity QA:41 checks passed, including three-car abrupt-stop/resume simulations at120/60/30/10/4Hz in both enumeration orders; no bumper overlap, bounded following deceleration, directional/lane/height exclusions, variable lengths, closed seam, corner detection and actual spawn guard. Installed MotorFollowing.cs plus DistrictPlacedActors.cs outside Play; main reload finished with no C# errors. Original saves unchanged.
+
+
+## November23 — Vehicle sound assignments
+
+User supplied three original MP3s. DistrictAudioEmitter appends Car/EarlyCar/HeavyVehicle sound IDs, retaining old enum indices. Heavy category takes precedence: wagon/cart/buggy/truck/bus IDs use truck-and-wagon. Profiled cars with1920,1926 ormodel-t use car-model-t (includes both ModelTs and1926 Rolls); other profiled cars use car-smooth. Horses and mounted riders retain horse audio; pedestrians remain unchanged.
+
+DistrictSoundscape loads all three private clips into existing pooled voices, with65m vehicle distance fade, existing close-zoom/ride gate, gain, phase offsets, volume and zoning-pause rules. Voice count remains13; no per-car AudioSources. Motion probing fades stopped cars; hidden cars unregister and previews without district manager stay silent. Assets copied byte-for-byte into Resources/Audio/CitySounds with existing mono22050Hz Vorbis quality.65 import convention. Originals untouched; audio and metadata stay private/ignored.
+
+55 native Unity checks passed in isolated QA: every vehicle profile classification, decoding/nonzero audio samples, import settings, actual emitter attachment and shared voice selection for each clip, stationary gain, registration callbacks and preview/zoom rules. Callback registration test explicitly invokes lifecycle methods in edit-mode harness; no audible subjective mix review claimed. Two source files and three audio assets installed outside Play. No save/catalog changes.
+
+
+## November23 — Row preview footprint input
+
+User reported row previews leaving only move behavior, Shift orbit stopping and an undeselectable cyan footprint. Previously unselected handles returned move (-1), and edges between tiny handles always returned move even when selected. All eight handles now resize immediately; every cyan edge returns its corresponding side-resize index. Handles gain bounded view-scaled visibility. Interior remains move. Clicking a selected footprint or Escape deselects; Escape during drag restores transient preview poses and discards draft. Footprint selection uses Refresh(rebuildPreview:false), retaining native row models through the input gesture.
+
+Viewport pointer-down releases inspector keyboard focus and closes size choices; selecting/editing a footprint clears stale dragged IDs and tools. Added Shift-left-drag orbit ahead of footprint hit testing; right-drag and Shift-arrow orbit retained. Pointer orbit cleanup on release/disable. Entry markers stay inside on shrink, and rows retain front-edge inset through resize in all four road orientations; old marker no longer blocks shrinking the front edge.
+
+Packing rules unchanged. Row preview reports fit-choice count at the current position, plus controls hint. Fit includes actual model envelope, measured front steps and overall lot placement boundary (existing5% overhang allowance), so setback may legitimately change eligible choices. Theater envelope reaches about1.9m before its measured step line; native regression demonstrates boundary rejection on a shallow24m-deep lot and successful same-size setback. Roomy translated rows retain identical choices with the same seed. This does not prove the exact unsaved screenshot state; the saved Homestead copy remains11x11,42.3x34.7 slot,modern C2$$.
+
+27 native Unity checks passed with actual Art Deco row models and pointer drag callbacks: first-drag edge/corner hit types, interior move, width commit/opposite edge, empty template/row visibility, click/Escape deselect, popup/stale-drag cleanup, text focus, pointer orbit movement/release, front shrink/entry inset, four rotations, cancellation, positional clearance invariants and fit counter. Editor-mode EventSystem lifecycle explicitly initialized in test; no claim of full human keyboard exercise. Row image reviewed. Three tested UI sources installed outside Play, no saves/catalog/art changed.
+
+Main Unity reload completed; no C# compilation errors; three installed hashes match tested sources.
+
+
+## November24 — Eligible row buildings starved by exact-fill packing
+
+User reported seven checked/eligible C2 buildings never appearing in rows. Original DP always selects the highest filled frontage state before comparing seed-driven variety cost, permanently starving otherwise valid widths. Isolated native test on two byte-copied saved16x6 Art Deco Row lots (60x20 footprint) showed only3/7 eligible types over128 exact preview seeds; main and QA catalog row metadata/footprints match. Fixed LotRowBuildings.TryPack to seed-select an anchor from choices that can share the frontage with at least one partner, initialize the DP with that anchor and fill the rest. Each anchor stays in its row; per-seed deterministic selection, fit filtering, row alignment/gaps, fixed-building checks, object limit, original art/scale and saved layout schema retained. Some extra unused frontage is intentional to allow all selected widths. No forced retroactive rebuilding of constructed rows.
+
+2103 native checks passed across both saved lot copies: all7 eligible IDs appeared over128 preview/site seeds, every generated object remained selected/eligible and within lot bounds; old algorithm starvation reproduced; same seed exact repeatability, runtime Materialize consistency with empty template, pool serialization and four frontage rotations. Native viewport rendered a row with a formerly excluded-by-optimization office; image reviewed. Only LotRowBuildings.cs installed outside Play; original lots/regions/catalog unchanged. Reopen lot and use preview arrows; new grown rows use the same packer. Previously grown rows change only through existing Change Row/rebuild mechanisms. See current chat outputs/Row-Variety/Coverage.txt and preview image.
+
+
+## November24 — 50 percent row rear-overhang forgiveness
+
+Row-only default rear allowance is50% of actual building depth beyond canonical footprint rear, retaining frontalignment, front/side5% existing land allowance and dry-waterfront bounds. Shared FitsLotBounds used by row candidate/final packing and generated-row LotRuntimeLoader.Fits so editor/player customization/game use same bounds. Rear-only fixed-building overlap permitted; authored frontage collisions remain rejected. Existing explicit oversized override retained. Fit selected/expand uses minimum50%-coverage rear envelope instead of forcing full model depth. Modal explains50% and each row displays Overhang(N%). No persistent schema changes or existing lot edits.
+
+498 native checks passed: saved Art Deco Row cloned and reduced to16x3 with60x10 guide; at least original seven eligible choices remain valid;24 seeds in four orientations, nativegame bounds and exactfrontstep alignment, materialize+serialization, exact50%accepted/>50%rejected, front/side bounds, rear-only overlap, front collision, auto-fit remains3tiles, ordinarylots unchanged, actualmodalmetrics and actualrowrender. Three-tile image reviewed; metrics report Frankie31%, Metropolitan31%, Commerce17%, Continental26%; Mansfield58%rejected with2mfrontsetback. Five tested sources installed after user saved and authorized exit; installed hashes match QA. Main initially showed paused Play at MainMenu; exited safely via Cmd+P, verified grey Play control and normal complete menu, no C# compilation errors. No user saves or catalog copied.
+
+
+## November24 — Correction: half a TILE is2m
+
+User clarified forgiveness means50% of ONE TILE, not50% of building/lot depth. Current rule supersedes previous building-depth interpretation: TileMeters=4, so rear extension is capped at2m beyond the cyan guide. RearOverhang reports metres outside /4m;1m=25%,2m=50%, percentages above100 are displayed without clamping. Modal header explicitly says50% of one tile (2m). Auto-fit subtracts fixed2m from required rear envelope, rather than half model depth. Row-only shared bounds, aligned fronts, side/front placement rules, rear-only overlap and existing oversized override remain as previously documented. No schema/save/art/catalog changes.
+
+180 native Unity checks passed with4-tile Art Deco row: four frontage rotations and8 seeds each, shared generated-row/game/editor bounds, front-step alignment, materialization/serialization, exact2m accepted and>2m rejected,1m percentage25%,>4m percentage>100%, front/side bounds, rear-only overlap, auto-fit, ordinary lot regression and native modal labels/render. Earlier three-tile test claim applied to the superseded building-depth rule; availability now correctly depends on fixed2m clearance. Three tested source files installed outside Play. See outputs/Tile-Overhang in current chat.
+
 
 ### November 24 — reconstructed Art Deco offices imported
 
@@ -4662,6 +5084,48 @@ updated kits are resealed. Evidence and handoff:
 /Users/joelinstrum/Documents/Codex/2026-11-22/be/outputs/Lot-Editor-Quality/
 
 
+### November 24 — approved fixed Majestic sign on Marquee Tower
+
+User approved the perpendicular 8.5m double-sided Majestic blade sign and its
+original emission/16-second animation, then requested installation as-is. Existing
+cf-building-marquee-tower-001 Near/Medium prefab GUIDs now include the fixed sign;
+20x20m reserved footprint/classification unchanged, elevated front projection ~1.3m.
+AuthoredSignLighting shares a weakly owned clock across the two native tiers and
+respects district clock/zoning pauses. AuthoredBuildingLighting forwards preview
+time and excludes sign surfaces from its room-emission writer. Original channels
+remain 7 letter /3.5 steady, full gain1. Lot Editor glow is conditional on a sign
+being present; approved world light rig/profile unchanged. No standalone selection,
+new persistent-choice schema, repaint or siding system was added.
+
+179 isolated actual Play assertions passed, including both-tier LOD directions,
+clock/pause/zoning, exact original channel gains, preview states and native lot
+roundtrip. Main installed outside Play, reloaded with no C# errors; native payload
+and runtime source hashes match tested QA. No player saves or catalog copied.
+Updated library Native-Unity-Import kit is sealed with fixed-sign dependencies,
+previous kit archived. Do NOT rerun the older converter/import harness over Marquee:
+it would remove this approved attachment. Reuse sealed changed-file staging.
+Evidence and paths: /Users/joelinstrum/Documents/Codex/2026-11-24/w/outputs/Sign-Installation/Handoff.txt
+
+
+### November 24 — Marquee green shrubs and gold/green spandrels
+
+User clarified green rectangles beneath windows with gold fan bars. Restored native
+Near/Medium foliage and spandrel colour; existing raised gold details now use their
+own opaque material/submesh regions, retaining exact geometry/normals/UVs/counts.
+No decals needed. Approved Majestic sign assets, maps, emission and animation
+unchanged. Two albedos plus material/prefab/serialized mesh payloads installed; no
+runtime source or global lighting changes. 179 isolated native Play checks passed;
+both-tier day/night editor images reviewed. Installed payload matches QA, main
+import has no C# errors; saved lots/regions/catalog untouched. Updated sealed kit
+includes .asset meshes; unity_package.py stages them incrementally. Older kit
+archived, original masters/FBXs and true Far retained. Do not run older conversion
+harness over the fixed sign/groomed prefab. Evidence:
+/Users/joelinstrum/Documents/Codex/2026-11-24/w/outputs/Marquee-Material-Grooming/Handoff.txt
+
+
+## Architectural Rendering Lab — 2026-11-27
+Developer-only scene: Assets/CityForge/Scenes/Development/ArchitecturalRenderingLab.unity. Open CityForge > Development > Architectural Rendering Lab; click Resume if rendering is stopped. Editor controls/source: Assets/CityForge/Scripts/Editor/ArchitecturalRenderingLab.cs. Guide: Documentation/03_Technical/Architectural_Rendering_Lab.txt. Private subject assets are outside Resources under Assets/CityForge/Development/ArchitecturalRenderingLab/SubjectAssets/V006; do not add this art or the lab scene to the source-only repository. The build guard restores the production pipeline and rejects an included lab scene. Recovery restores both live pipeline assignments and only the lab pipeline pointer fields on disk. All 38 original settings/rendering/scene snapshot files match their pre-task bytes; production remains Linear.
+Brownstone v006-Architectural-Lab retains approved bays/cornice/roof, refines23 standalone windows and side trim, adds two capped non-emissive masonry stacks, preserves the supplied wall at1254px and corrects native entrance pool axis placement. Native Near89045 / Medium27048 triangles, three renderers each. Candidate only: Far and city-scale performance/LOD/runtime certification outstanding. Matched seven-preset, Gamma/Linear, one-variable, compression/reflection, rear/roof and reusable vehicle-loader evidence is in the local review outputs. Small AO/normal changes are below the unchanged temporal-control variation, so do not rank them quantitatively from these captures.
 ### November24 — asset grooming next
 
 User accepts Marquee Tower architecture; next pass is green foliage and less excessive black, preserving bracing and editable olive trim. This grooming remains pending. See Documentation/03_Technical/Asset_Grooming_Handoff.md and the originating chat outputs/Asset-Grooming-Handoff/Handoff.md for private continuation details.
@@ -4688,3 +5152,8 @@ See `Documentation/03_Technical/Townhouse_Checkpoint.md` before continuing
 the approved modular Green Cornice Bay or the all-era R2 $$ roster reset.
 The approved v005 composition still needs native preparation; roster retirement
 and procedural townhouse fences are not installed by this checkpoint.
+
+
+## Combined source checkpoint — November 28, 2026
+
+See Documentation/03_Technical/Session_Handoff_2026_11_28.md for the consolidated main/F03/F04/F06 session state, approved native versions, private-art boundary, validation and deferred work. Full pending source snapshot authorized by user; reconciled with main dc22b1e. Earlier retired-building entries are historical.

@@ -24,7 +24,7 @@ namespace CityForge.World
         {
             light.intensity = 2.6f;
             light.color = new Color(1f, .98f, .945f);
-            light.transform.rotation = Quaternion.Euler(32f, 290f, 0f);
+            light.transform.rotation = Quaternion.Euler(32f, 110f, 0f);
             light.shadowStrength = .97f;
             light.shadows = LightShadows.Soft;
             light.shadowBias = .015f;

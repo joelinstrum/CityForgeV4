@@ -139,6 +139,55 @@
       "wealth": 3,
       "part": "Gate",
       "era": "founders"
+    },
+    {
+      "assetId": "v3-art-deco-iron-fence-01",
+      "family": "Art Deco wrought iron",
+      "wealth": 3,
+      "part": "Spearhead Fence",
+      "era": "modern"
+    },
+    {
+      "assetId": "v3-art-deco-iron-fence-03",
+      "family": "Art Deco wrought iron",
+      "wealth": 3,
+      "part": "Scrollwork Fence",
+      "era": "modern"
+    },
+    {
+      "assetId": "v3-art-deco-iron-gate-01",
+      "family": "Art Deco wrought iron",
+      "wealth": 3,
+      "part": "Scrollwork Gate",
+      "era": "modern"
+    },
+    {
+      "assetId": "v3-art-deco-iron-gate-02",
+      "family": "Art Deco wrought iron",
+      "wealth": 3,
+      "part": "Spiked Double Gate",
+      "era": "modern"
+    },
+    {
+      "assetId": "v3-art-deco-iron-gate-03",
+      "family": "Art Deco wrought iron",
+      "wealth": 3,
+      "part": "Sunburst Gate",
+      "era": "modern"
+    },
+    {
+      "assetId": "v3-art-deco-iron-gate-lamps",
+      "family": "Art Deco wrought iron",
+      "wealth": 3,
+      "part": "Sunburst Gate with Lamps",
+      "era": "modern"
+    },
+    {
+      "assetId": "v3-art-deco-iron-fence-02",
+      "family": "Art Deco wrought iron",
+      "wealth": 3,
+      "part": "Oval Fence",
+      "era": "modern"
     }
   ],
   "paths": [
@@ -292,7 +341,9 @@
         1,
         2,
         3
-      ]
+      ],
+      "baseTexture": true,
+      "overlayTexture": true
     },
     {
       "materialId": "artdeco-weathered-gray-concrete",
@@ -307,7 +358,9 @@
         1,
         2,
         3
-      ]
+      ],
+      "baseTexture": true,
+      "overlayTexture": true
     },
     {
       "materialId": "artdeco-warm-tan-concrete",
@@ -322,7 +375,9 @@
         1,
         2,
         3
-      ]
+      ],
+      "baseTexture": true,
+      "overlayTexture": true
     },
     {
       "materialId": "artdeco-concrete-sidewalk-tiles",
@@ -337,7 +392,9 @@
         1,
         2,
         3
-      ]
+      ],
+      "baseTexture": true,
+      "overlayTexture": true
     },
     {
       "materialId": "artdeco-cracked-concrete",
@@ -352,7 +409,9 @@
         1,
         2,
         3
-      ]
+      ],
+      "baseTexture": true,
+      "overlayTexture": true
     },
     {
       "materialId": "artdeco-vintage-gray-concrete",
@@ -367,7 +426,9 @@
         1,
         2,
         3
-      ]
+      ],
+      "baseTexture": true,
+      "overlayTexture": true
     },
     {
       "materialId": "weathered-concrete-pavement",

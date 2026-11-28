@@ -1,0 +1,27 @@
+{
+  "assetId": "v3-vehicle-model-t-1920s",
+  "eras": [
+    "modern"
+  ],
+  "label": "1920s Model T",
+  "modelFolder": "DecoModelT",
+  "length": 3.4,
+  "colorExtension": ".jpg",
+  "speed": 8.9408,
+  "speedVariation": 0.08,
+  "rigidWheels": true,
+  "driverPoseFolder": "DecoModelT",
+  "spawnEvery": 6,
+  "trafficGroup": "motor-car",
+  "wealthTiers": [
+    "Medium",
+    "High"
+  ],
+  "zones": [
+    "Residential2",
+    "Residential3",
+    "Commercial2",
+    "Commercial3"
+  ],
+  "oneWayTraffic": true
+}

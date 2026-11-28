@@ -1,0 +1,27 @@
+{
+  "assetId": "v3-vehicle-streamlined-sedan-1930s",
+  "eras": [
+    "modern"
+  ],
+  "label": "1930s Green Streamlined Sedan",
+  "modelFolder": "DecoStreamlinedSedan",
+  "length": 4.7,
+  "colorExtension": ".jpg",
+  "speed": 8.9408,
+  "speedVariation": 0.08,
+  "rigidWheels": true,
+  "driverPoseFolder": "DecoStreamlinedSedan",
+  "spawnEvery": 6,
+  "trafficGroup": "motor-car",
+  "wealthTiers": [
+    "Medium",
+    "High"
+  ],
+  "zones": [
+    "Residential2",
+    "Residential3",
+    "Commercial2",
+    "Commercial3"
+  ],
+  "oneWayTraffic": true
+}

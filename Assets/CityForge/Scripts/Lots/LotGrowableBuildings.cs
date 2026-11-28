@@ -9,6 +9,7 @@ namespace CityForge.Lots
         internal static float FrontageOffset(string assetId) => assetId switch
         {
             LotAssetCatalog.ArtDecoCityCenter => 180f,
+            "cf-building-italianate-brick-townhouse-001" or "cf-building-artdeco-vertical-015" or "cf-building-artdeco-bluegray-002" or "cf-building-artdeco-lightblue-013" or "cf-building-artdeco-three-column-green-003" or "cf-building-artdeco-egyptian-004" or "cf-building-artdeco-livedin-bay-001" or "cf-building-artdeco-chicago-bay-006" => 180f,
             // The vertical-siding model's gabled entrance is on its +X wall.
             "v3-building-low-wealth-vertical-siding-front-gable" or "v3-building-low-wealth-front-gable-cottage" => 90f,
             "v3-building-medium-wealth-old-yeller" or "v3-building-medium-wealth-stone-house" => 90f,
@@ -26,6 +27,14 @@ namespace CityForge.Lots
                 id.StartsWith("v3-building-founders-shop-", System.StringComparison.Ordinal) => 180f,
             _ => 0f
         };
+
+        // Align a new placement to south, honoring a saved entrance-facing marker first.
+        // This changes placement defaults only; persisted object yaw remains authoritative.
+        internal static float SouthFacingYaw(string assetId)
+        {
+            var entry = LotBuildingInfo.LoadEntry(assetId);
+            return entry == null ? FrontageOffset(assetId) : Mathf.Repeat(-90f * (int)entry.facing, 360f);
+        }
 
         internal static void CorrectLegacyCabinFacing(LotDefinition lot)
         {
@@ -55,9 +64,9 @@ namespace CityForge.Lots
         }
 
         internal static string PlacementProblem(LotDefinition lot, LotAssetCatalogEntry asset, LotAssetCatalog catalog,
-            out LotObjectDefinition building, bool enforceFit = false)
+            out LotObjectDefinition building, bool enforceFit = false, bool ignoreFit = false)
         {
-            if(lot.zoningLayout.buildingRow)return LotRowBuildings.PlacementProblem(lot,asset,catalog,out building);
+            if(lot.zoningLayout.buildingRow)return LotRowBuildings.PlacementProblem(lot,asset,catalog,out building,enforceFit,ignoreFit);
             var layout = lot.zoningLayout;
             var info = LotBuildingInfo.Load(asset.id);
             var entry = info != null && !info.dimensionsOnly ? info : null;
@@ -80,7 +89,7 @@ namespace CityForge.Lots
                 yaw = yaw,
                 position = layout.hasEntrance ? layout.entrance - anchor : layout.buildingCenter
             };
-            if (!layout.overrideBuildingFit || enforceFit)
+            if (!ignoreFit && (!layout.overrideBuildingFit || enforceFit))
             {
                 var bounds = LotRuntimeLoader.Footprint(placement, asset, Vector2.Max(asset.footprint, footprint));
                 var problem = layout.BuildingFitProblem(lot, bounds, catalog);

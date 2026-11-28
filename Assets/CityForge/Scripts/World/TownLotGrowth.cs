@@ -17,12 +17,13 @@ namespace CityForge.World
         private (LotDefinition Layout, LotObjectDefinition[] Buildings)[] FoundersGrowthLayouts(out string problem)
         {
             var options = new System.Collections.Generic.List<(LotDefinition Layout, LotObjectDefinition[] Buildings)>();
-            problem = "Save a Founders-era residential lot in the Zoning Lots library.";
+            string era=DistrictAppearanceEra(SelectedDistrict);
+            problem = "Save a growable lot for the current district era in the Zoning Lots library.";
             try
             {
                 var catalog = LotAssetCatalog.Load();
                 var layouts = LotLibrary.Local.List(LotType.Zoning).Select(entry => entry.Lot)
-                    .Where(lot => (string.IsNullOrEmpty(lot.firstEraId) || lot.firstEraId == "founders") && SupportsLotGrowth(lot.zoningLayout.zone) &&
+                    .Where(lot => ResidentialGround.LotEra(lot) == era && SupportsLotGrowth(lot.zoningLayout.zone) &&
                         !lot.IsWaterfront && ResidentialWealthPolicy.Allows(lot.zoningLayout.zone, lot.zoningLayout.wealth, ResidentialGround.LotEra(lot)))
                     .OrderByDescending(lot => lot.width * lot.length)
                     .ThenBy(lot => lot.name, StringComparer.Ordinal)
@@ -39,14 +40,14 @@ namespace CityForge.World
                     }
 
                     var buildings = LotGrowableBuildings.Candidates(layout, catalog)
-                        .Where(building => catalog.Find(building.assetId).IsAvailableInEra("founders")).ToArray();
+                        .Where(building => catalog.Find(building.assetId).IsAvailableInEra(era)).ToArray();
                     bool propFiller = layout.width == 1 && layout.length == 1 && layout.objects.Count > 0;
                     if (buildings.Length == 0 && !propFiller)
                         problem = $"{layout.name}: No matching building fits the building slot.";
                     else
                         options.Add((layout, buildings));
                 }
-                if (!options.Any(option => option.Layout.zoningLayout.zone == TownZone.Commercial1 &&
+                if (era=="founders" && !options.Any(option => option.Layout.zoningLayout.zone == TownZone.Commercial1 &&
                     option.Layout.zoningLayout.wealth == LotWealth.Low) &&
                     catalog && catalog.Find("v3-building-plymouth-store") is { } shop && shop.prefab)
                 {
@@ -581,7 +582,7 @@ namespace CityForge.World
         private string MissingGrowthContent(TownZone zone,LotWealth wealth)
         {
             string label=new LotZoningLayout{zone=zone,wealth=wealth}.Label.Replace("-","");
-            var catalog=LotAssetCatalog.Load();bool models=catalog&&catalog.entries.Any(asset=>asset!=null&&asset.CanPreviewGrowable(zone,wealth,"founders"));
+            var catalog=LotAssetCatalog.Load();bool models=catalog&&catalog.entries.Any(asset=>asset!=null&&asset.CanPreviewGrowable(zone,wealth,DistrictAppearanceEra(SelectedDistrict)));
             return models?$"{label}: layout missing.":
                 $"{label}: buildings missing.";
         }

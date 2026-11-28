@@ -1,5 +1,8 @@
 using System;
 using System.Linq;
+using System.Collections;
+using System.Collections.Generic;
+using CityForge.CameraSystem;
 using UnityEngine;
 using CityForge.UI;
 namespace CityForge.World
@@ -14,33 +17,57 @@ namespace CityForge.World
     }
     public sealed partial class PrototypeRegionView
     {
-        internal bool TerraformPainting=>levelerNature&&(levelerDragging||levelerTargets.Count>0);
+        internal bool TerraformPainting=>flatteningDistrict||levelerNature&&(levelerDragging||levelerTargets.Count>0);
         bool levelerNature;TerraformBrushSettings terraformSettings;int terraformStroke;
         TerrainCollider terraformCollider;bool terraformColliderEnabled;
         bool CanUseLeveler=>levelerNature?SelectedDistrict>=0&&!DistrictLoading&&!IsSaving&&!TownConstructionVisible&&!RemakeBlocksInput&&!playerLotWorkspace&&!transportModal&&GetComponent<NatureToolbar>() is var tools&&tools&&tools.Selected==NatureTool.Terrain&&!tools.Popup.Visible:CanDetonate;
         internal void ArmTerraform(TerraformBrushSettings settings)
         {
-            if(SelectedDistrict<0||DistrictLoading||IsSaving||!ApprovedDistrict)return;
+            if(flatteningDistrict||SelectedDistrict<0||DistrictLoading||IsSaving||!ApprovedDistrict)return;
             SetLeveler(false);CloseTownSection();CloseFounderPicker();offeredFounderPicker=true;
             terraformSettings=settings;terraformSettings.Size=Mathf.Clamp(Mathf.Round(settings.Size/4)*4,8,128);
             terraformStroke=ZoneGroundPlanes.Count==0?0:ZoneGroundPlanes.Max(p=>p.stroke);
             levelerNature=true;terraformCollider=ApprovedDistrict.DisplayTerrain.GetComponent<TerrainCollider>();terraformColliderEnabled=terraformCollider.enabled;terraformCollider.enabled=true;
             SetLeveler(true);
         }
+        readonly HashSet<int> terraformPendingDistricts=new();
+        internal bool TerraformUpdatePending=>SelectedDistrict>=0&&ActiveDistrictMembers.Any(terraformPendingDistricts.Contains);
+        internal bool TerraformUpdateRunning {get;private set;}
         internal void UpdateTerraformTerrain()
         {
-            if(SelectedDistrict<0||DistrictLoading||IsSaving||!ApprovedDistrict)return;
+            if(TerraformUpdateRunning||flatteningDistrict||SelectedDistrict<0||DistrictLoading||IsSaving||!ApprovedDistrict)return;
             CancelTerraform();
-            // Include earlier saved edits so Update Terrain also repairs existing shores.
-            foreach(var plane in ZoneGroundPlanes.Where(p=>p.nature&&ActiveDistrictMembers.Contains(p.district))){
-                var area=plane.Bounds;float margin=GroundPlaneBlend(plane);area.min-=Vector2.one*margin;area.max+=Vector2.one*margin;
-                ApprovedDistrict.QueueTerraformCoast(area,true,plane);
-            }
-            ApprovedDistrict.FlushTerraformCoast();
-            MarkImmigrationSitesChanged();QueueLotGrowth();
-            ShowDistrictMessage("Terrain updated · Water and shoreline refreshed");
+            var land=ApprovedDistrict;var members=ActiveDistrictMembers.ToArray();
+            var controls=GetComponentInChildren<CityForgeCameraController>();bool controlEnabled=controls&&controls.enabled,viewEnabled=enabled;
+            TerraformUpdateRunning=true;districtLoading=true;enabled=false;if(controls)controls.enabled=false;
+            bool success=false;
+            var overlay=RegionLoadingOverlay.ShowOperation("Updating Terrain");
+            overlay.BeginDistrict(UpdateTerraformStages(land,members,overlay.Report,()=>success=true),()=>{
+                if(!this)return;
+                if(success)foreach(int member in members)terraformPendingDistricts.Remove(member);
+                TerraformUpdateRunning=false;districtLoading=false;enabled=viewEnabled;if(controls)controls.enabled=controlEnabled;
+                if(success)ShowDistrictMessage("Terrain updated · Water and shoreline refreshed");
+            },error=>{ShowDistrictMessage("Terrain update failed · Please try again");Debug.LogException(error);},"Preparing terrain update");
         }
-        internal void CancelTerraform(){if(levelerNature)SetLeveler(false);}
+        IEnumerator UpdateTerraformStages(MeadowDistrictLandscape land,int[] members,Action<string,float> progress,Action complete)
+        {
+            // Present the blocker and progress bar before starting native terrain work.
+            progress("Preparing terrain update",.02f);yield return null;yield return null;
+            var planes=ZoneGroundPlanes.Where(p=>p.nature&&members.Contains(p.district)).ToArray();
+            for(int i=0;i<planes.Length;i++){
+                var plane=planes[i];var area=plane.Bounds;float margin=GroundPlaneBlend(plane);area.min-=Vector2.one*margin;area.max+=Vector2.one*margin;
+                land.QueueTerraformCoast(area,true,plane);
+                if(i%32==31){progress("Preparing shoreline edits",.05f+.25f*(i+1)/planes.Length);yield return null;}
+            }
+            progress("Updating water and shoreline",.35f);yield return null;
+            land.FlushTerraformCoast();
+            var rivers=land.GetComponentsInChildren<CrestDistrictRiverPreview>();
+            for(int i=0;i<rivers.Length;i++){progress("Updating river surfaces",.7f+.2f*i/Mathf.Max(1,rivers.Length));yield return null;rivers[i].RefreshFlattenedRiver();}
+            progress("Finishing terrain update",.95f);yield return null;
+            MarkImmigrationSitesChanged();QueueLotGrowth();complete();
+            progress("Terrain updated",1);yield return null;
+        }
+        internal void CancelTerraform(){if(flatteningDistrict)cancelDistrictFlatten=true;if(levelerNature)SetLeveler(false);}
         void ConfigureTerraformPlane(ZoneGroundPlane plane)
         {
             if(!levelerNature)return;plane.nature=true;plane.stroke=terraformStroke;plane.strength=terraformSettings.Action==TerraformAction.Smooth?Mathf.Clamp(terraformSettings.Blend,.1f,1):1;

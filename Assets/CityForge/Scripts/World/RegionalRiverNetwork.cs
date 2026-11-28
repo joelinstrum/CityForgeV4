@@ -35,6 +35,13 @@ namespace CityForge.World
             bool mountainLowlands=recipe.waterwayVersion>=2&&recipe.version>=9&&recipe.terrainShape==RegionTerrainShape.MountainBorder;
             float span=mountainLowlands?.70f:1f;
             float spacing=span/(total+1),amplitude=Mathf.Min(.025f,spacing*.12f);
+            var centers=new float[total];for(int lane=0;lane<total;lane++)centers[lane]=(lane+1)*spacing;
+            if(recipe.version>=14)for(int i=0;i<recipe.rivers;i++){
+                int lane=lanes[i];float centered=(Mathf.Clamp(Mathf.FloorToInt(centers[lane]*recipe.GridSide),0,recipe.GridSide-1)+.5f)/recipe.GridSide;
+                bool clear=Mathf.Abs(centered-centers[lane])<=spacing*.35f;
+                for(int other=0;other<total;other++)if(other!=lane&&Mathf.Abs(centered-centers[other])<amplitude*2+.031f)clear=false;
+                if(clear)centers[lane]=centered;
+            }
             for(int i=0;i<total;i++){
                 bool stream=i>=recipe.rivers;float phase=(float)random.NextDouble()*Mathf.PI*2;
                 bool meander=stream&&recipe.waterwayVersion>=4;
@@ -50,7 +57,8 @@ namespace CityForge.World
                         float local=Mathf.Min(28f/side,spacing*.20f);
                         bend+=local*(.76f*Mathf.Sin(v*cycles*Mathf.PI*2+phase+.65f*Mathf.Sin(v*13+phase))+.24f*Mathf.Sin(v*cycles*Mathf.PI*3.14f+phase*1.7f));
                     }
-                    float across=(lanes[i]+1)*spacing+bend;
+                    // Centers favor district interiors; curves retain their seeded bends.
+                    float across=centers[lanes[i]]+bend;
                     points[j]=mountainLowlands?new Vector2(v,across):new Vector2(across,v);
                 }
                 // Version5 broadens the seeded per-stream range to6–20 feet.

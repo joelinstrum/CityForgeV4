@@ -22,15 +22,15 @@ namespace CityForge.World
             if (indexedBodies == bodies) return;
             indexedBodies = bodies;
             bodyBounds = Array.ConvertAll(bodies, body => body.Bounds);
-            groundFollowingRivers = RegionalRiverNetwork.HasGroundFollowingWater(land.View.Data);
+            groundFollowingRivers = RegionalRiverNetwork.HasGroundFollowingWater(land.View.Data)||land.View.HasFlattenedRiverGrades;
         }
         public WildlifeWaterAccess(MeadowDistrictLandscape source){land=source;}
         public float Level(RegionWaterBody body,Vector2 p)
         {
             if(body.playerChannel)return PlayerChannelGeometry.Level(body,p,land.View.MapSide);
             RefreshBounds();
-            if(body.kind==WaterBodyKind.River&&groundFollowingRivers){
-                var uv=p/land.View.MapSide+Vector2.one*.5f;return RegionalRiverNetwork.GroundWaterLevel(land.View.Data,uv.x,uv.y);
+            if(body.kind==WaterBodyKind.River&&(groundFollowingRivers||land.View.HasFlattenedRiverGrades)){
+                var uv=p/land.View.MapSide+Vector2.one*.5f;return land.View.FlattenedRiverWaterLevel(p,land.View.NativeRiverWaterLevel(p));
             }
             return body.hasSurfaceLevel?body.surfaceLevelNormalized*land.DisplayTerrain.terrainData.size.y:land.View.SeaLevel;
         }

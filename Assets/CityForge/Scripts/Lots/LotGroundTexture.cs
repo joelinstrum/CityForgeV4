@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace CityForge.Lots
@@ -112,7 +113,7 @@ namespace CityForge.Lots
 
     internal sealed class LotGroundTexture
     {
-        public static readonly LotGroundTexture[] Base =
+        public static readonly LotGroundTexture[] Base = new[]
         {
             // An empty base leaves the district terrain visible. The color is for the editor preview.
             new LotGroundTexture("", "None", "", new Color32(112, 125, 64, 255)),
@@ -127,9 +128,9 @@ namespace CityForge.Lots
             new LotGroundTexture("residential-maintained-grass", "Medium Wealth · Maintained Grass",
                 "Lots/GroundTextures/Residential/maintained-grass-base", new Color32(93, 132, 55, 255), 2),
             new LotGroundTexture("packed-earth", "Packed Earth", "Lots/PathMaterials/packed-earth", new Color32(130, 97, 67, 255))
-        };
+        }.Concat(Configured(false)).GroupBy(texture=>texture.Id).Select(group=>group.First()).ToArray();
 
-        public static readonly LotGroundTexture[] Overlay =
+        public static readonly LotGroundTexture[] Overlay = new[]
         {
             new LotGroundTexture("", "Clear All Overlays", "", Color.clear),
             new LotGroundTexture("tileable-grass", "Tileable Grass", "Lots/GroundTextures/tileable-grass", Color.clear),
@@ -147,10 +148,19 @@ namespace CityForge.Lots
                 "Lots/PathMaterials/interlocking-brick-and-stone", Color.clear, requiresTexture: true),
             new LotGroundTexture("weathered-brick-and-stone-mosaic", "Weathered Brick and Stone Mosaic",
                 "Lots/PathMaterials/weathered-brick-and-stone-mosaic", Color.clear, requiresTexture: true)
-        };
+        }.Concat(Configured(true)).GroupBy(texture=>texture.Id).Select(group=>group.First()).ToArray();
 
+        private static IEnumerable<LotGroundTexture> Configured(bool overlay) => LotPropStyles.Ground
+            .Where(style=>style.overlay==overlay && style.SourcePath!=null)
+            .Select(style=>new LotGroundTexture(style.textureId,style.SourcePath.label??style.textureId,
+                style.SourcePath.textureResource,new Color32(168,167,159,255),requiresTexture:true));
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void WarmGroundCatalog(){_ = Base.Length;_ = Overlay.Length;}
+        public bool AllowsWealth(bool overlay,LotWealth wealth) => LotPropStyles.FindGround(overlay,Id)?.AllowsWealth(wealth) ?? Wealth(overlay)==wealth;
+        public bool IsAvailableInEra(bool overlay,string era) => LotPropStyles.FindGround(overlay,Id)?.AllowsEra(era) ?? true;
         public LotWealth Wealth(bool overlay) => LotPropStyles.FindGround(overlay, Id)?.wealth ?? LotWealth.None;
-        public string WealthGroup(bool overlay) => LotPropStyles.TextureWealthLabel(Wealth(overlay));
+        public string WealthGroup(bool overlay) => LotPropStyles.FindGround(overlay,Id)?.SourcePath?.wealths is { Length: > 1 }
+            ? "All wealth levels" : LotPropStyles.TextureWealthLabel(Wealth(overlay));
         public readonly string Id, Label;
         public readonly Color Fallback;
         public readonly int DefaultSpan;
