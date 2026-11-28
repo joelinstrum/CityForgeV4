@@ -23,7 +23,7 @@ namespace CityForge.World
 
         private void ArmRectangularZonedBlock(TownZone zone,Vector2Int size)
         {
-            if(!ResidentialWealthPolicy.Allows(zone, selectedZoneWealth, "founders"))selectedZoneWealth=LotWealth.Medium;
+            if(!ResidentialWealthPolicy.Allows(zone, selectedZoneWealth, DistrictAppearanceEra(SelectedDistrict)))selectedZoneWealth=LotWealth.Medium;
             CancelRoadPlacement(); CancelLotPlacement(); CancelZoneDrag(); CancelZonedBlock(false);
             diagonalGrowthOptions = null;
             zoneToolArmed = false; activeZone = zone; zonedBlockSize = size.x; zonedBlockDepth=size.y; zonedBlockTurns = 0; zonedBlockArmed = true;
@@ -154,7 +154,7 @@ namespace CityForge.World
 
             var streetsLocal = new List<DistrictRoadRecord>();
             bool clipped = false;
-            var ring = plan.Street(ZoneCorner(plan.Bounds.min), DistrictGridCellMeters, SelectedDistrict);
+            var ring = plan.Street(ZoneCorner(plan.Bounds.min), DistrictGridCellMeters, SelectedDistrict, TownYear(SelectedDistrict));
             // Test one-tile street spans, then merge consecutive clear spans before normal road reuse.
             for (int side = 0; side < ring.points.Length; side++)
             {

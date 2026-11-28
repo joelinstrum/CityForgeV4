@@ -3,6 +3,12 @@ using UnityEngine;
 using UnityEngine.Rendering;
 namespace CityForge.World {
 public sealed partial class MeadowDistrictLandscape {
+ Mesh districtSlabMesh;
+ internal void RefreshDistrictSlab(){
+  if(!districtSlabMesh||!DisplayTerrain)return;var vertices=districtSlabMesh.vertices;
+  for(int i=0;i<vertices.Length;i+=4)for(int j=0;j<2;j++){var p=vertices[i+j];p.y=Height(new Vector2(p.x,p.z));vertices[i+j]=p;}
+  districtSlabMesh.vertices=vertices;districtSlabMesh.RecalculateBounds();
+ }
  void BuildDistrictSlab(){
   if(IsRegionOverview)return;
   var vertices=new List<Vector3>();var colors=new List<Color>();var triangles=new List<int>();
@@ -12,7 +18,7 @@ public sealed partial class MeadowDistrictLandscape {
   float bottom=floor-Mathf.Max(10,cellSide*.02f);
   void Edge(Vector2 a,Vector2 b,int facing){
    const int segments=64;
-   float Top(Vector2 p)=>Mathf.Max(Height(p),View.Waterless?float.NegativeInfinity:View.SeaLevel);
+   float Top(Vector2 p)=>Height(p);
    for(int j=0;j<segments;j++){
     var p=Vector2.Lerp(a,b,j/(float)segments);var q=Vector2.Lerp(a,b,(j+1f)/segments);int k=vertices.Count;
     vertices.Add(new Vector3(p.x,Top(p),p.y));vertices.Add(new Vector3(q.x,Top(q),q.y));vertices.Add(new Vector3(p.x,bottom,p.y));vertices.Add(new Vector3(q.x,bottom,q.y));
@@ -27,7 +33,7 @@ public sealed partial class MeadowDistrictLandscape {
    if(z==View.GridSide-1||!members.Contains(cell+View.GridSide))Edge(b,new Vector2(a.x,b.y),2);
    if(x==0||!members.Contains(cell-1))Edge(new Vector2(a.x,b.y),a,3);
   }
-  var mesh=Own(new Mesh{name="District exterior earth slab",indexFormat=IndexFormat.UInt32});mesh.SetVertices(vertices);mesh.SetColors(colors);mesh.SetTriangles(triangles,0);mesh.RecalculateBounds();
+  var mesh=Own(new Mesh{name="District exterior earth slab",indexFormat=IndexFormat.UInt32});mesh.SetVertices(vertices);mesh.SetColors(colors);mesh.SetTriangles(triangles,0);mesh.RecalculateBounds();districtSlabMesh=mesh;
   var go=new GameObject("District earth slab");go.transform.SetParent(transform,false);go.AddComponent<MeshFilter>().sharedMesh=mesh;var renderer=go.AddComponent<MeshRenderer>();renderer.sharedMaterial=Own(new Material(Resources.Load<Shader>("Region/RegionalSlab")));renderer.shadowCastingMode=ShadowCastingMode.Off;
  }
 }

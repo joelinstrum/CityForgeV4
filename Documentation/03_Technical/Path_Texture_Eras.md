@@ -33,3 +33,24 @@ The data-driven material registry is warmed on the main thread before scene load
 ## Verification
 
 Isolated Play checks cover all six resources across all seven eras, legacy brick availability, unknown-era exclusion, background registry lookup, modern/Postwar/Contemporary variation at all three wealth levels, old-era variation exclusion, native Founder/Art Deco modal contents, texture-paint filtering, direct lot/district mutation rejection, Enter/recent-material filtering, material ID serialization and era-profile substitution. Existing lenient-path and Enter-completion regressions also pass. No normal player save is used for these checks.
+
+## Base and overlay ground textures
+
+Path metadata may opt into the lot ground pickers with `baseTexture: true` and/or
+`overlayTexture: true`. The six Art Deco concrete surfaces enable both. Labels,
+resource paths, first/last eras and allowed wealth levels are inherited from the
+same path record; no duplicated artwork or separate hard-coded sidewalk list is
+needed. Legacy explicit ground entries remain authoritative and keep their rules.
+
+The Lot Editor Textures popup lists these materials under both Base Textures and
+Overlay Textures, across all three wealth filters from Art Deco onward. A future-era
+retained brush cannot stamp new overlays into an earlier-era lot. Existing authored
+texture IDs still deserialize/render regardless of the current authoring era.
+Ground keeps its existing 8 m / 16 m repeat controls, rotation, anchors and clipping;
+the separate path-material repeat dimensions are unchanged. The ground registry is
+warmed on the main thread before scene load for background lot validation.
+
+Native isolated checks cover both actual picker tabs, selection/painting, source-image
+identity, wealth/era rules, background parsing, native lot save/reload, district
+surface material resolution and legacy ground classifications. Evidence:
+/Users/joelinstrum/Documents/Codex/2026-11-23/b/outputs/ArtDeco-Ground.

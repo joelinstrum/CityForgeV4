@@ -49,16 +49,33 @@ namespace CityForge.Lots
             return new LotObjectDefinition{assetId=profile.Asset.id,scale=profile.Asset.DefaultPlacementScale,position=LotGroundOverlay.QuarterTurn(local,(int)layout.frontage),
                 yaw=Mathf.Repeat(profile.Yaw+90*(int)layout.frontage,360),generatedRowBuilding=true};
         }
-        internal static string PlacementProblem(LotDefinition lot,LotAssetCatalogEntry asset,LotAssetCatalog catalog,out LotObjectDefinition placement)
+        internal const float RearOverhangLimit = .5f;
+        internal static float RearOverhang(LotDefinition lot, Rect bounds)
+        {
+            var front = LotGroundOverlay.QuarterTurn(bounds, -(int)lot.zoningLayout.frontage);
+            return Mathf.Max(0f, front.yMax - FrontBounds(lot).yMax) / LotDefinition.TileMeters;
+        }
+        internal static bool FitsLotBounds(LotDefinition lot, Rect bounds)
+        {
+            if (lot.IsWaterfront)
+                return bounds.xMin >= lot.LandBounds.xMin - .001f && bounds.xMax <= lot.LandBounds.xMax + .001f &&
+                    bounds.yMin >= lot.LandBounds.yMin - .001f && bounds.yMax <= lot.LandBounds.yMax + .001f;
+            if (!lot.zoningLayout.overrideBuildingFit && RearOverhang(lot, bounds) > RearOverhangLimit + .0001f) return false;
+            var front = LotGroundOverlay.QuarterTurn(bounds, -(int)lot.zoningLayout.frontage);
+            front.yMax = Mathf.Min(front.yMax, FrontBounds(lot).yMax);
+            return LotRuntimeLoader.FitsPlacementBounds(lot, LotGroundOverlay.QuarterTurn(front, (int)lot.zoningLayout.frontage));
+        }
+        internal static string PlacementProblem(LotDefinition lot,LotAssetCatalogEntry asset,LotAssetCatalog catalog,out LotObjectDefinition placement,bool enforceFit=false,bool ignoreFit=false)
         {
             placement=null;var profile=Profile(asset);if(profile==null)return "Set valid row wall and step markers in Building info.";
             var slot=FrontBounds(lot);var g=profile.Geometry;
-            if(g.rightWall-g.leftWall>slot.width+.001f)return "Building is wider than the row footprint.";
+            bool checkFit=!ignoreFit&&(!lot.zoningLayout.overrideBuildingFit||enforceFit);
+            if(checkFit&&g.rightWall-g.leftWall>slot.width+.001f)return "Building is wider than the row footprint.";
             var item=Place(lot,profile,slot.center.x);
             var bounds=LotRuntimeLoader.Footprint(item,asset);
             var canonical=LotGroundOverlay.QuarterTurn(bounds,-(int)lot.zoningLayout.frontage);
-            if(canonical.yMax>slot.yMax+.001f)return "Building depth or front steps do not fit the row footprint.";
-            var problem=lot.zoningLayout.BuildingFitProblem(lot,bounds,catalog);if(problem!=null)return problem;
+            if(checkFit&&RearOverhang(lot,bounds)>RearOverhangLimit+.0001f)return "Rear overhang exceeds half a tile (2 m).";
+            var problem=ignoreFit?null:lot.zoningLayout.BuildingFitProblem(lot,bounds,catalog);if(problem!=null)return problem;
             placement=item;return null;
         }
         static Choice[] Choices(LotDefinition lot,LotAssetCatalog catalog)=>!catalog?Array.Empty<Choice>():catalog.entries.Where(a=>a!=null&&lot.zoningLayout.AllowsGrowthBuilding(a.id)&&
@@ -80,9 +97,20 @@ namespace CityForge.Lots
             float available=slot.width-left-right;
             int capacity=Mathf.FloorToInt((available+gap)/Step);if(capacity<1)return false;
             var widths=choices.Select(c=>Mathf.CeilToInt((c.Geometry.rightWall-c.Geometry.leftWall+gap)/Step)).ToArray();
-            var states=new State[capacity+1];states[0]=new State{Row=Array.Empty<int>()};
             uint hash=Hash(seed??lot.id);
-            for(int used=0;used<=capacity;used++){
+            // Pick a building first, then fill the remaining frontage. Optimizing only
+            // exact fill starves valid choices whose widths do not tile that frontage.
+            var anchors = Enumerable.Range(0, choices.Length)
+                .Where(i => widths.Any(width => widths[i] + width <= capacity)).ToArray();
+            if (anchors.Length == 0)
+            {
+                problem="The row footprint needs room for at least two buildings. Widen it or choose narrower buildings.";
+                return false;
+            }
+            int anchor = anchors[(int)(hash % (uint)anchors.Length)];
+            var states=new State[capacity+1];
+            states[widths[anchor]]=new State{Row=new[]{anchor}};
+            for(int used=widths[anchor];used<=capacity;used++){
                 var state=states[used];if(state==null||state.Row.Length>=MaxBuildings)continue;
                 for(int turn=0;turn<choices.Length;turn++){
                     int index=(turn+(int)(hash%(uint)choices.Length))%choices.Length;

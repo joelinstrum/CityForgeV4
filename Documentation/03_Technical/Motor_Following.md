@@ -1,0 +1,5 @@
+# Motor vehicle following
+
+Cars now follow active one-way motor traffic using a pooled 50m spatial snapshot and projection along their own forward route. A 1.2-second headway, 2m stopped bumper gap and real vehicle lengths limit speed; acceleration/deceleration is gradual, while movement budget cannot cross the remaining bumper clearance. Maintains existing motor cruise, corner braking, wheel animation, clearance and zoning pause. Handles leaders around corners and closed seams; ignores opposite/crossing flow, parallel lanes and height separation over3m. Initial/recycled spawns wait for an unoccupied entry. No physics collision or intersection right-of-way system.
+
+Native isolated Unity QA:41 checks passed, including three-car abrupt-stop/resume simulations at120/60/30/10/4Hz in both enumeration orders; no bumper overlap, bounded following deceleration, directional/lane/height exclusions, variable lengths, closed seam, corner detection and actual spawn guard. Installed MotorFollowing.cs plus DistrictPlacedActors.cs outside Play; main reload finished with no C# errors. Original saves unchanged.

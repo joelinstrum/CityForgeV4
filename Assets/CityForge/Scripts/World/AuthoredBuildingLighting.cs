@@ -8,6 +8,16 @@ namespace CityForge.World
     {
         public Light[] fixtureLights;
         public bool preserveAuthoredEmissionStrength;
+        [System.Serializable]
+        public sealed class InteriorSurface
+        {
+            public Material material;
+            public Texture dayMap, nightMap;
+            public Color emissionColor = Color.white;
+            public float dayStrength = .3f, nightStrength = 1.15f;
+        }
+        // Optional authored room maps. Empty on legacy prefabs, preserving their clock behavior.
+        public InteriorSurface[] interiorSurfaces;
         Renderer[] surfaces;
         PrototypeRegionView region;
         RegionTimeOfDay? applied;
@@ -50,7 +60,19 @@ namespace CityForge.World
                 {
                     if (!materials[slot] || !materials[slot].IsKeywordEnabled("_EMISSION")) continue;
                     block.Clear(); surface.GetPropertyBlock(block, slot);
-                    block.SetColor(EmissionColor, preserveAuthoredEmissionStrength ?
+                    InteriorSurface interior = null;
+                    if (interiorSurfaces != null)
+                        foreach (var candidate in interiorSurfaces)
+                            if (candidate != null && candidate.material == materials[slot]) { interior = candidate; break; }
+                    if (interior != null)
+                    {
+                        bool night = gain > 0;
+                        var map = night ? interior.nightMap : interior.dayMap;
+                        if (map) { block.SetTexture("_BaseMap", map); block.SetTexture("_EmissionMap", map); }
+                        float strength = night ? interior.nightStrength * (time == RegionTimeOfDay.Evening ? .72f : 1f) : interior.dayStrength;
+                        block.SetColor(EmissionColor, interior.emissionColor * strength);
+                    }
+                    else block.SetColor(EmissionColor, preserveAuthoredEmissionStrength ?
                         materials[slot].GetColor(EmissionColor) * (gain / 1.8f) : Color.white * gain);
                     surface.SetPropertyBlock(block, slot);
                 }

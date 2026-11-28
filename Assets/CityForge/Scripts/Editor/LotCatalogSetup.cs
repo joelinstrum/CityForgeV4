@@ -107,18 +107,18 @@ internal static class LotCatalogSetup
             R2LowWealthHome("r2-low-wealth-stone-house-2", "Low Wealth Stone House 2", "R2LowWealthStoneHouse2", 12.289818f),
             R2LowWealthHome("r2-low-wealth-trio", "Low Wealth Trio", "R2LowWealthTrio", 15.387814f),
             R2LowWealthHome("r2-low-wealth-apartment-collapse", "Low Wealth Apartment Collapse", "R2LowWealthApartmentCollapse", 14.357811f),
-            ArtDecoTownhome("r2-art-deco-townhome-01", "Green Cornice Bay", "R2ArtDecoTownhome01", 17.8812650f, -3.609878f, 3.573470f, -8.940632f),
-            ArtDecoTownhome("r2-art-deco-townhome-02", "Brownstone Bay", "R2ArtDecoTownhome02", 17.6031329f, -3.056328f, 3.056602f, -8.801566f),
-            ArtDecoTownhome("r2-art-deco-townhome-03", "Brick Three Bay", "R2ArtDecoTownhome03", 17.5816773f, -3.046315f, 3.049321f, -8.790839f),
-            ArtDecoTownhome("r2-art-deco-townhome-04", "Green Cornice Wide Bay", "R2ArtDecoTownhome04", 16.5014203f, -2.735046f, 2.942048f, -8.250710f),
-            ArtDecoTownhome("r2-art-deco-townhome-05", "Brownstone Three Story", "R2ArtDecoTownhome05", 17.6730403f, -2.937979f, 2.859773f, -8.836520f),
-            ArtDecoTownhome("r2-art-deco-townhome-06", "Limestone Shutters", "R2ArtDecoTownhome06", 14.9590225f, -2.468996f, 2.436817f, -7.479511f),
-            ArtDecoTownhome("r2-art-deco-townhome-07", "Brick Paired Bays", "R2ArtDecoTownhome07", 15.3724633f, -2.560041f, 2.602777f, -7.686232f),
-            ArtDecoTownhome("r2-art-deco-townhome-08", "Brick Three Bay Steps", "R2ArtDecoTownhome08", 16.6482557f, -2.827796f, 2.849298f, -8.324128f),
-            ArtDecoTownhome("r2-art-deco-townhome-09", "Limestone Deco Crown", "R2ArtDecoTownhome09", 16.8477555f, -2.626389f, 2.630842f, -8.423878f),
-            ArtDecoTownhome("r2-art-deco-townhome-10", "Brick Projecting Bay", "R2ArtDecoTownhome10", 13.9257337f, -2.815253f, 2.812207f, -6.962867f),
-            ArtDecoTownhome("r2-art-deco-townhome-11", "Brick Entry Bay", "R2ArtDecoTownhome11", 12.1550867f, -2.476389f, 2.497515f, -6.077543f),
-            ArtDecoTownhome("r2-art-deco-townhome-12", "Green Cornice Double Bay", "R2ArtDecoTownhome12", 13.7193686f, -2.984711f, 2.992190f, -6.859684f),
+
+
+
+
+
+
+
+
+
+
+
+
             ArtDecoCommercial("c2-art-deco-hotel", "Hotel", "C2ArtDecoHotel", 35.4270937f, -10.260852f, 10.193405f, -17.713547f),
             ArtDecoCommercial("c2-art-deco-theater", "Theater", "C2ArtDecoTheater", 17.6713855f, -6.130346f, 6.130346f, -6.926136f),
             ArtDecoCommercial("c2-art-deco-kingsley-department-store", "Kingsley Department Store", "C2ArtDecoKingsley", 17.1641594f, -8.190216f, 8.311699f, -7.870271f),
@@ -126,6 +126,7 @@ internal static class LotCatalogSetup
             ArtDecoCommercial("c2-art-deco-cartier-corner", "Cartier Corner", "C2ArtDecoCartierCorner", 12.4979254f, -6.232958f, 5.910493f, -5.514523f),
             ArtDecoCommercial("c2-art-deco-metro-bank", "Metro Bank", "C2ArtDecoMetroBank", 23.5535981f, -5.429439f, 5.437563f, -11.776799f),
             ArtDecoCityCenter(),
+            ArtDecoGasStation(),
             FrontierLogCabin(),
             SmallColonialCabin(),
             FoundersHome("low-wealth-front-gable", "Front Gable House", "LowWealthFrontGable"),
@@ -193,6 +194,18 @@ internal static class LotCatalogSetup
                 "CF_Prop_DecorativeIronFence_v01", "decorative-", 1.6f, byHeight: true, extension: ".jpg"),
             V3Fence("v3-ornate-iron-gate", "Ornate iron gate", "WroughtIronVariationsV01",
                 "CF_Prop_OrnateIronGate_v01", "gate-", 2.2f, byHeight: true, extension: ".jpg"),
+            ArtDecoIronFence("v3-art-deco-iron-fence-01", "Spearhead Fence", true),
+            ArtDecoIronFence("v3-art-deco-iron-fence-03", "Scrollwork Fence", true),
+            ArtDecoIronFence("v3-art-deco-iron-gate-01", "Scrollwork Gate", false),
+            ArtDecoIronFence("v3-art-deco-iron-gate-02", "Spiked Double Gate", false),
+            ArtDecoIronFence("v3-art-deco-iron-gate-03", "Sunburst Gate", false),
+            ArtDecoIronFence("v3-art-deco-iron-gate-lamps", "Sunburst Gate with Lamps", false),
+            ArtDecoIronFence("v3-art-deco-iron-fence-02", "Oval Fence", true),
+            ArtDecoStreetLamp(1, "Curved Shade"),
+            ArtDecoStreetLamp(2, "Triple Globe"),
+            ArtDecoStreetLamp(3, "Fluted Lantern"),
+            ArtDecoStreetLamp(4, "Tiered Lantern"),
+            ArtDecoStreetLamp(5, "Twin Lantern"),
             StreetFurniture("ornate-bench", "Ornate park bench", "Seating", 1.8f),
             StreetFurniture("simple-street-lamppost", "Simple street lamppost", "Lighting", 3.6f, byHeight: true),
             StreetFurniture("three-lantern-lamppost", "Three-lantern lamppost", "Lighting", 4.5f, byHeight: true),
@@ -253,9 +266,9 @@ internal static class LotCatalogSetup
         var catalog = AssetDatabase.LoadAssetAtPath<LotAssetCatalog>(CatalogPath);
         var entries = (catalog ? catalog.entries : System.Array.Empty<LotAssetCatalogEntry>()).ToList();
         bool changed = false;
-        foreach (var entry in candidates.Concat(ConfiguredVehicles()).Concat(PlaceableSeasonalTrees.CatalogEntries()).Concat(CityForge.EditorTools.FoxOakPreparation.OakEntries()).Concat(PurchasedTreeCatalog.CatalogEntries()).Concat(CityForge.EditorTools.PlaneTreePreparation.CatalogEntries()).Concat(CityForge.EditorTools.CityTreePreparation.CatalogEntries()).Concat(foundersHomes).Concat(mediumHomes).Concat(meadowPoplars).Concat(ChildrenCharacterSetup.Entries()).Concat(Characters()).Concat(CityForge.EditorTools.ArtDecoCharacterPreparation.CatalogEntries()).Concat(Landscaping()).Concat(Corn()).Concat(Wheat()).Where(item => item.prefab))
+        foreach (var entry in candidates.Concat(CityForge.EditorTools.RebuiltOfficeCatalog.CatalogEntries()).Concat(CityForge.EditorTools.ArtDecoOfficePreparation.CatalogEntries()).Concat(CityForge.EditorTools.ArtDecoGasPreparation.CatalogEntries()).Concat(CityForge.EditorTools.ArtDecoStreetPropsPreparation.CatalogEntries()).Concat(CityForge.EditorTools.ArtDecoTrafficSignalPreparation.CatalogEntries()).Concat(ConfiguredVehicles()).Concat(PlaceableSeasonalTrees.CatalogEntries()).Concat(CityForge.EditorTools.FoxOakPreparation.OakEntries()).Concat(PurchasedTreeCatalog.CatalogEntries()).Concat(CityForge.EditorTools.PlaneTreePreparation.CatalogEntries()).Concat(CityForge.EditorTools.CityTreePreparation.CatalogEntries()).Concat(foundersHomes).Concat(mediumHomes).Concat(meadowPoplars).Concat(ChildrenCharacterSetup.Entries()).Concat(Characters()).Concat(CityForge.EditorTools.ArtDecoCharacterPreparation.CatalogEntries()).Concat(Landscaping()).Concat(CityForge.EditorTools.FloweringBoxwoodPreparation.CatalogEntries()).Concat(Corn()).Concat(Wheat()).Where(item => item.prefab))
         {
-            if (entry.category != "Buildings" && !entry.IsCharacter)
+            if (entry.id != "v3-art-deco-gas-pumps" && entry.category != "Buildings" && !entry.IsCharacter && !VehicleProfile.All.Any(profile => profile.assetId == entry.id && profile.rigidWheels))
                 entry.distantPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(
                     $"{DirectoryPath}/PropLOD/{entry.id}.fbx");
             if (entry.category == "Buildings" && entry.group == "civics" && entry.eraId == "founders")
@@ -266,6 +279,14 @@ internal static class LotCatalogSetup
             {
                 entries.Add(entry);
                 changed = true;
+                continue;
+            }
+            // Prepared buildings carry their classification and prefab references in the package.
+            // User property overrides are applied separately by LotBuildingPropertiesStore.
+            if (entry.prefab.GetComponent<CityForge.World.AuthoredBuildingLighting>())
+            {
+                if (JsonUtility.ToJson(existing) != JsonUtility.ToJson(entry))
+                { entries[entries.IndexOf(existing)] = entry; changed = true; }
                 continue;
             }
             if (entry.id is "oak-pilot-a" or "oak-pilot-b")
@@ -318,7 +339,7 @@ internal static class LotCatalogSetup
                 changed = true;
             }
             else if (((entry.category == "Landscaping" && (entry.group == "Agriculture" || entry.id == "boxwood-curved-02")) ||
-                      (entry.category == LotAssetCatalog.StreetFurniture && entry.group == "Lighting") ||
+                      (entry.category == LotAssetCatalog.StreetFurniture && (entry.group == "Lighting" || entry.id is "v3-art-deco-traffic-signal" or "v3-art-deco-gas-pumps" or "v3-art-deco-riverside-gas-sign" or "v3-art-deco-phone-booth" or "v3-art-deco-fire-hydrant-01" or "v3-art-deco-fire-hydrant-02" or "v3-art-deco-newspaper-stand")) ||
                       entry.id.StartsWith("v3-building-medium-wealth-home-", System.StringComparison.Ordinal) ||
                       entry.id is "v3-building-r2-low-wealth-res-trio-2" or
                           "v3-building-low-wealth-vertical-siding-front-gable" or
@@ -506,6 +527,38 @@ internal static class LotCatalogSetup
         var entry = V3Building(id, label, folder, "", era, length, colorExtension, modelCategory: LotAssetCatalog.Transport);
         entry.id = "v3-vehicle-" + id;
         entry.playerPlaceable = true;
+        if (VehicleProfile.All.FirstOrDefault(profile => profile.assetId == entry.id)?.rigidWheels == true)
+        {
+            string root = $"{DirectoryPath}/V3Vehicles/{folder}/";
+            entry.distantPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(root + "Distant.fbx");
+            ConfigureBuildingWindowMask(entry, root + "Headlights.png");
+            ConfigureCivicSurface(entry, root + "MetallicSmoothness.png");
+            var profile = VehicleProfile.All.First(p => p.assetId == entry.id);
+            if (entry.prefab && !string.IsNullOrEmpty(profile.glassMaterialResource))
+            {
+                string path = "Assets/CityForge/Resources/" + profile.glassMaterialResource + ".mat";
+                var glass = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (!glass)
+                {
+                    glass = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Vehicle vent glass" };
+                    AssetDatabase.CreateAsset(glass, path);
+                }
+                glass.SetFloat("_Surface", 1); glass.SetFloat("_Blend", 0);
+                glass.SetFloat("_BlendModePreserveSpecular", 0);
+                glass.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                glass.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                glass.SetFloat("_ZWrite", 0); glass.SetFloat("_Cull", 0);
+                glass.SetColor("_BaseColor", new Color(.62f, .70f, .74f, .08f));
+                glass.SetFloat("_Smoothness", .35f); glass.SetFloat("_SpecularHighlights", 0);
+                glass.SetFloat("_EnvironmentReflections", 0);
+                glass.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                glass.EnableKeyword("_SPECULARHIGHLIGHTS_OFF"); glass.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+                glass.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+                glass.SetOverrideTag("RenderType", "Transparent"); glass.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+                glass.SetShaderPassEnabled("ShadowCaster", false);
+                EditorUtility.SetDirty(glass); AssetDatabase.SaveAssetIfDirty(glass);
+            }
+        }
         return entry;
     }
 
@@ -730,18 +783,6 @@ internal static class LotCatalogSetup
         return home;
     }
 
-    private static LotAssetCatalogEntry ArtDecoTownhome(string id, string label, string folder,
-        float span, float leftWall, float rightWall, float frontStep)
-    {
-        var home = V3Building(id, label, folder, "residential", "modern", span);
-        home.growableZone = TownZone.Residential2;
-        home.growableWealth = LotWealth.Medium;
-        home.rowGeometry = new LotRowGeometry { leftWall = leftWall, rightWall = rightWall, frontStep = frontStep };
-        ConfigureBuildingWindowMask(home, $"{DirectoryPath}/V3Buildings/{folder}/Windows.png");
-        ConfigureCivicSurface(home, $"{DirectoryPath}/V3Buildings/{folder}/MetallicSmoothness.png");
-        return home;
-    }
-
     private static LotAssetCatalogEntry ArtDecoCommercial(string id, string label, string folder,
         float span, float leftWall, float rightWall, float frontStep)
     {
@@ -753,6 +794,17 @@ internal static class LotCatalogSetup
         ConfigureBuildingWindowMask(shop, $"{DirectoryPath}/V3Buildings/{folder}/Windows.png");
         ConfigureCivicSurface(shop, $"{DirectoryPath}/V3Buildings/{folder}/MetallicSmoothness.png");
         return shop;
+    }
+
+    private static LotAssetCatalogEntry ArtDecoGasStation()
+    {
+        var building = V3Building("c1-art-deco-gas-station", "Art Deco · Riverside Gas Station", "ArtDecoGasStation", "commercial", "modern", 8f);
+        building.growableZone = TownZone.Commercial1;
+        building.growableWealth = LotWealth.Medium;
+        building.additionalEraIds = CityForgeTimeline.Eras.SkipWhile(e => e.id != "modern").Skip(1).Select(e => e.id).ToArray();
+        ConfigureBuildingWindowMask(building, DirectoryPath + "/V3Buildings/ArtDecoGasStation/Windows.png");
+        ConfigureCivicSurface(building, DirectoryPath + "/V3Buildings/ArtDecoGasStation/MetallicSmoothness.png");
+        return building;
     }
 
     private static LotAssetCatalogEntry ArtDecoCityCenter()
@@ -1037,6 +1089,46 @@ internal static class LotCatalogSetup
         material.EnableKeyword("_METALLICSPECGLOSSMAP");
         material.EnableKeyword("_OCCLUSIONMAP");
         EditorUtility.SetDirty(material);
+        return entry;
+    }
+
+    private static LotAssetCatalogEntry ArtDecoIronFence(string id, string label, bool panel)
+    {
+        var entry = V3Fence(id, "Art Deco · " + label, id, "Model", "", 4f,
+            repeatable: panel, extension: ".jpg");
+        SetEra(entry, "modern");
+        entry.additionalEraIds = CityForgeTimeline.Eras.SkipWhile(era => era.id != "modern").Skip(1).Select(era => era.id).ToArray();
+        var root = $"{DirectoryPath}/V3Fences/{id}/";
+        ConfigureCivicSurface(entry, root + "MetallicSmoothness.png");
+        if (id == "v3-art-deco-iron-gate-lamps" && entry.materialOverride)
+        {
+            string path = root + "LanternGlow.png";
+            if (AssetImporter.GetAtPath(path) is TextureImporter importer && importer.sRGBTexture)
+            {
+                importer.sRGBTexture = false;
+                importer.SaveAndReimport();
+            }
+            var glow = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            var material = entry.materialOverride;
+            if (glow && (material.GetTexture("_EmissionMap") != glow || !material.IsKeywordEnabled("_EMISSION")))
+            {
+                material.SetTexture("_EmissionMap", glow);
+                material.SetColor("_EmissionColor", Color.white);
+                material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                material.EnableKeyword("_EMISSION");
+                EditorUtility.SetDirty(material);
+                AssetDatabase.SaveAssetIfDirty(material);
+            }
+        }
+        return entry;
+    }
+
+    private static LotAssetCatalogEntry ArtDecoStreetLamp(int number, string label)
+    {
+        var entry = StreetFurniture($"art-deco-lamppost-{number:00}", $"Art Deco · {label}", "Lighting", 5f, byHeight: true);
+        SetEra(entry, "modern");
+        entry.additionalEraIds = CityForgeTimeline.Eras.SkipWhile(era => era.id != "modern").Skip(1).Select(era => era.id).ToArray();
+        ConfigureCivicSurface(entry, $"{DirectoryPath}/V3StreetFurniture/art-deco-lamppost-{number:00}/MetallicSmoothness.png");
         return entry;
     }
 

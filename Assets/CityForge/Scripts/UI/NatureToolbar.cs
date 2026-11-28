@@ -56,6 +56,7 @@ namespace CityForge.UI
             }
             Popup.TerrainRequested+=settings=>view.ArmTerraform(settings);
             Popup.TerrainUpdateRequested+=()=>view.UpdateTerraformTerrain();
+            Popup.DistrictFlattenRequested+=offset=>view.FlattenDistrict(offset);
             Popup.ActorPlacementRequested += (id, count, pedestrian) =>
             {
                 Popup.Show(NatureTool.None);
@@ -128,7 +129,9 @@ namespace CityForge.UI
         void LateUpdate(){if(view&&root)Refresh();}
         void Refresh()
         {
-            if(!view||!root)return;bool district=view.SelectedDistrict>=0&&!view.DistrictLoading;
+            if(!view||!root)return;
+            if(Popup)Popup.SetTerrainUpdateState(view.TerraformUpdatePending,view.TerraformUpdateRunning);
+            bool district=view.SelectedDistrict>=0&&(!view.DistrictLoading||view.TerraformUpdateRunning);
             bool leaving=!district&&wasDistrict;wasDistrict=district;if(leaving)Dismiss();root.gameObject.SetActive(district&&!view.TownConstructionVisible);
             var controls=view.transform.Find("RegionHud/Controls");if(controls)controls.gameObject.SetActive(!district);
             for(int i=0;i<5;i++)categoryFaces[i].SetSelected(Selected==(NatureTool)(i+1));

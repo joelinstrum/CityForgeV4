@@ -349,6 +349,7 @@ namespace CityForge.World
                 if (snapshot?.info.events != null) view.RegionEvents.AddRange(snapshot.info.events);
                 view.RestoreTownZones(snapshot?.info.townZones, snapshot?.info.townZoneGridVersion ?? 0);
                 view.RestoreDistrictRoads(snapshot?.info.districtRoads);
+                view.RestoreBridges(snapshot?.info.bridges);
                 view.RestoreGroundPaint(snapshot?.info.groundPaint);
                 view.RestoreParkPaths(snapshot?.info.parkPaths);
                 if (snapshot?.info.placedActors != null) view.PlacedActors.AddRange(snapshot.info.placedActors);
@@ -537,6 +538,7 @@ namespace CityForge.World
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             BuildDistrictSelection(root.transform,font);
             BuildLotActions(root.transform, font);
+            BuildDeveloperTools(root.transform, font);
             BuildDaylightPicker(root.transform, font);
             BuildZoneWealthPicker(root.transform, font);
             gameObject.AddComponent<DistrictCombiner>().Initialize(this);
@@ -860,16 +862,17 @@ namespace CityForge.World
 
         private void Update()
         {
+            // Clock owns its pause/loading guards; UI early returns must not freeze it.
+            TickDistrictClock();
             if (UpdateGameplayTools())
             {
-                TickDistrictClock(); TickRegionEvents(); TickPlacedPedestrians(); UpdateLotGrowth();
+                TickRegionEvents(); TickPlacedPedestrians(); UpdateLotGrowth();
                 return;
             }
             UpdateAnimalPlacementPreview();
             var rideRig = GetComponentInChildren<CityForge.CameraSystem.CityForgeCameraController>();
             if (rideRig && rideRig.HandleRideInput(this))
             {
-                TickDistrictClock();
                 TickRegionEvents();
                 TickPlacedPedestrians();
                 return;
@@ -886,9 +889,9 @@ namespace CityForge.World
                 regionHudVisibility.interactable = show;
                 regionHudVisibility.blocksRaycasts = show;
             }
-            TickDistrictClock();
             TickRegionEvents();
             RefreshTownConstruction();
+            RefreshDeveloperTools();
             UpdateRegionDistrictHover();
             if (SelectedDistrict >= 0 && !DistrictLoading && !IsSaving && Input.GetKeyDown(KeyCode.G) &&
                 !(EventSystem.current && EventSystem.current.currentSelectedGameObject &&
@@ -918,9 +921,13 @@ namespace CityForge.World
             if (playerLotWorkspace)
             {
                 if (Input.GetKeyDown(KeyCode.Escape))
-                    playerLotWorkspace.GetComponent<CityForge.UI.LotEditorPanel>().CancelInteraction();
+                    {
+                        var editor = playerLotWorkspace.GetComponent<CityForge.UI.LotEditorPanel>();
+                        if (editor) editor.CancelInteraction(); else ClosePlayerLot();
+                    }
                 return;
             }
+            if (UpdateBridgeTool()) return;
             if (transportModal)
             {
                 if (Input.GetKeyDown(KeyCode.Escape))
@@ -981,7 +988,7 @@ namespace CityForge.World
         {
             var rideRig = GetComponentInChildren<CityForge.CameraSystem.CityForgeCameraController>();
             if (rideRig && rideRig.Riding) return;
-            if(DistrictPaintOwnsInput||ParkPathArmed||(parkPathOptions&&selectedParkPath==null)||DistrictScriptDialogOpen||RemakeBlocksInput||DistrictLoading||IsSaving||playerLotWorkspace||lotPlacementDraft!=null||founderPicker||savedLotPicker||transportModal||ParkTreeBrushArmed||streetscapeAsset != null){
+            if(BridgeInputActive||DistrictPaintOwnsInput||ParkPathArmed||(parkPathOptions&&selectedParkPath==null)||DistrictScriptDialogOpen||RemakeBlocksInput||DistrictLoading||IsSaving||playerLotWorkspace||lotPlacementDraft!=null||founderPicker||savedLotPicker||transportModal||ParkTreeBrushArmed||streetscapeAsset != null){
                 orbitingSlab=false;
                 return;
             }
@@ -1340,6 +1347,8 @@ namespace CityForge.World
             CancelParkPath();
             foreach(var asset in parkPathAssets)if(asset)Destroy(asset);
             CancelParkTreeBrush();
+            CancelBridgeTool();
+            ClearBridgePresentation();
             ClearDistrictRoadPresentation();
             ClosePlayerLot();
             CloseFounderPicker();

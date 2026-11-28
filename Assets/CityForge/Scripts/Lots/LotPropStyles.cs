@@ -23,6 +23,7 @@ namespace CityForge.Lots
             public string materialId, era, family;
             public string label, textureResource, firstEra, lastEra;
             public float tileSizeMeters;
+            public bool baseTexture, overlayTexture;
             internal bool AllowsEra(string id)
             {
                 if(string.IsNullOrEmpty(firstEra)&&string.IsNullOrEmpty(lastEra))return true;
@@ -42,6 +43,9 @@ namespace CityForge.Lots
             public string textureId;
             public bool overlay;
             public LotWealth wealth;
+            internal PathStyle SourcePath;
+            internal bool AllowsWealth(LotWealth value) => SourcePath?.AllowsWealth(value) ?? wealth == value;
+            internal bool AllowsEra(string era) => SourcePath?.AllowsEra(era) ?? true;
         }
         [Serializable] private sealed class Config
         {
@@ -59,7 +63,12 @@ namespace CityForge.Lots
         }
         internal static Fence[] Fences => Catalog.fences ?? Array.Empty<Fence>();
         internal static PathStyle[] Paths => Catalog.paths ?? Array.Empty<PathStyle>();
-        internal static GroundStyle[] Ground => Catalog.ground ?? Array.Empty<GroundStyle>();
+        private static GroundStyle[] groundStyles;
+        internal static GroundStyle[] Ground => groundStyles ??= (Catalog.ground ?? Array.Empty<GroundStyle>())
+            .Concat(Paths.Where(path=>!string.IsNullOrEmpty(path.textureResource)).SelectMany(path=>new[]{false,true}
+                .Where(overlay=>overlay?path.overlayTexture:path.baseTexture)
+                .Select(overlay=>new GroundStyle{textureId=path.materialId,overlay=overlay,wealth=path.wealth,SourcePath=path})))
+            .GroupBy(style=>(style.overlay,style.textureId)).Select(group=>group.First()).ToArray();
         internal static GroundStyle FindGround(bool overlay, string id) => Array.Find(Ground, item => item.overlay == overlay && item.textureId == id);
         internal static string TextureWealthLabel(LotWealth wealth) => wealth switch
         {

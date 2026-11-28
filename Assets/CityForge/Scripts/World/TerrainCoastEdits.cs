@@ -83,6 +83,7 @@ namespace CityForge.World
                 for(int z=lo.y;z<=hi.y;z++)for(int x=lo.x;x<=hi.x;x++){
                     var p=Origin+new Vector2(x+.5f,z+.5f)*pixel;if(!View.InActiveDistrict(p)||!plane.Contains(p,margin))continue;
                     float blend=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(Mathf.Max(0,margin-8),margin,plane.Distance(p)));
+                    if(plane.preserveWater){blend*=View.WaterPreservingFlattenWeight(p);if(blend<=0)continue;}
                     int key=z*n+x;terraformGround.TryGetValue(key,out float previous);terraformGround[key]=Mathf.Max(previous,blend);
                 }
             }

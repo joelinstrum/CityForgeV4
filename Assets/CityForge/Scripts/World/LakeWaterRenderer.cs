@@ -158,7 +158,7 @@ namespace CityForge.World
                         }
                     }
                 }
-                float sampleLevel=body.playerChannel?channelLevel+(body.isStream?.15f:0):generatedRiver&&RegionalRiverNetwork.HasGroundFollowingWater(view.Data)?RegionalRiverNetwork.GroundWaterLevel(view.Data,normalized.x,normalized.y):level;
+                float sampleLevel=body.playerChannel?channelLevel+(body.isStream?.15f:0):generatedRiver&&(RegionalRiverNetwork.HasGroundFollowingWater(view.Data)||view.HasFlattenedRiverGrades)?view.FlattenedRiverWaterLevel(p,view.NativeRiverWaterLevel(p)):level;
                 float waterDepth=Mathf.Max(0,sampleLevel-height(p));
                 float optical=LakeShoreRenderer.EnabledForEvaluation?Mathf.Lerp(.65f,1.4f,noise(p)):1;
                 optical=Mathf.Lerp(optical,1,Mathf.SmoothStep(0,1,Mathf.InverseLerp(1,3,waterDepth)));
@@ -175,14 +175,14 @@ namespace CityForge.World
             mesh = new Mesh { name = "Bounded lake/pond" };
             mesh.vertices = new[] { new Vector3(min.x, level, min.y), new Vector3(min.x, level, max.y), new Vector3(max.x, level, min.y), new Vector3(max.x, level, max.y) };
             mesh.triangles = new[] { 0, 1, 2, 2, 1, 3 }; mesh.RecalculateBounds();
-            if(body.playerChannel||generatedRiver&&RegionalRiverNetwork.HasGroundFollowingWater(view.Data)){
+            if(body.playerChannel||generatedRiver&&(RegionalRiverNetwork.HasGroundFollowingWater(view.Data)||view.HasFlattenedRiverGrades)){
                 const int n=257;var vertices=new Vector3[n*n];var triangles=new int[(n-1)*(n-1)*6];int t=0;
                 int[] meshFirst=null,meshLast=null;
                 if(body.playerChannel)PlayerChannelGeometry.RasterRanges(body,view.MapSide,min,size/(n-1),n,n,3*size.magnitude/(n-1),out meshFirst,out meshLast);
                 for(int z=0;z<n;z++)for(int x=0;x<n;x++){
                     var p=min+Vector2.Scale(new Vector2(x/(float)(n-1),z/(float)(n-1)),size);var uv=p/view.MapSide+Vector2.one*.5f;
                     bool channelBand=meshFirst==null||x>=meshFirst[z]&&x<=meshLast[z];
-                    vertices[z*n+x]=new Vector3(p.x,body.playerChannel?(channelBand?PlayerChannelGeometry.Level(body,p,view.MapSide):level):RegionalRiverNetwork.GroundWaterLevel(view.Data,uv.x,uv.y),p.y);
+                    vertices[z*n+x]=new Vector3(p.x,body.playerChannel?(channelBand?PlayerChannelGeometry.Level(body,p,view.MapSide):level):view.FlattenedRiverWaterLevel(p,view.NativeRiverWaterLevel(p)),p.y);
                     if(x<n-1&&z<n-1&&(meshFirst==null||x>=Mathf.Min(meshFirst[z],meshFirst[z+1])&&x<=Mathf.Max(meshLast[z],meshLast[z+1]))){int i=z*n+x;triangles[t++]=i;triangles[t++]=i+n;triangles[t++]=i+1;triangles[t++]=i+1;triangles[t++]=i+n;triangles[t++]=i+n+1;}
                 }
                 if(t<triangles.Length)System.Array.Resize(ref triangles,t);

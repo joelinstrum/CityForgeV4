@@ -88,6 +88,7 @@ namespace CityForge.World
                 float start=stamp.nature&&sameStroke?sample.Start:heights[lz,lx]*vertical+originY;
                 float weight=(core?1:1-PrototypeRegionView.LevelerEdgeBlend(stamp,p,distance))*(stamp.strength>0?stamp.strength:1);
                 float target=reuse?sample.Height:stamp.nature?Mathf.Lerp(start,stamp.height,weight):core?stamp.height:Mathf.Lerp(stamp.height,start,PrototypeRegionView.LevelerEdgeBlend(stamp,p,distance));
+                if(stamp.preserveWater&&!reuse)target=PreserveWaterHeight(stamp,p,source*vertical+originY,target);
                 if(!reuse)planeSamples[key]=new PlaneSample{Core=core,Distance=distance,Height=target,Start=start,Stroke=stamp.stroke,Nature=stamp.nature||known&&sample.Nature};
                 float h=Mathf.Clamp01((target-originY)/vertical);
                 // Terrain height storage rounds normalized samples. Do not sync the
@@ -97,7 +98,13 @@ namespace CityForge.World
             }
             if(changed){Data.SetHeightsDelayLOD(rect.x,rect.y,heights);patches.Add(rect);dirty=true;}
         }
-        internal bool Finish(){if(!dirty)return false;Data.SyncHeightmap();terrain.Flush();dirty=false;return true;}
+        float PreserveWaterHeight(ZoneGroundPlane stamp,Vector2 p,float natural,float flattened)
+        {
+            var land=GetComponentInParent<MeadowDistrictLandscape>();
+            if(!land)return flattened;
+            return land.View.FlattenedRiverTerrain(stamp,p,natural,flattened);
+        }
+        internal bool Finish(){if(!dirty)return false;Data.SyncHeightmap();terrain.Flush();dirty=false;GetComponentInParent<MeadowDistrictLandscape>()?.RefreshDistrictSlab();return true;}
         internal void Restore()
         {
             AppliedPlanes.Clear();planeSamples.Clear();hasNatureSamples=false;
@@ -171,6 +178,8 @@ namespace CityForge.World
         public float height,rotation,cornerRadius;
         public bool leveler,roughEdges,nature;
         public int stroke;public float strength;
+        public int[] flattenMembers;
+        public bool preserveWater; // Whole-district flatten retains water routes and regrades river beds with the water.
         public Vector2 sweep; // World-space sweep from stroke start to end; zero is a single stamp.
         public int district;
         Vector2 right,forward;float cachedRotation;bool axesReady;
@@ -198,7 +207,7 @@ float r=Mathf.Clamp(cornerRadius,0,Mathf.Min(size.x,size.y)*.5f);var d=new Vecto
             var half=size*.5f;var a=World(-half);var b=World(half);var c=World(new Vector2(half.x,-half.y));var d=World(new Vector2(-half.x,half.y));var extent=new Vector2(Mathf.Abs(sweep.x),Mathf.Abs(sweep.y))*.5f;
             cachedBounds=Rect.MinMaxRect(Mathf.Min(a.x,b.x,c.x,d.x)-extent.x,Mathf.Min(a.y,b.y,c.y,d.y)-extent.y,Mathf.Max(a.x,b.x,c.x,d.x)+extent.x,Mathf.Max(a.y,b.y,c.y,d.y)+extent.y);
             boundsReady=true;boundsCenter=center;boundsSize=size;boundsSweep=sweep;boundsRotation=rotation;return cachedBounds;}}
-        internal static void Validate(ZoneGroundPlane[] planes,int districtCount){if(planes==null)return;if(planes.Length>10000)throw new System.IO.InvalidDataException("Too many zone ground planes.");foreach(var p in planes)if(p==null||p.district<0||p.district>=districtCount||!float.IsFinite(p.center.x)||!float.IsFinite(p.center.y)||!float.IsFinite(p.size.x)||!float.IsFinite(p.size.y)||p.size.x<=0||p.size.y<=0||p.size.x>2048||p.size.y>2048||!float.IsFinite(p.sweep.x)||!float.IsFinite(p.sweep.y)||Mathf.Abs(p.sweep.x)>65536||Mathf.Abs(p.sweep.y)>65536||p.stroke<0||!float.IsFinite(p.strength)||p.strength<0||p.strength>1||!float.IsFinite(p.height)||!float.IsFinite(p.rotation)||!float.IsFinite(p.cornerRadius)||p.cornerRadius<0||p.cornerRadius>Mathf.Min(p.size.x,p.size.y)*.5f)throw new System.IO.InvalidDataException("Invalid zone ground plane.");}
+        internal static void Validate(ZoneGroundPlane[] planes,int districtCount){if(planes==null)return;if(planes.Length>10000)throw new System.IO.InvalidDataException("Too many zone ground planes.");foreach(var p in planes)if(p==null||p.district<0||p.district>=districtCount||(p.flattenMembers!=null&&p.flattenMembers.Length>0&&(p.flattenMembers.Length>4||p.flattenMembers.Distinct().Count()!=p.flattenMembers.Length||p.flattenMembers.Any(i=>i<0||i>=districtCount)||!p.flattenMembers.Contains(p.district)))||!float.IsFinite(p.center.x)||!float.IsFinite(p.center.y)||!float.IsFinite(p.size.x)||!float.IsFinite(p.size.y)||p.size.x<=0||p.size.y<=0||p.size.x>2048||p.size.y>2048||!float.IsFinite(p.sweep.x)||!float.IsFinite(p.sweep.y)||Mathf.Abs(p.sweep.x)>65536||Mathf.Abs(p.sweep.y)>65536||p.stroke<0||!float.IsFinite(p.strength)||p.strength<0||p.strength>1||!float.IsFinite(p.height)||!float.IsFinite(p.rotation)||!float.IsFinite(p.cornerRadius)||p.cornerRadius<0||p.cornerRadius>Mathf.Min(p.size.x,p.size.y)*.5f)throw new System.IO.InvalidDataException("Invalid zone ground plane.");}
     }
     public sealed partial class PrototypeRegionView
     {
@@ -265,6 +274,7 @@ float r=Mathf.Clamp(cornerRadius,0,Mathf.Min(size.x,size.y)*.5f);var d=new Vecto
         bool ApplyZoneGroundPlanes(Rect? affected=null)
         {
             var terrain=ApprovedDistrict?ApprovedDistrict.DisplayTerrain:null;if(!terrain)return false;
+            UpgradeDistrictFlattenWater();
             var planes=ZoneGroundPlanes.Where(p=>ActiveDistrictMembers.Contains(p.district)).ToArray();if(planes.Length==0)return false;
             var g=terrain.GetComponent<DistrictLotGrading>()??terrain.gameObject.AddComponent<DistrictLotGrading>();bool changed=false;Rect? gridArea=null;
             float margin=new Vector2(terrain.terrainData.size.x,terrain.terrainData.size.z).magnitude/(terrain.terrainData.heightmapResolution-1);

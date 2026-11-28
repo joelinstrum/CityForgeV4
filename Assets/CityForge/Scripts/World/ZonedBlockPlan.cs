@@ -49,11 +49,11 @@ namespace CityForge.World
             Cells = cells.ToArray();
         }
 
-        internal DistrictRoadRecord Street(Vector2 worldMinimum, float cellMeters, int district)
+        internal DistrictRoadRecord Street(Vector2 worldMinimum, float cellMeters, int district, int year = 0)
         {
             var max = worldMinimum + (Vector2)Bounds.size * cellMeters;
             float half = cellMeters * .5f;
-            return new DistrictRoadRecord { district = district, surfaceId = Wealth==LotWealth.Medium && (Zone==TownZone.Residential2||Zone==TownZone.Residential3||Zone==TownZone.Commercial2) ? "founders-cobblestone-street" : "founders-dirt-street", width = Mathf.RoundToInt(cellMeters), gridAligned = true, closed = true, curved = true,
+            return new DistrictRoadRecord { district = district, surfaceId = year >= UI.CityForgeTimeline.Find("modern").FirstYear ? "weathered-concrete-street" : Wealth==LotWealth.Medium && (Zone==TownZone.Residential2||Zone==TownZone.Residential3||Zone==TownZone.Commercial2) ? "founders-cobblestone-street" : "founders-dirt-street", width = Mathf.RoundToInt(cellMeters), gridAligned = true, closed = true, curved = true,
                 points = new[] { worldMinimum - Vector2.one * half, new Vector2(max.x + half, worldMinimum.y - half),
                     max + Vector2.one * half, new Vector2(worldMinimum.x - half, max.y + half) } };
         }

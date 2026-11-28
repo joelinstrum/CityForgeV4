@@ -45,9 +45,7 @@ namespace CityForge.World
                 if(PreviewStreetConnection(proposal).HasValue)return point;
             }
             if (!snapNewRoadsToTileCenters) return point;
-            float origin = -MapSide * .5f;
-            return new Vector2(origin + (Mathf.Floor((point.x - origin) / DistrictGridCellMeters) + .5f) * DistrictGridCellMeters,
-                origin + (Mathf.Floor((point.y - origin) / DistrictGridCellMeters) + .5f) * DistrictGridCellMeters);
+            return SnapRoadGridPoint(point);
         }
 
         private Vector2? PreviewStreetConnection(IReadOnlyList<Vector2> points)
@@ -93,6 +91,8 @@ namespace CityForge.World
                 var surfaces=node.Arms.Select(a=>a.Road.surfaceId).Distinct().Take(4).ToArray();
                 var mat=new Material(Resources.Load<Shader>("UI/StreetJunction")){renderQueue=DistrictLotSurfaces.SidewalkRenderQueue+1};
                 BindRoadRecess(mat);
+                GetComponent<SurfaceWeatheringSettings>().Bind(mat, DistrictRoadStyle(surfaces[0]).Id,
+                    DistrictAppearanceEra(SelectedDistrict), false);
                 mat.SetFloat("_RecessBorder", surfaces.Any(id => IsMasonryRoad(id) || id is "blacktop" or "paved-street") ? 1 : 0);
                 mat.SetTexture("_RecessDirt", Resources.Load<Texture2D>("Lots/PathMaterials/DirtRoadEarth"));
                 for(int i=0;i<4;i++)

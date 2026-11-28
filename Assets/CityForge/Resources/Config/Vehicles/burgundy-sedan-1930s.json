@@ -1,0 +1,27 @@
+{
+  "assetId": "v3-vehicle-burgundy-sedan-1930s",
+  "eras": [
+    "modern"
+  ],
+  "label": "1930s Burgundy Luxury Sedan",
+  "modelFolder": "BurgundySedan",
+  "length": 4.8,
+  "colorExtension": ".jpg",
+  "speed": 8.9408,
+  "rigidWheels": true,
+  "spawnEvery": 6,
+  "trafficGroup": "motor-car",
+  "wealthTiers": [
+    "Medium",
+    "High"
+  ],
+  "zones": [
+    "Residential2",
+    "Residential3",
+    "Commercial2",
+    "Commercial3"
+  ],
+  "speedVariation": 0.08,
+  "driverPoseFolder": "BurgundySedan",
+  "oneWayTraffic": true
+}

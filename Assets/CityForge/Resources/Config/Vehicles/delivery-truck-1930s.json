@@ -1,0 +1,27 @@
+{
+  "assetId": "v3-vehicle-delivery-truck-1930s",
+  "eras": [
+    "modern"
+  ],
+  "label": "1930s Delivery Truck",
+  "modelFolder": "DecoDeliveryTruck",
+  "length": 5.1,
+  "colorExtension": ".jpg",
+  "speed": 8.9408,
+  "speedVariation": 0.08,
+  "rigidWheels": true,
+  "driverPoseFolder": "DecoDeliveryTruck",
+  "spawnEvery": 12,
+  "trafficGroup": "artdeco-service",
+  "wealthTiers": [
+    "Medium",
+    "High"
+  ],
+  "zones": [
+    "Residential2",
+    "Residential3",
+    "Commercial2",
+    "Commercial3"
+  ],
+  "oneWayTraffic": true
+}

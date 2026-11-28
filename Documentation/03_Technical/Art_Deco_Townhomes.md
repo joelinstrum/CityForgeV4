@@ -26,3 +26,8 @@ Window masks select whole windows on all four facades: approximately36-41% of fr
 Model.fbx serves Zoom0-2, Distant.fbx Zoom3-5. Reduction preserves the full front, roofs, foundation, footprint extremes, selected window geometry on all facades and UV seams. Rear/side short-edge collapses use manifold and face-orientation checks. Packed source metallic/roughness uses the existing restrained0.35 smoothness material setup. All source art, masks, FBXs, materials, ImportInfo/WindowGrid and LocalCatalog remain private/ignored.
 
 Verification covers catalog/era/wealth/row eligibility, pivots and bounds, reduced triangles, actual bidirectional zoom changes, both-tier time-of-day emission, lamp count/UV alignment, isolated lot roundtrip and four-corner/front near/far renders. Final evidence is in the chat outputs/ArtDeco-Townhomes folder. No player save is modified.
+
+
+## November23 — Stronger distant meshes
+
+The original import table above records the initial tiers. New revision2 distant meshes total185,992 triangles against264,356 originals (29.64% reduction), replacing the old233,238 distant total. Model07 conservatively retains26.16%;09 reaches29.69%; others30% within rounding. Existing panning selects these same meshes at every zoom and returns to normal tiers after0.2s settling.373 native enabled-triangle/motion/clock checks and four-corner/day/night visual checks passed. Source Model.fbx/materials/masks preserved. See R2_Art_Deco_LOD_Reduction.md for current counts and method.

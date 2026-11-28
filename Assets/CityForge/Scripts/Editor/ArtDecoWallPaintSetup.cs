@@ -11,16 +11,14 @@ namespace CityForge.EditorTools
     internal static class ArtDecoWallPaintSetup
     {
         const string Buildings = "Assets/CityForge/Resources/Lots/RebuiltBuildings/";
-        const string Limestone = "Assets/CityForge/PreparedComponents/LimestoneTownhouseDetails/";
+
 
         [MenuItem("CityForge/Buildings/Install Art Deco Wall Paint Mappings")]
         internal static void Install()
         {
             foreach (string tier in new[] { "Near", "Medium" })
             {
-                Apply("LimestoneTownhouse", tier, "Masonry walls",
-                    Limestone + "LTH-Wall-Aged__Shared.mat", Limestone + "LTH-CanonicalBrickSkin__Shared.mat");
-                Apply("SteppedBrickTownhouse01", tier, "Brick walls", Local("SteppedBrickTownhouse01", "CFW_e8638725059f12.mat"));
+
                 Apply("MetroBank", tier, "Masonry walls", Local("MetroBank", tier + "-MetroBank-Brick__" + tier + ".mat"),
                     Local("MetroBank", tier + "-MetroBank-Limestone__" + tier + ".mat"));
                 Apply("DryGoods", tier, "Stone walls", Local("DryGoods", tier + "-DryGoods-Limestone__" + tier + ".mat"));

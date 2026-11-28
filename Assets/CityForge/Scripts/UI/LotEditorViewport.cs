@@ -12,7 +12,7 @@ using CityForge.World;
 namespace CityForge.UI
 {
     internal sealed partial class LotEditorViewport : MonoBehaviour, IPointerClickHandler, IDragHandler,
-        IScrollHandler, IBeginDragHandler, IEndDragHandler, IPointerMoveHandler, IPointerExitHandler, IPointerEnterHandler
+        IPointerDownHandler, IScrollHandler, IBeginDragHandler, IEndDragHandler, IPointerMoveHandler, IPointerExitHandler, IPointerEnterHandler
     {
         private const int PreviewLayer = 31;
         private static readonly Vector3 Origin = new Vector3(0f, -4000f, 0f);
@@ -331,14 +331,15 @@ namespace CityForge.UI
                     new Color(.80f, .89f, 1f), .49f * ambient / 1.096f);
             if (calibrated)
             {
-                previewLight.intensity = linear ? 1.3f : 1.0f;
+                previewLight.intensity = (linear ? 1.3f : 1.0f) *
+                    (time == RegionTimeOfDay.Noon ? PrototypeRegionView.NoonSunScale : 1f);
                 previewLight.color = new Color(1f, .975f, .94f);
                 previewLight.transform.rotation = Quaternion.Euler(40f, yaw - 25f, 0);
                 previewLight.shadowStrength = .8f;
                 daylightProbe = new SphericalHarmonicsL2();
-                daylightProbe.AddAmbientLight(new Color(.22f, .24f, .28f));
+                daylightProbe.AddAmbientLight(new Color(.16f, .18f, .21f));
                 daylightProbe.AddDirectionalLight(Vector3.up, new Color(.8f, .87f, 1f), .12f);
-                previewGrade.postExposure.Override(-.15f);
+                previewGrade.postExposure.Override(-.25f);
                 previewGrade.contrast.Override(4f);
                 previewGrade.saturation.Override(0f);
             }
@@ -386,7 +387,7 @@ namespace CityForge.UI
             selectedObject = selected;
             if(hiddenItem!=null&&!lot.objects.Exists(o=>o.id==hiddenItem))hiddenItem=null;
             footprintRoot = null;
-            footprintPreview = null;
+            footprintPreviews.Clear();
             previewLot = lot;
             previewCharacters.Clear();
             characterPreview.BeginRefresh(lot, catalog, growablePreview);
@@ -516,18 +517,19 @@ namespace CityForge.UI
                 void DrawBuildingPreview(LotObjectDefinition placement, LotAssetCatalogEntry building)
                 {
                     var preview = LotRuntimeLoader.InstantiateObject(placement, building, content);
-                    footprintPreview = preview.transform;
+                    footprintPreviews.Add((preview.transform, preview.transform.localPosition));
                     foreach (var child in preview.GetComponentsInChildren<Transform>(true))
                         child.gameObject.layer = PreviewLayer;
                     foreach (var collider in preview.GetComponentsInChildren<Collider>(true))
                         collider.enabled = false;
                     foreach (var renderer in preview.GetComponentsInChildren<Renderer>())
                     {
-                        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                        // Keep authored self shadows: they define window recesses and facade relief.
                         RegisterLitSurface(renderer);
                     }
                     ResidentialWindowLights.Attach(preview, building, PreviewTime);
                     LamppostLight.Attach(preview, building, PreviewTime, 1 << PreviewLayer);
+                    foreach (var authored in preview.GetComponentsInChildren<AuthoredBuildingLighting>()) authored.SetPreviewTime(PreviewTime, 1 << PreviewLayer);
                 }
                 if (zoning.hasEntrance)
                     entryMarker = DrawAnchor("House entrance", zoning.entrance, new Color32(255, 211, 109, 255));
@@ -571,6 +573,7 @@ namespace CityForge.UI
                 ResidentialWindowLights.Attach(instance, asset, PreviewTime);
                 LamppostLight.Attach(instance, asset, PreviewTime, 1 << PreviewLayer);
                 foreach (var authored in instance.GetComponentsInChildren<AuthoredBuildingLighting>()) authored.SetPreviewTime(PreviewTime, 1 << PreviewLayer);
+                if (instance.TryGetComponent<RigidVehiclePresentation>(out var vehicleView)) vehicleView.SetCamera(cameraView);
                 if (item.id != selected && !selectedGroup.Contains(item.id)) continue;
                 var footprint = tree ? new Rect(Vector2.zero, Vector2.one * TreePickWidth(instance.transform)) : LotRuntimeLoader.Footprint(item, asset);
                 var position = instance.transform.localPosition;
@@ -1176,9 +1179,25 @@ namespace CityForge.UI
             return true;
         }
 
+        internal Action FocusViewport;
+        private bool orbitingPointer;
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            // The viewport takes focus from inspector fields and keyboard navigation.
+            if (EventSystem.current) EventSystem.current.SetSelectedGameObject(null);
+            FocusViewport?.Invoke();
+        }
+
         public void OnBeginDrag(PointerEventData eventData)
         {
             if (texturePaintTool) return;
+            if (eventData.button == PointerEventData.InputButton.Left &&
+                (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)))
+            {
+                orbitingPointer = true;
+                eventData.eligibleForClick = false;
+                return;
+            }
             if (HandTool && eventData.button == PointerEventData.InputButton.Left){panningHand=true;eventData.eligibleForClick=false;return;}
             if (PickingEntryMarker || eventData.button != PointerEventData.InputButton.Left ||
                 !TryRay(eventData.pressPosition, eventData.pressEventCamera, out var ray)) return;
@@ -1219,6 +1238,7 @@ namespace CityForge.UI
 
         public void OnEndDrag(PointerEventData eventData)
         {
+            if (orbitingPointer) { orbitingPointer = false; return; }
             if(panningHand){panningHand=false;return;}
             if (eventData.button != PointerEventData.InputButton.Left) return;
             if (draggingPathWidth)
@@ -1290,6 +1310,13 @@ namespace CityForge.UI
         public void OnDrag(PointerEventData eventData)
         {
             if (texturePaintTool && eventData.button == PointerEventData.InputButton.Left) return;
+            if (orbitingPointer && eventData.button == PointerEventData.InputButton.Left)
+            {
+                yaw = Mathf.Repeat(yaw + eventData.delta.x * .3f, 360f);
+                pitch = Mathf.Clamp(pitch - eventData.delta.y * .25f, 18f, 90f);
+                ApplyPose();
+                return;
+            }
             if(panningHand&&eventData.button==PointerEventData.InputButton.Left){PanView(eventData.delta);return;}
             if (eventData.button == PointerEventData.InputButton.Left)
             {
@@ -1388,11 +1415,11 @@ namespace CityForge.UI
         private bool TryPlacementPoint(Ray ray, bool character, out Vector2 point) =>
             (character && LotCharacterDeck.TryPick(previewLot, ray, Origin, out point)) || TryPoint(ray, out point);
 
-        private static bool TryPoint(Ray ray, out Vector2 point)
+        private bool TryPoint(Ray ray, out Vector2 point)
         {
             point = default;
-            if (!new Plane(Vector3.up, Origin).Raycast(ray, out var distance)) return false;
-            var hit = ray.GetPoint(distance) - Origin;
+            if (!new Plane(Vector3.up, content ? content.position : Origin).Raycast(ray, out var distance)) return false;
+            var hit = content ? content.InverseTransformPoint(ray.GetPoint(distance)) : ray.GetPoint(distance) - Origin;
             point = new Vector2(hit.x, hit.z);
             return true;
         }
@@ -1549,6 +1576,7 @@ namespace CityForge.UI
                 var objectHit = Pick(ray);
                 if (CanEditFootprint && TryHitFootprint(eventData.position, eventData.pressEventCamera, point, objectHit, out _))
                 {
+                    if (footprintSelected) { DeselectBuildingFootprint(); return; }
                     footprintSelected = true;
                     selectFootprint();
                     DrawBuildingFootprint(previewLot.zoningLayout.BuildingSlot);
@@ -1577,6 +1605,7 @@ namespace CityForge.UI
         private void OnDisable()
         {
             footprintPointerInside = false;
+            orbitingPointer = panningHand = footprintDragging = draggingEntryMarker = false;
             SetFootprintCursor(-1);
             if (stage) stage.gameObject.SetActive(false);
         }

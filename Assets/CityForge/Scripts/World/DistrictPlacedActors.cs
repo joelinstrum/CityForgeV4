@@ -52,6 +52,9 @@ namespace CityForge.World
         internal sealed class Pedestrian
         {
             public Transform Body;
+            public Pedestrian Companion;
+            public bool PairFollower, ArmInArm;
+            public StreetSocialPose SocialPose;
             public EventImmigrant Immigrant;
             public Animator Animator;
             public string IdleState, WalkState, AssetId;
@@ -77,7 +80,7 @@ namespace CityForge.World
             public int Next, Direction = 1, TrafficRank;
             public int AppearanceDistrict;
             public bool AppearanceAllowed = true;
-            public bool Closed, Ambient, Vehicle, EagleCarried, VisualWakePending;
+            public bool Closed, Ambient, Vehicle, EagleCarried, VisualWakePending, OneWayTraffic;
             public ActorSimulationCadence Cadence;
         }
 
@@ -325,8 +328,13 @@ namespace CityForge.World
                 pedestrianCamera = GetComponentInChildren<CityForgeCameraController>();
             }
             var body = LotRuntimeLoader.InstantiateObject(new LotObjectDefinition { assetId = asset.id, scale = 1f },
-                asset, pedestrianRoot).transform;
+                asset, pedestrianRoot, districtCamera: VehicleProfile.Find(asset.id)?.rigidWheels == true ? pedestrianCamera : null).transform;
             body.position = PedestrianGround(record.position);
+            if (body.TryGetComponent<RigidVehiclePresentation>(out var vehiclePresentation))
+            {
+                vehiclePresentation.SetTime(TimeOfDay);
+                vehiclePresentation.ResetTracking();
+            }
             var native = Resources.Load<NativeCampAssets>("NativeCamps/Assets");
             NpcDefinition definition = native ? asset.id switch
             {
@@ -374,7 +382,11 @@ namespace CityForge.World
                 .OrderBy(lot => lot.center.y).ThenBy(lot => lot.center.x).ToArray();
             if (!catalog || buildings.Length == 0) return;
             var blocks = pedestrianBlockCircuits;
-            var vehicleGroups = VehicleProfile.All.Where(profile => profile.spawnEvery > 0)
+            // Installed prepared motor cars replace the old generic ambient car pool.
+            // The older models remain available for authored placement and as a source-only fallback.
+            bool hasMotorFleet=VehicleProfile.All.Any(profile=>profile.rigidWheels&&profile.trafficGroup=="motor-car"&&catalog.Find(profile.assetId)?.prefab);
+            var vehicleGroups = VehicleProfile.All.Where(profile => profile.spawnEvery > 0 &&
+                (!hasMotorFleet || profile.trafficGroup!="motor-car" || profile.rigidWheels))
                 .Select(profile => (profile, asset: catalog.Find(profile.assetId)))
                 .Where(entry => entry.asset != null && entry.asset.prefab)
                 .GroupBy(entry => (group: string.IsNullOrEmpty(entry.profile.trafficGroup) ? entry.profile.assetId :
@@ -382,7 +394,7 @@ namespace CityForge.World
                 .Select(group => (group.Key, choices: group.ToArray())).ToArray();
             var vehicleCounts = new int[vehicleGroups.Length];
             var vehicleRoutes = districtRoadMeshes.Keys.Select(road =>
-                (Points: RoadCenterline(road).ToArray(), Closed: road.closed)).Where(route => route.Points.Length > 1).ToArray();
+                (Points: RoadCenterline(road).ToArray(), Closed: road.closed)).Concat(BridgeRoadRoutes()).Where(route => route.Points.Length > 1).ToArray();
             var teamRoutes = districtRoadMeshes.Keys.Select(road =>
             {
                 if (road.curved) return (Points: RoadCenterline(road).ToArray(), Closed: road.closed);
@@ -390,7 +402,7 @@ namespace CityForge.World
                 // Keep the turn close to the intersection on square-cornered roads.
                 LotPathSurface.RoundCorners(road.points, null, road.closed, road.width * .4f, points);
                 return (Points: points.ToArray(), Closed: road.closed);
-            }).Where(route => route.Points.Length > 1).ToArray();
+            }).Concat(BridgeRoadRoutes()).Where(route => route.Points.Length > 1).ToArray();
             var random = new System.Random(SelectedDistrict);
             var walking = blocks.Select(route => (Points: route, Closed: true))
                 .Concat(pedestrianRoutes.Select(route => (route.Points, route.Closed))).ToArray();
@@ -429,11 +441,14 @@ namespace CityForge.World
                             route.start = new Vector2(outside.x, outside.z);
                         }
                         int count=pedestrianProfile?.Count(zone)??1;
+                        Pedestrian previousPerson=null;
                         for(int person=0;person<count;person++)
                         {
                             var actor=SpawnTraffic(pool[random.Next(pool.Length)],route.start,route.points,route.next,route.closed,random,false,lot);
                             actor.ActivityProfile=pedestrianProfile;
                             if(pedestrianProfile!=null)actor.ActivityPhase=(float)random.NextDouble()*pedestrianProfile.cycleSeconds;
+                            if(person%3==1 && previousPerson!=null) TryPairStreetWalkers(previousPerson,actor);
+                            previousPerson=actor;
                         }
                     }
                     for (int i = 0; i < vehicleGroups.Length; i++)
@@ -444,7 +459,7 @@ namespace CityForge.World
                         var choice = eligible[random.Next(eligible.Length)].asset;
                         if (!group.parked)
                         {
-                            var route = FindTrafficRoute(origin, VehicleProfile.Find(choice.id)?.team == true ? teamRoutes : vehicleRoutes);
+                            var route = FindTrafficRoute(origin, VehicleProfile.Find(choice.id)?.team == true ? teamRoutes : VehicleProfile.Find(choice.id)?.oneWayTraffic == true ? MotorTrafficRoutes() : vehicleRoutes);
                             if (route.points != null)
                                 SpawnTraffic(choice, route.start, route.points, route.next, route.closed, random, true, lot);
                             continue;
@@ -462,6 +477,17 @@ namespace CityForge.World
                 }
             }
 
+            // Single-person lots can also contribute friends along the same nearby circuit.
+            var waitingFriends=new Dictionary<Vector2[],Pedestrian>();
+            int socialCandidate=0;
+            foreach(var actor in pedestrians)
+            {
+                if(!actor.Ambient||actor.Vehicle||actor.Companion!=null||actor.Route==null||actor.Route.Length<2)continue;
+                if(waitingFriends.TryGetValue(actor.Route,out var friend) &&
+                    (friend.Body.position-actor.Body.position).sqrMagnitude<16f && ++socialCandidate%3==0)
+                {TryPairStreetWalkers(friend,actor);waitingFriends.Remove(actor.Route);}
+                else waitingFriends[actor.Route]=actor;
+            }
             var traffic = pedestrians.Where(actor => actor.Ambient).ToArray();
             ambientTrafficCount = traffic.Length;
             for (int i = traffic.Length - 1; i > 0; i--)
@@ -470,6 +496,7 @@ namespace CityForge.World
                 (traffic[i], traffic[swap]) = (traffic[swap], traffic[i]);
             }
             for (int i = 0; i < traffic.Length; i++) traffic[i].TrafficRank = i;
+            foreach(var actor in traffic) if(actor.PairFollower && actor.Companion!=null) actor.TrafficRank=actor.Companion.TrafficRank;
             RefreshTrafficVisibility();
 
         }
@@ -641,6 +668,13 @@ namespace CityForge.World
                 actor.Speed = (profile?.speed ?? 0f) * Mathf.Lerp(1f - variation, 1f + variation, (float)random.NextDouble());
                 SetVehicleMotion(actor.Body, asset.id, actor.Route.Length > 1);
                 ConfigureVehicleMotion(actor, profile);
+                if(actor.OneWayTraffic && actor.Route.Length>1)
+                {
+                    var heading=actor.Route[actor.Next]-start;
+                    if(heading.sqrMagnitude>.0001f)actor.Body.rotation=Quaternion.LookRotation(new Vector3(heading.x,0,heading.y));
+                    actor.Body.GetComponent<RigidVehiclePresentation>()?.ResetTracking();
+                    if(MotorSpawnBlocked(actor)){actor.VehicleRestartTime=Time.time+.5f;actor.Body.gameObject.SetActive(false);}
+                }
             }
             else actor.Speed *= Mathf.Lerp(.83f, 1.17f, (float)random.NextDouble());
             return actor;
@@ -648,6 +682,7 @@ namespace CityForge.World
 
         private static void ConfigureVehicleMotion(Pedestrian actor, VehicleProfile profile)
         {
+            actor.OneWayTraffic = profile?.oneWayTraffic == true;
             foreach (var animator in actor.Body.GetComponentsInChildren<Animator>())
                 animator.cullingMode = AnimatorCullingMode.CullCompletely;
             if (profile?.team == true && actor.Body.childCount > 0 && actor.Body.GetChild(0).childCount > 1)
@@ -726,7 +761,7 @@ namespace CityForge.World
             }
         }
 
-        private Vector3 PedestrianGround(Vector2 point) => new Vector3(point.x, LotHeight(point) + .04f, point.y);
+        private Vector3 PedestrianGround(Vector2 point) => new Vector3(point.x, TransportHeight(point) + .04f, point.y);
 
         private void SetPedestrianRoute(Pedestrian walker, float snapRadius = 12f)
         {
@@ -803,7 +838,7 @@ namespace CityForge.World
             {
                 var position = new Vector2(walker.Body.position.x, walker.Body.position.z);
                 var candidates = walker.Vehicle
-                    ? districtRoadMeshes.Keys.Select(road => (Points: RoadCenterline(road).ToArray(), Closed: road.closed))
+                    ? walker.OneWayTraffic ? MotorTrafficRoutes() : TransportRoadRoutes()
                     : pedestrianBlockCircuits.Select(points => (Points: points, Closed: true))
                         .Concat(pedestrianRoutes.Select(route => (route.Points, route.Closed)));
                 var selected = FindTrafficRoute(position, candidates);
@@ -885,6 +920,14 @@ namespace CityForge.World
             {
                 var p=record.path;var line=new List<Vector2>();if(p.curved)LotPathSurface.RoundCorners(p.points,null,p.closed,p.width,line);else line.AddRange(p.points);AddPath(line.ToArray(),p);
             }
+            foreach(var bridge in UsableBridges)
+            for(int side=-1;side<=1;side+=2)
+            {
+                var offset=bridge.Right*(side*(bridge.width*.5f+bridge.sidewalkWidth*.5f));
+                var points=bridge.Route.Select(p=>p+offset).ToArray();
+                pedestrianRoutes.Add((points,false,true));
+                pedestrianSidewalks.Add(new RouteRoad(points,bridge.sidewalkWidth,false));
+            }
             pedestrianSidewalkSnapshot = pedestrianSidewalks.ToArray();
             void AddPath(Vector2[] points,LotPathDefinition path)
             {
@@ -915,6 +958,15 @@ namespace CityForge.World
                 SetTrafficVisibility(actor);
         }
 
+        private readonly MotorFollowing motorFollowing=new();
+        private static float MotorLength(Pedestrian car)=>Mathf.Max(2,VehicleProfile.Find(car.AssetId)?.length??4.8f);
+        private static Vector2 MotorPoint(Pedestrian car)=>new Vector2(car.Body.position.x,car.Body.position.z);
+        private bool MotorSpawnBlocked(Pedestrian car){
+            var point=MotorPoint(car);var heading=car.Route.Length>1?VehicleCornering.Heading(car.Route,point,car.Next,1,car.Closed):Vector2.up;
+            foreach(var other in pedestrians){if(other==car||!other.OneWayTraffic||!other.Body||!other.Body.gameObject.activeSelf||Mathf.Abs(other.Body.position.y-car.Body.position.y)>3)continue;
+                var delta=MotorPoint(other)-point;if(Mathf.Abs(Vector2.Dot(delta,heading))<(MotorLength(car)+MotorLength(other))*.5f+MotorFollowing.StoppedGap&&Mathf.Abs(Vector2.Dot(delta,Vector2.Perpendicular(heading)))<2.2f)return true;}
+            return false;
+        }
         private void SetTrafficVisibility(Pedestrian actor)
         {
             int limit = TimeOfDay switch
@@ -981,6 +1033,10 @@ namespace CityForge.World
             float elapsed = pedestrianTick;
             pedestrianTick = 0f;
             var camera = pedestrianCamera.GetComponent<Camera>();
+            motorFollowing.Clear();
+            foreach(var motor in pedestrians)if(motor.OneWayTraffic&&motor.Body&&motor.Body.gameObject.activeSelf&&motor.Route.Length>1&&motor.VehicleRestartTime<=0){
+                var point=MotorPoint(motor);motorFollowing.Add(new MotorFollowing.Car(motor.Body.GetInstanceID(),point,VehicleCornering.Heading(motor.Route,point,motor.Next,1,motor.Closed),motor.CornerSpeed,MotorLength(motor),motor.Body.position.y));
+            }
             wagonTraffic.Clear();
             foreach (var wagon in pedestrians)
             {
@@ -993,16 +1049,19 @@ namespace CityForge.World
             {
                 if (walker.VehicleRestartTime > 0f && Time.time >= walker.VehicleRestartTime)
                 {
+                    if(walker.OneWayTraffic&&MotorSpawnBlocked(walker)){walker.VehicleRestartTime=Time.time+.5f;continue;}
                     walker.VehicleRestartTime = 0f;
                     SetTrafficVisibility(walker);
                 }
                 if (!walker.Body.gameObject.activeSelf || walker.EagleCarried) continue;
+                if(walker.Companion!=null && !StreetPairAvailable(walker)) ReleaseStreetPair(walker);
                 if (walker.RouteRetry > 0f)
                 {
                     if (Time.time < walker.RouteRetry) continue;
                     walker.RouteRetry = 0f;
                     RedirectBlockedPedestrian(walker);
                 }
+                if (walker.PairFollower && TickStreetCompanion(walker)) continue;
                 if (walker.Route.Length < 2) continue;
                 var p = walker.Body.position;
                 bool nearCamera = ActorSimulationVisibility.NearCamera(camera, p);
@@ -1021,13 +1080,18 @@ namespace CityForge.World
                 // A culled Animator may still report its previous state as it returns to view.
                 if (nearCamera && !walker.Vehicle) SetPedestrianAnimation(walker, true);
                 var current = new Vector2(p.x, p.z) - walker.PassingOffset;
+                float previousMotorSpeed=walker.CornerSpeed;
                 if (walker.Vehicle)
                     walker.CornerSpeed = VehicleCornering.Speed(walker.Route, current, walker.Next, walker.Direction,
-                        walker.Closed, walker.Speed, walker.CornerSpeed, simulationTime);
+                        walker.Closed, walker.Speed, walker.CornerSpeed, simulationTime, walker.OneWayTraffic);
                 bool frightened = !walker.Vehicle && (TimeOfDay == RegionTimeOfDay.Evening || Time.time < walker.HarassTestUntil) && Time.time < walker.ScaredUntil;
                 if (!walker.Vehicle && walker.Animator) walker.Animator.speed = frightened ? 1.6f : 1f;
                 float budget = simulationTime * (walker.Vehicle ? walker.CornerSpeed : walker.Speed * (frightened ? 1.6f : 1f));
-                if (walker.Vehicle && !walker.Carriage)
+                if(walker.OneWayTraffic&&motorFollowing.Leader(new MotorFollowing.Car(walker.Body.GetInstanceID(),current,Vector2.zero,previousMotorSpeed,MotorLength(walker),walker.Body.position.y),walker.Route,walker.Next,walker.Closed,out float gap,out float leadSpeed)){
+                    walker.CornerSpeed=MotorFollowing.Speed(walker.CornerSpeed,previousMotorSpeed,gap,leadSpeed,simulationTime);
+                    budget=MotorFollowing.TravelBudget(walker.CornerSpeed,simulationTime,gap);
+                }
+                if (walker.Vehicle && !walker.Carriage && !walker.OneWayTraffic)
                     budget = SteerAroundWagons(walker, current, simulationTime, budget);
                 var heading = Vector2.zero;
                 float travelled = 0f;
@@ -1095,7 +1159,9 @@ namespace CityForge.World
                 {
                     var motion = walker.Vehicle ? destination - new Vector2(p.x, p.z) : heading;
                     if (motion.sqrMagnitude > .00001f)
-                        walker.Body.rotation = Quaternion.LookRotation(new Vector3(motion.x, 0, motion.y));
+                        walker.Body.rotation = walker.OneWayTraffic
+                            ? Quaternion.RotateTowards(walker.Body.rotation, Quaternion.LookRotation(new Vector3(motion.x,0,motion.y)),180f*simulationTime)
+                            : Quaternion.LookRotation(new Vector3(motion.x, 0, motion.y));
                 }
                 if (!walker.Carriage && walker.Wheels != null)
                     foreach (var wheel in walker.Wheels)

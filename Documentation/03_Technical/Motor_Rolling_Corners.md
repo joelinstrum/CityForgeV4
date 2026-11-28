@@ -1,0 +1,9 @@
+# Town motor speed and rolling corners
+
+All12 rigid-wheel, one-way imported motor profiles now cruise at8.9408m/s (20mph), retaining their existing±8% variation. Wagon/team profiles are unchanged.
+
+MotorTrafficRoutes caches normalized one-way alignments with bounded quadratic corner fillets: maximum3m lead, capped to30% of either adjacent segment, sampled at roughly.3m spacing; only20–160-degree bends are rounded. Duplicate consecutive points and repeated closing points are removed. Open endpoints and deterministic direction are preserved. A right-angle turn stays within.75m of its original road-center legs. Existing road geometry, saved routes, grade queries and obstruction/road availability checks remain authoritative.
+
+VehicleCornering's optional motor flag uses24m anticipation,3.6m/s (~8mph) sharp-corner target,2.5m/s² braking envelope,3m/s² maximum deceleration and1.6m/s² acceleration. Wagon defaults are unchanged. Ambient one-way motors pass the flag and turn their body toward travel direction at a bounded180degrees/second. They follow the rounded path instead of pivoting at a waypoint. No corner dwell is added. Existing dead-end trip recycling, real obstructions and zoning pauses retain their behavior.
+
+Native QA30 checks passed:12 configured cruises, faster-than-wagon baseline, immutable source alignments, bounded turn envelope, preserved endpoints, open turn completion at120/60/30/10Hz without stopping (minimum3.6m/s), bounded heading changes and acceleration back to cruise, closed-loop seam tangents, short/duplicate routes, wagon braking/acceleration regression, actual imported Blue Sedan rigid presentation with distance-driven rolling and turning front wheels. Trajectory.csv records60Hz samples. Tests use isolated QA, no player saves changed. Installed15 tested source/profile files outside Play. Collision detection was not added or disabled; traffic density/direction remain unchanged.

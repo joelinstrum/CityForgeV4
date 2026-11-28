@@ -27,16 +27,28 @@ namespace CityForge.UI
             var selectedBuildings=lot.objects.Where(item=>(item==building||selectedGroup.Contains(item.id))&&catalog.Find(item.assetId)?.category=="Buildings").ToArray();
             const float modalWidth=1000;
             float extra=selectedBuildings.Length>0?42:0;
-            var frame=CreateModal("Growable Lot Layout",modalWidth,1156+extra);
+            var frame=CreateModal("Growable Lot Layout",modalWidth,1204+extra);
             var background=frame.GetComponent<Image>();
             background.sprite=ZoneModalArtwork.Panel;background.type=Image.Type.Sliced;background.color=new Color(.66f,.85f,1f);
             foreach(var outline in frame.GetComponents<Outline>())outline.enabled=false;
-            frame.gameObject.AddComponent<GrowableModalFit>().Initialize(new Vector2(modalWidth,1156+extra));
+            frame.gameObject.AddComponent<GrowableModalFit>().Initialize(new Vector2(modalWidth,1204+extra));
             var title=frame.GetComponentsInChildren<Text>().First(text=>text.text=="Growable Lot Layout");
             At(title.rectTransform,36,13,740,48);title.fontSize=35;title.color=new Color32(247,234,205,255);
             var close=frame.GetComponentsInChildren<Button>().First(button=>button.name=="Close");
             At((RectTransform)close.transform,834,20,132,44);close.GetComponentInChildren<Text>().text="Close  ×";StyleButton(close,false,21);
             Label(frame,"Define how this lot grows in game.",40,66,850,22);
+
+            Label(frame, "First Era", 48, 94, 148, 20);
+            var eraObject = DefaultControls.CreateDropdown(new DefaultControls.Resources());
+            eraObject.name = "Growable First Era";
+            eraObject.transform.SetParent(frame, false);
+            At((RectTransform)eraObject.transform, 206, 90, 746, 40);
+            var eraDropdown = eraObject.GetComponent<Dropdown>();
+            eraDropdown.ClearOptions();
+            eraDropdown.AddOptions(CityForgeTimeline.Eras.Select(e => e.Name).ToList());
+            eraDropdown.SetValueWithoutNotify(Math.Max(0, Array.FindIndex(CityForgeTimeline.Eras, e => e.id == LotClassification.Era(lot)?.id)));
+            foreach (var text in eraObject.GetComponentsInChildren<Text>(true)) { text.font = font; text.fontSize = 18; text.color = new Color32(247,234,205,255); }
+            foreach (var image in eraObject.GetComponentsInChildren<Image>(true)) image.color = new Color(.07f,.14f,.18f);
 
             Group("Building Type",24,126,952,230,230);
             Label(frame,"Zone Use",48,150,148,21);
@@ -123,10 +135,11 @@ namespace CityForge.UI
             error=Label(frame,"",36,1047+extra,928,16);At(error.rectTransform,36,1047+extra,928,42);error.color=Gold;
             LayoutButton("Eligible Buildings…",54,1090+extra,470,52,()=>
             {
-                if(string.IsNullOrEmpty(lot.firstEraId)){error.text="Set the lot’s era in the Lot Editor before choosing buildings.";return;}
                 ApplyLayout(openBuildingChoices:true);
             },LotGlyph.Catalog,22);
             StyleButton(LayoutButton("Apply Layout",656,1090+extra,296,52,()=>ApplyLayout(),LotGlyph.Check,22),true,22);
+            foreach (RectTransform child in frame)
+                if (child.offsetMax.y <= -112f) child.anchoredPosition += Vector2.down * 48f;
             RefreshMode();
 
             void RefreshMode()
@@ -210,7 +223,7 @@ namespace CityForge.UI
                 {
                     buildingRow=buildingRow,rowGap=gap,rowSeed=layout.rowSeed,
                     zone = SelectedZone(), wealth = SelectedWealth(), previewBuildingId = layout.previewBuildingId,
-                    overrideBuildingFit = !buildingRow && layout.overrideBuildingFit,
+                    overrideBuildingFit = layout.overrideBuildingFit,
                     restrictGrowthBuildings = layout.restrictGrowthBuildings,
                     growthBuildingIds = layout.growthBuildingIds,
                     buildingQuarterTurns = buildingRow ? 0 : layout.buildingQuarterTurns,
@@ -234,6 +247,8 @@ namespace CityForge.UI
                 }
                 session.Edit(item =>
                 {
+                    item.firstEraId = CityForgeTimeline.Eras[eraDropdown.value].id;
+                    item.firstEraYear = CityForgeTimeline.Eras[eraDropdown.value].FirstYear;
                     item.zoningLayout = next;
                     item.levelLot=levelLot;
                     if (replaceBuilding) item.objects.RemoveAll(value=>selectedBuildings.Any(selectedBuilding=>selectedBuilding.id==value.id));

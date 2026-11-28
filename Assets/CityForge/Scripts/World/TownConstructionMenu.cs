@@ -200,6 +200,8 @@ namespace CityForge.World
 
         private void CloseTownSection()
         {
+            if (parkTreeGallery) Destroy(parkTreeGallery.gameObject);
+            parkTreeGallery = null;
             CancelTexturePaint();
             CancelParkPath();
             CancelParkTreeBrush();
@@ -249,9 +251,9 @@ namespace CityForge.World
         }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        private const float ZoneSelectionHeight = 904f;
+        private const float ZoneSelectionHeight = 1036f;
 #else
-        private const float ZoneSelectionHeight = 772f;
+        private const float ZoneSelectionHeight = 904f;
 #endif
 
         private void ShowTownSection(TownSection section)
@@ -739,103 +741,14 @@ namespace CityForge.World
             CloseTownSection();
             lastRepaveSurface = null;
             MarkTownButton(townCategories[7], true);
-
-            transportModal = FounderRect(townToolbar.parent, "Streetscape modal", Vector2.zero, Vector2.zero);
-            transportModal.anchorMin = Vector2.zero;
-            transportModal.anchorMax = Vector2.one;
-            transportModal.offsetMin = transportModal.offsetMax = Vector2.zero;
-            transportModal.gameObject.AddComponent<Image>().color = new Color(0, 0, 0, .58f);
-            var panel = FounderRect(transportModal, "Streetscape", Vector2.zero, new Vector2(780, 450));
-            StyleTownPanel(panel, TownPanelColor);
-            FounderText(panel, "Streetscape", new Vector2(0, 190), new Vector2(520, 34), 27).color = TownGold;
-            TownButton(panel, lotFont, "×", 730, -12, 36, CloseTransportModal).Select();
-
             var catalog = LotAssetCatalog.Load();
-            var assets = catalog ? catalog.entries.Where(asset => asset != null && asset.prefab).ToArray()
+            var assets = catalog ? catalog.entries.Where(asset => asset != null && !LotAssetCatalog.IsRetiredTree(asset.id)).ToArray()
                 : Array.Empty<LotAssetCatalogEntry>();
-            var viewport = FounderRect(panel, "Streetscape assets", new Vector2(92, -40), new Vector2(550, 310));
-            viewport.gameObject.AddComponent<Image>().color = new Color(.05f, .07f, .09f);
-            viewport.gameObject.AddComponent<RectMask2D>();
-            var scroll = viewport.gameObject.AddComponent<ScrollRect>();
-            scroll.horizontal = false;
-            scroll.movementType = ScrollRect.MovementType.Clamped;
-            scroll.viewport = viewport;
-            var list = FounderRect(viewport, "Assets", Vector2.zero, Vector2.zero);
-            list.anchorMin = new Vector2(0, 1);
-            list.anchorMax = Vector2.one;
-            list.pivot = new Vector2(.5f, 1);
-            scroll.content = list;
-
-            var lamps = assets.Where(asset => asset.category == LotAssetCatalog.StreetFurniture && asset.group == "Lighting");
-            var fences = assets.Where(asset => asset.category == "Fences");
-            bool IsWall(LotAssetCatalogEntry asset) => asset.category == "Walls" ||
-                asset.label?.IndexOf("wall", StringComparison.OrdinalIgnoreCase) >= 0;
-            var walls = assets.Where(asset => IsWall(asset) &&
-                (asset.category == "Walls" || asset.category == "Fences" || asset.category == LotAssetCatalog.StreetFurniture));
-            var outdoor = assets.Where(asset => asset.category == LotAssetCatalog.StreetFurniture &&
-                asset.group != "Lighting" && !IsWall(asset) &&
-                EraAppearance.Allows(new LotDefinition(), asset, DistrictAppearanceEra(SelectedDistrict)));
-            int districtYear = TownYear(SelectedDistrict);
-            string districtEra = DistrictAppearanceEra(SelectedDistrict);
-            var categories = new[] { ("Street Lamps", lamps), ("Fences", fences.Where(asset => !IsWall(asset))),
-                ("Walls", walls), ("Outdoor Details", outdoor), ("Vehicles",
-                    assets.Where(asset => asset.category == LotAssetCatalog.Transport &&
-                        VehicleProfile.Find(asset.id) is { } profile &&
-                        profile.AvailableIn(districtEra))) };
-            var buttons = new Button[categories.Length];
-            int currentCategory = 0;
-            InputField search = null;
-            for (int index = 0; index < categories.Length; index++)
-            {
-                int category = index;
-                buttons[index] = TownButton(panel, lotFont, categories[index].Item1, 18, -70 - index * 48, 174,
-                    () => ShowCategory(category));
-            }
-            search = DefaultControls.CreateInputField(new DefaultControls.Resources()).GetComponent<InputField>();
-            search.transform.SetParent(panel, false);
-            Position((RectTransform)search.transform, new Vector2(207, -55), new Vector2(550, 34));
-            search.textComponent.font = lotFont;
-            if (search.placeholder is Text placeholder) { placeholder.font = lotFont; placeholder.text = "Search Streetscape"; }
-            search.onValueChanged.AddListener(_ => ShowCategory(currentCategory));
-            ShowCategory(0);
-
-            void ShowCategory(int category)
-            {
-                currentCategory = category;
-                for (int i = 0; i < buttons.Length; i++) MarkTownButton(buttons[i], i == category);
-                foreach (Transform child in list)
-                {
-                    child.gameObject.SetActive(false);
-                    Destroy(child.gameObject);
-                }
-                string query = search.text.Trim();
-                var entries = (query.Length == 0 ? categories[category].Item2 : categories.SelectMany(group => group.Item2).Distinct())
-                    .Where(asset => asset.label.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)
-                    .OrderBy(asset => asset.label).ToArray();
-                var recent = StreetscapeHistory().Select(id => entries.FirstOrDefault(asset => asset.id == id))
-                    .Where(asset => asset != null).Take(4).ToArray();
-                int row = 0;
-                if (recent.Length > 0)
-                {
-                    Heading("Recently used");
-                    foreach (var asset in recent) AddAsset(asset);
-                    if (entries.Length > recent.Length) Heading("More assets");
-                }
-                foreach (var asset in entries.Except(recent)) AddAsset(asset);
-                if (entries.Length == 0) Heading("No matching assets.");
-                list.sizeDelta = new Vector2(0, Mathf.Max(310, row * 42 + 12));
-                list.anchoredPosition = Vector2.zero;
-
-                void AddAsset(LotAssetCatalogEntry asset) =>
-                    TownButton(list, lotFont, asset.label, 14, -8 - row++ * 42, 522, () => ArmStreetscape(asset));
-
-                void Heading(string title)
-                {
-                    var label = FounderText(list, title, Vector2.zero, new Vector2(522, 34), 17);
-                    Position(label.rectTransform, new Vector2(14, -8 - row++ * 42), new Vector2(522, 34));
-                    label.alignment = TextAnchor.MiddleLeft;
-                }
-            }
+            string era = DistrictAppearanceEra(SelectedDistrict);
+            var browser = PropBrowserModal.Create(townToolbar.parent, lotFont, "Props & Streetscape", assets,
+                new PropBrowserState { era = era }, StreetscapeHistory(), ArmStreetscape, CloseTransportModal,
+                vehicles: true, canPlace: asset => PropCatalog.Available(asset, era) && EraAppearance.Allows(new LotDefinition(), asset, era));
+            transportModal = browser.GetComponent<RectTransform>();
         }
 
         private void OpenTransportModal(string category)
@@ -847,6 +760,11 @@ namespace CityForge.World
             transportModal.offsetMin = transportModal.offsetMax = Vector2.zero;
             transportModal.gameObject.AddComponent<Image>().color = new Color(0, 0, 0, .58f);
 
+            if (category == "Bridges")
+            {
+                BuildBridgesPopup();
+                return;
+            }
             if (category == "Roads")
             {
                 BuildRoadsPopup();

@@ -83,7 +83,7 @@ namespace CityForge.Lots
         {
             // Growth must share the small overhang allowance used by ordinary
             // placement. Keep waterfront dry boundaries authoritative.
-            bool fits = lot.type == LotType.Zoning && !lot.IsWaterfront
+            bool fits = buildingRow ? LotRowBuildings.FitsLotBounds(lot, bounds) : lot.type == LotType.Zoning && !lot.IsWaterfront
                 ? LotRuntimeLoader.FitsPlacementBounds(lot, bounds)
                 : Contains(lot.LandBounds, bounds.min) && Contains(lot.LandBounds, bounds.max);
             if (!fits)
@@ -91,8 +91,17 @@ namespace CityForge.Lots
             foreach (var item in lot.objects)
             {
                 var other = catalog ? catalog.Find(item.assetId) : null;
-                if (other?.category == "Buildings" && bounds.Overlaps(LotRuntimeLoader.Footprint(item, other)))
-                    return "Keep the building clear of other buildings.";
+                if (other?.category != "Buildings") continue;
+                var otherBounds = LotRuntimeLoader.Footprint(item, other);
+                if (!bounds.Overlaps(otherBounds)) continue;
+                if (buildingRow && !lot.IsWaterfront)
+                {
+                    var overlap = Rect.MinMaxRect(Mathf.Max(bounds.xMin, otherBounds.xMin), Mathf.Max(bounds.yMin, otherBounds.yMin),
+                        Mathf.Min(bounds.xMax, otherBounds.xMax), Mathf.Min(bounds.yMax, otherBounds.yMax));
+                    if (LotGroundOverlay.QuarterTurn(overlap, -(int)frontage).yMin >= LotRowBuildings.FrontBounds(lot).yMax - .001f)
+                        continue;
+                }
+                return "Keep the building clear of other buildings.";
             }
             return null;
         }

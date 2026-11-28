@@ -22,7 +22,8 @@ namespace CityForge.UI
         Button applyButton;
         Text status, tools;
         readonly List<(Button Button,string Id)> paintButtons=new();
-        Text paintLabel,awningLabel,wallLabel,wallSaturationLabel;
+        Text paintLabel,awningLabel,wallLabel,wallSaturationLabel,windowLabel;
+        readonly List<(Button Button,string Id)> windowColors=new(),windowSurfaces=new();
         Slider wallSaturationSlider;
         readonly List<(Button Button,string Id)> wallButtons=new();
         readonly List<(Button Button,string Id)> awningButtons=new();
@@ -87,8 +88,8 @@ namespace CityForge.UI
             buildingName=Label(frame,"",214,216,590,40,22);
             if(buildings.Count>1){Button(frame,"‹",793,217,40,36,()=>Select(-1));Button(frame,"›",840,217,40,36,()=>Select(1));}
             var side=Box(frame,"Sections",24,282,232,470);
-            tabs=new Button[3];var names=new[]{"Appearance","Structure","Signage"};var icons=new[]{0,2,3};
-            for(int i=0;i<3;i++){int v=i;tabs[i]=Button(side,names[i],10,18+i*80,212,66,()=>{tab=v;ShowTab();});Icon(tabs[i].transform,icons[i],10,17,32);var t=tabs[i].GetComponentInChildren<Text>();t.rectTransform.anchoredPosition=new Vector2(50,0);t.rectTransform.sizeDelta=new Vector2(154,66);t.alignment=TextAnchor.MiddleLeft;t.fontSize=21;}
+            tabs=new Button[4];var names=new[]{"Appearance","Windows","Structure","Signage"};var icons=new[]{0,1,2,3};
+            for(int i=0;i<4;i++){int v=i;tabs[i]=Button(side,names[i],10,18+i*80,212,66,()=>{tab=v;ShowTab();});Icon(tabs[i].transform,icons[i],10,17,32);var t=tabs[i].GetComponentInChildren<Text>();t.rectTransform.anchoredPosition=new Vector2(50,0);t.rectTransform.sizeDelta=new Vector2(154,66);t.alignment=TextAnchor.MiddleLeft;t.fontSize=21;}
             tools=Label(side,"Trim tint\navailable now",22,337,190,68,18,Muted);
             content=Rect(frame,"Building controls",270,282,1046,470);
             Button(frame,"Cancel",715,786,224,48,cancel);
@@ -104,7 +105,7 @@ namespace CityForge.UI
         {Icon(p,icon,x,y+3,32);Label(p,text,x+44,y,w-44,40,27);}
         void ShowTab()
         {
-            paintButtons.Clear();paintLabel=null;awningButtons.Clear();awningLabel=null;wallButtons.Clear();wallLabel=null;wallSaturationLabel=null;wallSaturationSlider=null;
+            windowColors.Clear();windowSurfaces.Clear();windowLabel=null;paintButtons.Clear();paintLabel=null;awningButtons.Clear();awningLabel=null;wallButtons.Clear();wallLabel=null;wallSaturationLabel=null;wallSaturationSlider=null;
             foreach(Transform child in content){child.gameObject.SetActive(false);Destroy(child.gameObject);}
             for(int i=0;i<tabs.Length;i++)tabs[i].image.sprite=i==tab?ZoneModalArtwork.Gold:ZoneModalArtwork.Dark;
             if(tab==0)
@@ -120,9 +121,10 @@ namespace CityForge.UI
                 var original=Box(content,"Original Materials",0,358,1046,112);
                 Heading(original,"Original Textures",0,20,10,990);
                 Label(original,FixedBrick?"Choose a brick-and-mortar texture for the wall surfaces.":"Tint changes color while keeping the building’s original surface detail.",24,55,990,28,20,Muted);
-                Label(original,"Windows, signs, gold details and lighting keep their original colors.",24,82,990,24,17,Muted);
+                Label(original,"Window frames have their own controls. Glazing, masonry and lighting are preserved.",24,82,990,24,17,Muted);
             }
-            else if(tab==1)
+            else if(tab==1) BuildWindows();
+            else if(tab==2)
             {
                 var p=Box(content,"Structure",0,0,1046,470);Heading(p,"Building Height",4,24,18,970);
                 Label(p,"Adjust the height of this building.",28,74,900,38,22,Muted);
@@ -214,6 +216,31 @@ namespace CityForge.UI
             var state=Draft;state.awningColor=id;drafts[buildings[current].id]=state;
             preview.Paint(state);RefreshPaint();
         }
+        void BuildWindows()
+        {
+            var p=Box(content,"Window frames",0,0,1046,470);Heading(p,"Window Frame Color",1,24,12,980);
+            var original=Button(p,"Original black",24,62,230,42,()=>ChooseWindow("",false));windowColors.Add((original,""));
+            for(int i=0;i<BuildingWindowFrames.Colors.Length;i++)
+            {
+                var c=BuildingWindowFrames.Colors[i];int col=i%3,row=i/3;
+                var b=Button(p,c.Label,24+col*337,116+row*58,318,48,()=>ChooseWindow(c.Id,false));
+                var swatch=Rect(b.transform,"Frame color",8,10,26,28).gameObject.AddComponent<Image>();swatch.color=c.Color;swatch.raycastTarget=false;
+                var text=b.GetComponentInChildren<Text>();text.rectTransform.anchoredPosition=new Vector2(42,0);text.rectTransform.sizeDelta=new Vector2(268,48);windowColors.Add((b,c.Id));
+            }
+            Heading(p,"Frame Surface",1,24,244,980);
+            var surface=Button(p,"Original surface",24,296,190,48,()=>ChooseWindow("",true));surface.GetComponentInChildren<Text>().fontSize=18;windowSurfaces.Add((surface,""));
+            for(int i=0;i<BuildingWindowFrames.Surfaces.Length;i++)
+            {var s=BuildingWindowFrames.Surfaces[i];var b=Button(p,s.Label,224+i*199,296,190,48,()=>ChooseWindow(s.Id,true));b.GetComponentInChildren<Text>().fontSize=18;windowSurfaces.Add((b,s.Id));}
+            windowLabel=Label(p,"",24,358,990,36,20,Muted);
+            Label(p,"Painted wood and painted metal are nonmetallic. Only exposed metal is metallic.",24,399,990,30,18,Muted);
+            Label(p,"Stone lintels, sills, glazing and decorative masonry retain their original materials.",24,432,990,28,17,Muted);
+        }
+        void ChooseWindow(string id,bool surface)
+        {
+            if(!BuildingWindowFrames.Supports(catalog.Find(buildings[current].assetId)))return;
+            var state=Draft;if(surface)state.windowFrameMaterial=id;else state.windowFrameColor=id;
+            drafts[buildings[current].id]=state;preview.Paint(state);RefreshPaint();
+        }
         void ChooseTrim(string id)
         {
             if(!Paintable)return;
@@ -222,6 +249,10 @@ namespace CityForge.UI
         }
         void RefreshPaint()
         {
+            bool frames=BuildingWindowFrames.Supports(catalog.Find(buildings[current].assetId));
+            foreach(var choice in windowColors){choice.Button.interactable=frames;choice.Button.image.sprite=(Draft.windowFrameColor??"")==choice.Id?ZoneModalArtwork.Gold:ZoneModalArtwork.Dark;}
+            foreach(var choice in windowSurfaces){choice.Button.interactable=frames;choice.Button.image.sprite=(Draft.windowFrameMaterial??"")==choice.Id?ZoneModalArtwork.Gold:ZoneModalArtwork.Dark;}
+            if(windowLabel)windowLabel.text=frames?"Color and surface are independent. Original black remains available.":"This building has no reviewed frame bindings yet.";
             bool supported=Paintable;
             foreach(var choice in paintButtons)
             {
@@ -249,7 +280,8 @@ namespace CityForge.UI
             if(tools)tools.text=BuildingAppearance.IsPaintable(catalog.Find(buildings[current].assetId))?"Paintable\nSelected surfaces":"Defined sign\nmounts";
             applyButton.interactable=apply!=null&&drafts.Any(p=>!BuildingAppearance.Same(p.Value,originals[p.Key]));
             status.text=FixedBrick?"Choose a brick texture finish, then apply your changes.":supported||AwningTintable||WallTintable?"Preview tints, then apply your changes.":"Original materials retained. Tint controls are not available for this building yet.";
-            if(tab==2){tools.text="Choose a sign\nand preview it";status.text=applyButton.interactable?"Preview changes, then apply to this building.":"Choose a mount and browse compatible signs.";}
+            if(tab==1){tools.text="Window frames\nColor + surface";status.text=frames?"Preview window finishes, then apply. Original restores the authored finish.":"Window frame customization is not available for this building yet.";}
+            if(tab==3){tools.text="Choose a sign\nand preview it";status.text=applyButton.interactable?"Preview changes, then apply to this building.":"Choose a mount and browse compatible signs.";}
         }
         void Accept()
         {
@@ -344,7 +376,7 @@ namespace CityForge.UI
             var selected=(Draft.signs??Array.Empty<BuildingSignSelection>()).FirstOrDefault().signId;
             string name=string.IsNullOrEmpty(selected)?"Original sign":selected==BuildingSigns.None?"No sign":BuildingSigns.All().FirstOrDefault(s=>s.id==selected)?.label??"Unavailable sign";
             Label(card,name,22,59,w-44,42,22);
-            var browse=Button(card,"Browse signs…",22,h-54,w-44,36,()=>{tab=2;ShowTab();});browse.GetComponentInChildren<Text>().fontSize=19;
+            var browse=Button(card,"Browse signs…",22,h-54,w-44,36,()=>{tab=3;ShowTab();});browse.GetComponentInChildren<Text>().fontSize=19;
         }
         void HeightCard(Transform p,float x,float y,float w,float h)
         {var card=Box(p,"Building Height",x,y,w,h);Heading(card,"Building Height",4,20,10,400);Label(card,"Original height",68,57,280,36,21,Muted);for(int i=0;i<5;i++){var b=Button(card,(i+1)+"",420+i*110,33,96,48,null);b.interactable=false;}}

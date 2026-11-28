@@ -132,7 +132,7 @@ namespace CityForge.World
                 float half=body.halfWidthNormalized*land.View.MapSide;
                 var stations=new float[body.centerline.Length];for(int i=1;i<stations.Length;i++)stations[i]=stations[i-1]+Vector2.Distance(body.centerline[i-1],body.centerline[i])*land.View.MapSide;
                 float length=body.playerChannel?stations[stations.Length-1]:land.View.MapSide;
-                float WaterLevel(Vector2 p)=>body.playerChannel?PlayerChannelGeometry.Level(body,p,land.View.MapSide):RegionalRiverNetwork.GroundWaterLevel(land.View.Data,p.x/land.View.MapSide+.5f,p.y/land.View.MapSide+.5f);
+                float WaterLevel(Vector2 p)=>body.playerChannel?PlayerChannelGeometry.Level(body,p,land.View.MapSide):land.View.FlattenedRiverWaterLevel(p,RegionalRiverNetwork.GroundWaterLevel(land.View.Data,p.x/land.View.MapSide+.5f,p.y/land.View.MapSide+.5f));
                 void Frame(float station,out Vector2 p,out Vector2 normal){
                     int segments=body.centerline.Length-1;float row=Mathf.Clamp01(station/land.View.MapSide)*segments;int i=Mathf.Min(segments-1,(int)row);float t=row-i;
                     if(body.playerChannel){int lo=0,hi=segments;while(hi-lo>1){int mid=(lo+hi)/2;if(stations[mid]<=station)lo=mid;else hi=mid;}i=lo;t=Mathf.InverseLerp(stations[i],stations[i+1],station);}

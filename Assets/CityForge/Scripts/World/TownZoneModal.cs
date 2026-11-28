@@ -19,9 +19,9 @@ namespace CityForge.World
             var serif = zoneModalFont ? zoneModalFont : lotFont;
             var cream = new Color(1, .91f, .72f);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            const float extra = 200f;
+            const float extra = 320f;
 #else
-            const float extra = 80f;
+            const float extra = 200f;
             selectedZoneWealth = LotWealth.Low;
 #endif
             float upper = extra * .5f;
@@ -35,7 +35,7 @@ namespace CityForge.World
             Button(layout, "Close zones", new Vector2(604, 258 + upper), new Vector2(46, 46), "×", 25, CloseTownSection);
             var types = Section("Zone Type", new Vector2(-433, -18 + upper), new Vector2(370, 354));
             var sizes = Section("Lot Size  (12-tile rows)", new Vector2(200, 60 + upper), new Vector2(850, 198));
-            var densities = Section("Density", new Vector2(200, -203 + upper), new Vector2(850, 144));
+            var densities = Section("Density", new Vector2(200, -323 + upper), new Vector2(850, 144));
             Rule(new Vector2(-236, -18 + upper), new Vector2(1, 354));
             var footer = FounderRect(layout, "Zone selection footer", new Vector2(0, -245 - upper), new Vector2(1272, 76));
             var footerImage = footer.gameObject.AddComponent<Image>(); footerImage.sprite = ZoneModalArtwork.Section; footerImage.type = Image.Type.Sliced;
@@ -53,6 +53,7 @@ namespace CityForge.World
             string[] typeNames = { "Residential", "Commercial", "Industrial" };
             string[] densityNames = { "Low", "Medium", "High" };
             var availableLayouts = FoundersGrowthLayouts(out _);
+            var sizeChoices=new System.Collections.Generic.Dictionary<Vector2Int,Button>();Text noSizes=null;
             var sizeCounts = new Text[4];
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             var wealthChoices = new Toggle[3];
@@ -85,6 +86,17 @@ namespace CityForge.World
             Button(custom,"Less depth",new Vector2(-145,0),new Vector2(44,36),"‹",24,()=>{customDepth=Mathf.Max(2,customDepth-1);selectedSize=-1;Refresh();});
             Button(custom,"More depth",new Vector2(45,0),new Vector2(44,36),"›",24,()=>{customDepth=Mathf.Min(LotDefinition.MaxTiles,customDepth+1);selectedSize=-1;Refresh();});
             Button(custom,"Use custom size",new Vector2(320,0),new Vector2(200,36),"Use 8 × 3",20,()=>{selectedSize=-1;Refresh();});
+            var savedSizes=Section("More available lot sizes",new Vector2(200,-182+upper),new Vector2(850,126));
+            var viewport=FounderRect(savedSizes,"Available size viewport",new Vector2(0,-19),new Vector2(824,66));viewport.gameObject.AddComponent<Image>().color=Color.clear;viewport.gameObject.AddComponent<RectMask2D>();
+            var sizeContent=FounderRect(viewport,"Available size content",Vector2.zero,new Vector2(824,66));sizeContent.anchorMin=sizeContent.anchorMax=sizeContent.pivot=new Vector2(.5f,1);sizeContent.anchoredPosition=Vector2.zero;
+            var grid=sizeContent.gameObject.AddComponent<GridLayoutGroup>();grid.cellSize=new Vector2(160,31);grid.spacing=new Vector2(6,4);grid.constraint=GridLayoutGroup.Constraint.FixedColumnCount;grid.constraintCount=5;
+            sizeContent.gameObject.AddComponent<ContentSizeFitter>().verticalFit=ContentSizeFitter.FitMode.PreferredSize;
+            var scroll=savedSizes.gameObject.AddComponent<ScrollRect>();scroll.viewport=viewport;scroll.content=sizeContent;scroll.horizontal=false;scroll.vertical=true;scroll.movementType=ScrollRect.MovementType.Clamped;
+            foreach(var dimensions in availableLayouts.Select(option=>GrowthFrontageSize(option.Layout)).Distinct().Where(d=>!(d.x==d.y&&d.x>=2&&d.x<=4)).OrderBy(d=>d.x).ThenBy(d=>d.y)){
+                var chosen=dimensions;var b=Button(sizeContent,$"Available {chosen.x} by {chosen.y}",Vector2.zero,new Vector2(160,31),"",19,()=>{customWidth=chosen.x;customDepth=chosen.y;selectedSize=-1;Refresh();});
+                Label(b.transform,"",Vector2.zero,new Vector2(150,27),19);sizeChoices.Add(chosen,b);
+            }
+            noSizes=Label(savedSizes,"No additional saved sizes for these filters",new Vector2(0,-19),new Vector2(810,50),20);
             for (int i = 0; i < 3; i++)
             {
                 int density = i + 1;
@@ -94,7 +106,7 @@ namespace CityForge.World
                 Label(button.transform, densityNames[i], new Vector2(0, -20), new Vector2(230, 30), 25);
             }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            var wealthPanel = Section("Wealth · Developer", new Vector2(0, -250), new Vector2(1272, 110));
+            var wealthPanel = Section("Wealth · Developer", new Vector2(0, -310), new Vector2(1272, 110));
             var wealthGroup = wealthPanel.gameObject.AddComponent<ToggleGroup>();
             wealthGroup.allowSwitchOff = false;
             for (int i = 0; i < 3; i++)
@@ -132,13 +144,17 @@ namespace CityForge.World
                 for (int i = 0; i < 4; i++) sizeButtons[i].image.sprite = (i == 0 ? 0 : i + 1) == selectedSize ? ZoneModalArtwork.Gold : ZoneModalArtwork.Dark;
                 for (int i = 0; i < 3; i++) densityButtons[i].image.sprite = i + 1 == selectedDensity ? ZoneModalArtwork.Gold : ZoneModalArtwork.Dark;
                 var zone = (TownZone)(selectedType * 3 + selectedDensity);
-                if(!ResidentialWealthPolicy.Allows(zone,selectedZoneWealth,"founders"))selectedZoneWealth=LotWealth.Medium;
+                if(!ResidentialWealthPolicy.Allows(zone,selectedZoneWealth,DistrictAppearanceEra(SelectedDistrict)))selectedZoneWealth=LotWealth.Medium;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                 for(int i=0;i<wealthChoices.Length;i++){
-                    wealthChoices[i].interactable=ResidentialWealthPolicy.Allows(zone,(LotWealth)(i+1),"founders");
+                    wealthChoices[i].interactable=ResidentialWealthPolicy.Allows(zone,(LotWealth)(i+1),DistrictAppearanceEra(SelectedDistrict));
                     wealthChoices[i].SetIsOnWithoutNotify(selectedZoneWealth==(LotWealth)(i+1));
                 }
 #endif
+                int visibleSizeCount=0;
+                foreach(var choice in sizeChoices){int count=availableLayouts.Count(option=>option.Layout.zoningLayout.zone==zone&&option.Layout.zoningLayout.wealth==selectedZoneWealth&&GrowthFrontageSize(option.Layout)==choice.Key);choice.Value.gameObject.SetActive(count>0);if(count>0)visibleSizeCount++;
+                    choice.Value.GetComponentInChildren<Text>().text=$"{choice.Key.x}×{choice.Key.y} ({count} "+(count==1?"lot)":"lots)");choice.Value.image.sprite=selectedSize<0&&choice.Key==new Vector2Int(customWidth,customDepth)?ZoneModalArtwork.Gold:ZoneModalArtwork.Dark;}
+                noSizes.gameObject.SetActive(visibleSizeCount==0);
                 widthCaption.text=$"Width {customWidth}";depthCaption.text=$"Depth {customDepth}";
                 var customButton=custom.GetComponentsInChildren<Button>().First(b=>b.name=="Use custom size");
                 int customCount=availableLayouts.Count(option=>option.Layout.zoningLayout.zone==zone&&option.Layout.zoningLayout.wealth==selectedZoneWealth&&GrowthFrontageSize(option.Layout)==new Vector2Int(customWidth,customDepth));

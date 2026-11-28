@@ -79,7 +79,7 @@ namespace CityForge.UI
 
         private void OpenCatalogGallery(bool treeMode, CityForgeTimeline.Era initialEra, LotContentCatalog.Category initialCategory, string query, bool editingInfo, bool fenceMode = false, bool landscapingMode = false, bool characterMode = false)
         {
-            CloseAssetPopup(); CloseChoices();
+            districtTreeReopening=true;CloseAssetPopup();districtTreeReopening=false;CloseChoices();
             bool groupedMode=landscapingMode||characterMode;
             var state = characterMode ? characterGalleryState ??= new BuildingGalleryState { era="",category="" } : landscapingMode ? landscapingGalleryState ??= new BuildingGalleryState { era="",category="" } : fenceMode ? fenceGalleryState ??= new BuildingGalleryState { era="",category="" } : treeMode ? treeGalleryState ??= new BuildingGalleryState { era = "", category = "" } : buildingGalleryState ??= new BuildingGalleryState();
             string singular=characterMode?"character":landscapingMode?"landscaping item":fenceMode?"fence":treeMode?"tree":"building", plural=characterMode?"characters":landscapingMode?"landscaping items":fenceMode?"fences":treeMode?"trees":"buildings", prefix=characterMode?"Character":landscapingMode?"Landscaping":fenceMode?"Fence":treeMode?"Tree":"Building";
@@ -88,7 +88,7 @@ namespace CityForge.UI
             if(initialCategory!=null)state.category=initialCategory.id;
             if(!string.IsNullOrEmpty(query))state.query=query;
             var favorites=BuildingGalleryPreferences.Read(favoritesKey);
-            var entries = catalog ? catalog.entries.Where(a=>a!=null&&a.prefab&&a.category==(characterMode?"Characters":landscapingMode?"Landscaping":fenceMode?"Fences":treeMode?"Trees":"Buildings") && (!treeMode || !LotAssetCatalog.IsRetiredTree(a.id)) && (!(treeMode||fenceMode||groupedMode)||!PlayerMode||LotCustomizationService.IsCosmetic(catalog,a.id))).ToArray() : Array.Empty<LotAssetCatalogEntry>();
+            var entries = catalog ? catalog.entries.Where(a=>a!=null&&a.prefab&&!BuildingRoster.IsRetired(a)&&a.category==(characterMode?"Characters":landscapingMode?"Landscaping":fenceMode?"Fences":treeMode?"Trees":"Buildings") && (!treeMode || !LotAssetCatalog.IsRetiredTree(a.id)) && (districtTreeFilter == null || districtTreeFilter(a)) && (!(treeMode||fenceMode||groupedMode)||!PlayerMode||LotCustomizationService.IsCosmetic(catalog,a.id))).ToArray() : Array.Empty<LotAssetCatalogEntry>();
             var frame=CreateModal("",1640,900);frame.gameObject.name=prefix+" gallery";frame.GetComponent<Image>().sprite=ZoneModalArtwork.Panel;frame.GetComponent<Image>().type=Image.Type.Sliced;frame.GetComponent<Image>().color=Color.white;frame.GetComponent<Image>().pixelsPerUnitMultiplier=2;
             frame.gameObject.AddComponent<GrowableModalFit>().Initialize(new Vector2(1640,900));
             foreach(Transform child in frame)child.gameObject.SetActive(false);
@@ -144,7 +144,7 @@ namespace CityForge.UI
             var harbor=Resources.Load<Texture2D>(characterMode?"UI/LotCharacterGallery/Harbor":landscapingMode?"UI/LotLandscapingGallery/Landscape":fenceMode?"UI/LotFenceGallery/Landscape":treeMode?"UI/LotTreeGallery/Landscape":"UI/LotBuildingGallery/Harbor");var banner=Picture(frame,"Colonial harbor panorama",harbor,380,20,1220,88);banner.uvRect=new Rect(0,.34f,1,.24f);
             var veil=AddImage("Header shade",frame,new Color(.02f,.045f,.055f,.48f));At(veil.rectTransform,380,20,1220,88);
             var emblem=Picture(frame,"Buildings emblem",Resources.Load<Texture2D>(characterMode?"UI/LotCharacterGallery/Portrait":landscapingMode?"UI/LotLandscapingGallery/Garden":fenceMode?"UI/LotFenceGallery/Fence":treeMode?"UI/LotTreeGallery/Tree":"UI/LotBuildingGallery/Building"),34,24,85,76);if(fenceMode)emblem.uvRect=new Rect(0,0,.4f,1);
-            Caption(frame,characterMode?"Characters":landscapingMode?"Landscaping":fenceMode?"Fences":treeMode?"Trees":"Buildings",136,26,690,48,43,true);Caption(frame,characterMode?"Choose the people who bring your lot to life.":landscapingMode?"Gardens, greenery, and finishing touches for your lot.":fenceMode?"Choose a fence, draw a run, or enclose your lot.":treeMode?"Select, filter, and plant trees for your lot.":"Select, filter, and place buildings for your lot.",138,76,1000,27,20);
+            Caption(frame,characterMode?"Characters":landscapingMode?"Landscaping":fenceMode?"Fences":treeMode?"Trees":"Buildings",136,26,690,48,43,true);Caption(frame,characterMode?"Choose the people who bring your lot to life.":landscapingMode?"Gardens, greenery, and finishing touches for your lot.":fenceMode?"Choose a fence, draw a run, or enclose your lot.":treeMode?(districtTreeSelection!=null?"Select, filter, and plant trees in your district.":"Select, filter, and plant trees for your lot."):"Select, filter, and place buildings for your lot.",138,76,1000,27,20);
             Action(frame,"×  Close",1460,36,140,52,CloseAssetPopup);
             Action(frame,"← Back",24,123,116,36,CloseAssetPopup);
             breadcrumb=Caption(frame,"",160,124,1420,34,23,true);
@@ -193,7 +193,7 @@ namespace CityForge.UI
                 var clear=Action(frame,"Clear unbuilt guide",38,603,264,36,()=>{ClearFencePath();state.tool=0;OpenCatalogGallery(false,null,null,null,false,true);});
                 clear.interactable=fencePath.Points.Count>0;
             }
-            else if(treeMode)
+            else if(treeMode && districtTreeSelection == null)
             {
                 Caption(frame,"PLACEMENT OPTIONS",38,500,264,30,21,true);
                 var sizeVariation=Checkbox(frame,"Vary tree size","Vary placement size (±15%)",38,541,264,varyPlacementSize);
@@ -201,7 +201,7 @@ namespace CityForge.UI
                 var randomize=Checkbox(frame,"Randomize tree group","Randomize within group\nwhen lot is placed in-game",38,582,264,randomizeTreeSpecies,56);
                 randomize.onValueChanged.AddListener(value=>randomizeTreeSpecies=value);
             }
-            else
+            else if(!treeMode)
             {
             Caption(frame,"DENSITY & WEALTH",38,524,264,29,20,true);
             subcategory=Menu("Building density",new[]{"All densities","One","Two","Three"},state.density,38,561,264,v=>{state.density=v;state.page=0;Render();});
@@ -309,7 +309,7 @@ namespace CityForge.UI
                 if(treeMode)
                 {
                     classification.text=selectedAsset.group+(selectedAsset.IsSeasonalTree?" · Seasonal models":" · Authored model");
-                    description.text=string.IsNullOrWhiteSpace(selectedAsset.description)?"Choose a spot on the lot, then click to plant this tree.":selectedAsset.description;
+                    description.text=string.IsNullOrWhiteSpace(selectedAsset.description)?(districtTreeSelection!=null?"Select this tree, then click a spot in your district to plant it.":"Choose a spot on the lot, then click to plant this tree."):selectedAsset.description;
                     footprint.text=$"Height at placement   {LotRuntimeLoader.TreePlacementHeight(selectedAsset):0.##} m";
                     var size=LotRuntimeLoader.ObjectFootprintSize(new LotObjectDefinition{assetId=selectedAsset.id,scale=1},selectedAsset);
                     scale.text=$"Placement footprint   {size.x:0.##} × {size.y:0.##} m";
@@ -348,6 +348,11 @@ namespace CityForge.UI
             void Select()
             {
                 if(selectedAsset==null)return;
+                if(treeMode && districtTreeSelection != null)
+                {
+                    var picked=selectedAsset;var callback=districtTreeSelection;
+                    CloseAssetPopup();callback(picked);return;
+                }
                 if(fenceMode)
                 {
                     if(state.tool!=0&&selectedAsset.fenceSpan<=.1f)return;

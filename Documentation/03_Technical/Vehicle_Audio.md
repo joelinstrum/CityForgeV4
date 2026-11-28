@@ -1,0 +1,7 @@
+# Vehicle audio assignments
+
+User supplied three original MP3s. DistrictAudioEmitter appends Car/EarlyCar/HeavyVehicle sound IDs, retaining old enum indices. Heavy category takes precedence: wagon/cart/buggy/truck/bus IDs use truck-and-wagon. Profiled cars with1920,1926 ormodel-t use car-model-t (includes both ModelTs and1926 Rolls); other profiled cars use car-smooth. Horses and mounted riders retain horse audio; pedestrians remain unchanged.
+
+DistrictSoundscape loads all three private clips into existing pooled voices, with65m vehicle distance fade, existing close-zoom/ride gate, gain, phase offsets, volume and zoning-pause rules. Voice count remains13; no per-car AudioSources. Motion probing fades stopped cars; hidden cars unregister and previews without district manager stay silent. Assets copied byte-for-byte into Resources/Audio/CitySounds with existing mono22050Hz Vorbis quality.65 import convention. Originals untouched; audio and metadata stay private/ignored.
+
+55 native Unity checks passed in isolated QA: every vehicle profile classification, decoding/nonzero audio samples, import settings, actual emitter attachment and shared voice selection for each clip, stationary gain, registration callbacks and preview/zoom rules. Callback registration test explicitly invokes lifecycle methods in edit-mode harness; no audible subjective mix review claimed. Two source files and three audio assets installed outside Play. No save/catalog changes.

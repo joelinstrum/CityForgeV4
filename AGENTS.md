@@ -44,6 +44,15 @@ The Git repository is public and source-only. Do not add licensed artwork, impor
 
 ## Building imports
 
+Prepared reconstructed buildings use the JSON-driven adapter described in
+Documentation/03_Technical/Prepared_Building_Imports.md. Finish portable materials
+and native prefab preparation during building creation; reuse sealed outputs on
+installation. Do not rerun baking, the full private import harness or all building
+renders for an unchanged prepared kit. Missing/stale outputs mean preparation is
+still needed; report that work separately from import time. Preserve stable GUIDs,
+IDs and each tier's own material mapping.
+
+
 - Create and register a reduced mesh for each building import. Use the original at Zoom 0–2 and the same reduced mesh at Zoom 3–5. For local lot models, stage the alternate as `Distant.fbx` in the building's private asset folder. Match the original origin, scale, orientation, footprint, materials, and emission UVs. Check the silhouette and frontage at Zoom 3 and verify the switch in both directions.
 - Author a warm emission mask for selected front window panes and every exterior lamp on the model. Preserve visible sash and glazing detail. Connect emission to the district evening and night cycle on both mesh tiers. Give modeled exterior fixtures a local light pool where appropriate and check fixture alignment and dusk/night behavior in Unity.
 - Keep imported art, reduced meshes, emission masks, and the generated local catalog in the private asset workflow.
@@ -109,7 +118,7 @@ Read Documentation/03_Technical/Regional_Relief_Map.md. New version-three recipe
 
 ## MapMagic geography
 
-Default new recipes are version13 and use MapMagicRegionGeography plus the Terrain shape plan. Read Documentation/03_Technical/Region_Terrain_Shapes.md. Preserve version1–11 generation and stored maps. Version11 adds seeded one-summit wall / two-summit / fuller ridge variation within the approved natural rear-quarter footprint. Version10 raises only the upper summits and adds shared permanent summit snow caps; preserve the approved green foothills. Version9 compresses the natural Mountain Border into the rear25% of the region. Version8 Mountain Border reuses the approved river-flanking massif shapes along the north/back edge. The exaggerated version7 range was rejected; do not restore it as the current baseline. Other shapes retain version6 geography. Read Documentation/03_Technical/MapMagic_Regional_Geography.md. Preserve stored maps and version1–4 behavior. MapMagic generates only the shared heightfield; approved district textures/trees and the relief renderer remain authoritative. Creation must use GenerateStages/worker generation behind the preloader. Do not use the old MapMagicMeadowStudy authoring scene as the biome baseline.
+Default new recipes are version14 and use MapMagicRegionGeography plus the Terrain shape plan. Read Documentation/03_Technical/Region_Terrain_Shapes.md. Preserve version1–11 generation and stored maps. Version11 adds seeded one-summit wall / two-summit / fuller ridge variation within the approved natural rear-quarter footprint. Version10 raises only the upper summits and adds shared permanent summit snow caps; preserve the approved green foothills. Version9 compresses the natural Mountain Border into the rear25% of the region. Version8 Mountain Border reuses the approved river-flanking massif shapes along the north/back edge. The exaggerated version7 range was rejected; do not restore it as the current baseline. Other shapes retain version6 geography. Read Documentation/03_Technical/MapMagic_Regional_Geography.md. Preserve stored maps and version1–4 behavior. MapMagic generates only the shared heightfield; approved district textures/trees and the relief renderer remain authoritative. Creation must use GenerateStages/worker generation behind the preloader. Do not use the old MapMagicMeadowStudy authoring scene as the biome baseline.
 
 Version5 uses RegionalLandformNode and RegionalRiverNetwork; see Documentation/03_Technical/Regional_Ridge_Valley_Trial.md. Preserve explicit physical height metadata and the 1.25× overview-only exaggeration. Never copy the reference illustration into the map as a texture.
 
@@ -169,3 +178,19 @@ lot instance IDs. Explicitly register town-center/harbor side effects; do not re
 RebuildDistrictLots. Harbor ship profiles load asynchronously. Deferred sidewalk
 repair applies masks to newly created lot surfaces without rebuilding every survivor.
 Skip ground-paint/snow refresh where placement did not change that underlying data.
+
+## Bridge assembly
+
+Read Documentation/03_Technical/Bridge_Assembly.md before changing bridge construction.
+Keep transport bridges separate from lots and terrain-following road records. Preserve
+versioned JSON styles, additive saved instance data and missing-style repair. PointWire
+owns drag/release input; consumers own construction. Preview must not mutate terrain.
+Retain bounded reversible approach grading, actual bed supports, elevated transport
+surfaces and live vessel headroom/opening checks. The graph remains planar: do not
+create intermediate connections between ground roads and elevated bridges.
+
+Version14 adds shared buildable-lowland planning after MapMagic/coast composition and before biome/resource composition. Favor coastal/river districts; retain at least a quarter of usable dry land in broad gentle patches. Preserve seeded river meanders and disjoint route clearance while favoring district interiors for major rivers. Read Documentation/03_Technical/Buildable_Land.md. Versions1–13 and stored heightfields remain authoritative; do not apply this new-map planner to imported or loaded terrain.
+
+Residential Art Deco cleanup, November27,2026: all16 residential Art Deco models installed before today were physically deleted from the game, including original townhomes01–12, Sandstone, Limestone, Brick Townhouse2 and Stepped Brick Townhouse. Do not restore their registrations, native payloads, installer tools or saved lots. Keep today's Lived-in Bay Townhouse and Italianate. Shared reusable components/materials and commercial/civic buildings remain. See Documentation/03_Technical/Residential_Roster_Cleanup.md.
+
+Residential Art Deco front gardens: the three current homes (Lived-in Bay, F02 Blue Gray, F15 Vertical) receive reusable fitted gardens through UrbanFrontGardens and the native lot/detail loaders. Preserve measured stair clearance, original 8x20m reservations and both detail tiers. New homes need a measured garden fit; see Documentation/03_Technical/Urban_Front_Gardens.md.

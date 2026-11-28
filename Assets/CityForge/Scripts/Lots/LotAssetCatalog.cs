@@ -33,7 +33,7 @@ namespace CityForge.Lots
         public string GrowableLabel => new LotZoningLayout { zone = growableZone, wealth = growableWealth }.Label;
         public string idleState;
         internal bool CanPreviewGrowable(TownZone zone, LotWealth wealth, string era) =>
-            prefab && category == "Buildings" && growableZone == zone && growableWealth == wealth &&
+            !BuildingRoster.IsRetired(this) && prefab && category == "Buildings" && growableZone == zone && growableWealth == wealth &&
             ResidentialWealthPolicy.Allows(zone, wealth, era) &&
             IsAvailableInEra(era);
 
@@ -229,12 +229,16 @@ namespace CityForge.Lots
             }
             if (asset.id == "corn-garden" || asset.id == "wheat-garden")
                 AddGardenSoil(wrapper.transform);
+            UrbanFrontGardens.Attach(model.transform, asset.id, false);
             wrapper.transform.localPosition = new Vector3(item.position.x, item.elevation, item.position.y);
             wrapper.transform.localRotation = Quaternion.Euler(0f, item.yaw, 0f);
             wrapper.transform.localScale = Vector3.one * (item.scale * PlaceableTreeScale(asset));
             if (districtCamera && (!asset.IsCharacter || ChildrenAtPlay.IsChild(asset.id)))
                 DistrictBuildingDetail.Attach(wrapper.transform, model.transform, asset, districtCamera, season);
             if(asset.id=="v3-building-lumber-mill")WaterMillWheel.Attach(wrapper);
+            if (asset.id == CityForge.Props.TrafficSignalVisual.AssetId) wrapper.AddComponent<CityForge.Props.TrafficSignalVisual>();
+            RigidVehiclePresentation.Attach(wrapper, asset, districtCamera ? districtCamera.GetComponent<Camera>() : null);
+            VehicleDrivers.Attach(wrapper, item, asset);
             if (asset.category == "Trees" && !asset.preserveTreeMaterials)
                 TintPlaceableTree(wrapper, asset.id, season);
             if (item.vehicleScript.behavior != LotVehicleBehavior.None && item.vehicleScript.ResourceTask && VehicleProfile.Find(asset.id) is { } cargoProfile)
@@ -244,6 +248,7 @@ namespace CityForge.Lots
                 ChildrenAtPlay.Attach(wrapper);
             DistrictAudioEmitter.Attach(wrapper, asset);
             BuildingPaint.Attach(wrapper, asset, item.buildingAppearance);
+            BuildingWindowFrames.Attach(wrapper, asset, item.buildingAppearance);
             if(asset.category=="Buildings")BuildingSignInstances.Attach(wrapper,asset,item.buildingAppearance);
             return wrapper;
         }
@@ -413,6 +418,8 @@ namespace CityForge.Lots
 
         public static bool Fits(LotDefinition lot, LotObjectDefinition item, LotAssetCatalogEntry asset)
         {
+            if (item.generatedRowBuilding && lot.zoningLayout.buildingRow && asset.category == "Buildings")
+                return LotRowBuildings.FitsLotBounds(lot, Footprint(item, asset));
             if (asset.category == "Trees")
             {
                 var half = lot.Size * .5f;
