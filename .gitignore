@@ -318,6 +318,9 @@ venv/
 !/Assets/CityForge/Resources/Config/PedestrianProfiles.json
 !/Assets/CityForge/Resources/Config/PedestrianProfiles.json.meta
 
+# Local reconstructed-office import and visual QA harness
+/Assets/CityForge/Scripts/Editor/RebuiltOfficeImport.cs*
+
 # Source-only modular bridge style definitions; no artwork or imported models.
 !/Assets/CityForge/Resources/Config/BridgeStyles/
 !/Assets/CityForge/Resources/Config/BridgeStyles.meta
@@ -345,3 +348,10 @@ venv/
 !/Assets/CityForge/Resources/SurfaceWeathering/Textures/
 !/Assets/CityForge/Resources/SurfaceWeathering/Textures.meta
 !/Assets/CityForge/Resources/SurfaceWeathering/Textures/*.png.meta
+# Authored architectural window/facade shader source; private art remains ignored.
+!/Assets/CityForge/Shaders/
+!/Assets/CityForge/Shaders/Architecture/
+!/Assets/CityForge/Shaders/Architecture/*.shader
+!/Assets/CityForge/Shaders/Architecture/*.hlsl
+!/Assets/CityForge/Shaders/Architecture/*.txt
+!/Assets/CityForge/Shaders/Architecture/*.meta

@@ -305,7 +305,9 @@ Original restores the effective original textures, UV mapping, source mean/calmi
 Reusable private package: SharedArchitecture/Materials/cf-material-user-weathered-brick-finishes-001/v001 in CityForgeAssets. Existing immutable architectural/brick master packages remain unchanged.
 
 
-### Sandstone townhouse reduced to 2x5
+### Historical: Sandstone townhouse reduced to 2x5
+
+Superseded by the November27 residential roster retirement; do not restore this building.
 
 The active Sandstone townhouse now uses the native-integrated v003 kit at8x20m,
 matching the other four active townhouses. Its front and rear assemblies move

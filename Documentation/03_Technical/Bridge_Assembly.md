@@ -141,3 +141,9 @@ Evidence: /Users/joelinstrum/Documents/Codex/2026-11-23/b/outputs/Bridge-Assembl
 The temporary scene-specific acceptance harness and logs remain under that chat's
 work/bridge-assembly and the isolated CityForgeQA project, outside production source.
 These are prototype correctness checks, not a whole-city performance benchmark.
+
+Portable replay: `Unity -batchmode -projectPath <disposable checkout> -executeMethod
+CityForge.World.BridgePrototypeQA.StartPlay -logFile <log>`. It creates an empty
+fixture scene and scratch output under Library/TransportChecks/Bridge; supply the
+project's normal private landscape dependencies. Never run mutation tests in a live
+player session. Road_Shapes_Handoff.md describes this combined transport checkpoint.

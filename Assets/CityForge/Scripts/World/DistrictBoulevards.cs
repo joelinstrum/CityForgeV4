@@ -11,6 +11,7 @@ public sealed partial class PrototypeRegionView {
   for(int i=0;i<line.Count-(closed?0:1);i++){var a=line[i];var b=line[(i+1)%line.Count];int count=Mathf.Max(1,Mathf.CeilToInt(Vector2.Distance(a,b)/step));for(int j=0;j<count;j++)points.Add(Vector2.Lerp(a,b,j/(float)count));}
   if(!closed)points.Add(line[^1]);return points.ToArray();
  }
+ private IEnumerable<(Vector2[] Points,bool Closed)> VehicleRoadRoutes()=>districtRoadMeshes.Keys.Select(r=>(Points:MotorBoulevardCenterline(r),Closed:r.closed)).Concat(BridgeRoadRoutes());
  private Vector2[] MotorBoulevardCenterline(DistrictRoadRecord road){
   var original=RoadCenterline(road);if(!IsDividedBoulevard(road.surfaceId))return original.ToArray();
   var line=DenseBoulevardLine(original,road.closed);var result=new Vector2[line.Length];float total=0;for(int i=1;i<line.Length;i++)total+=Vector2.Distance(line[i-1],line[i]);float along=0;

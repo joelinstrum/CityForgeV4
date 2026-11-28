@@ -34,3 +34,5 @@ renders. Main project refresh/compile is checked after installation. No player
 region or lot saves are written for testing.
 
 Additional d/t/x/s/i stamps and Tab rotation now share this tool. See Road_Shapes.md.
+
+Portable validation and continuation notes: Road_Shapes_Handoff.md.

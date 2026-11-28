@@ -53,3 +53,5 @@ keeps every shortcut visible in its hint. Switching mid-drag clears the transien
 guide and detaches the old release gesture, leaving the stamp attached to the
 mouse; release that drag, then click to place.27 targeted native checks passed
 for all six shapes, hint variants and stray-release prevention.
+
+Portable validation and continuation notes: Road_Shapes_Handoff.md.

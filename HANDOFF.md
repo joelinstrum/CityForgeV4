@@ -234,6 +234,27 @@ Unity editor outside Play at its menu. No normal player saves or private art/cat
 were copied or changed. No commit/push. Main Unity refresh/compile completed successfully; compiled Assembly-CSharp contains
 the bridge types and designer. Installed source/config hashes match the tested QA
 files, scoped whitespace checks pass, and main remains outside Play as found.
+# Expanded road and bridge checkpoint — November26,2026
+
+This checkpoint includes45° snapping and all six keyboard road stamps,12m avenues,
+20m planted boulevards, and the timber-trestle bridge assembly/runtime/save workflow.
+Bridge approaches retain the approved20% slope limit. Transport routing, vessels,
+lot/site clearance, edit/repair, demolition and destructive earthwork are integrated.
+Read Documentation/03_Technical/Road_Shapes_Handoff.md, Bridge_Assembly.md and
+Art_Deco_Avenues_Boulevards.md. Private art/catalogs and the parallel townhouse
+installation remain separate. Validation on the expanded branch: 2,561 native checks,
+including 69 bridge and 14 wide-road checks; bridge replay ran headlessly. No changes
+to the shared live checkout were made.
+
+# Road shape stamps and45° snapping — November26,2026
+
+Lowercase r/d/t/x/s/i stamps road shapes; Shift enlarges and Tab rotates90°.
+Works from road selection and existing-road drags; continuation hints retain keys.
+Freehand roads infer45° headings with a rotated4m grid. No save schema changes.
+See Documentation/03_Technical/Road_Shapes_Handoff.md for controls, implementation,
+validation commands, scope and safe continuation alongside the townhouse installation.
+Isolated PR branch compiled and passed 2,478 native checks; actual previews inspected.
+Source-only scoped checkpoint; other sessions' private art/catalogs are excluded.
 
 # Session checkpoint and next bridge prototype — November23,2026
 
@@ -1656,7 +1677,7 @@ authored mutation, and actual fence surround guide inset. No player data written
 
 User requested only the main district Nature menu match City. NatureToolbar now
 uses five captioned category cards with the City's actual dark/gold rounded frame
-artwork, identical146x82 hit targets and148 spacing, row bottom117, and the same
+artwork, identical146x82 hit targets and 148 spacing, row bottom117, and the same
 Nature/City switch bottom64 in both modes. Existing Nature icons remain, labeled
 Terrain, Water, Forests, Animals and Sun & Sky. Georgia/serif captions, hover/press
 palette and gold active states match the City styling. No inner popup redesign.
@@ -5105,3 +5126,34 @@ harness over the fixed sign/groomed prefab. Evidence:
 ## Architectural Rendering Lab — 2026-11-27
 Developer-only scene: Assets/CityForge/Scenes/Development/ArchitecturalRenderingLab.unity. Open CityForge > Development > Architectural Rendering Lab; click Resume if rendering is stopped. Editor controls/source: Assets/CityForge/Scripts/Editor/ArchitecturalRenderingLab.cs. Guide: Documentation/03_Technical/Architectural_Rendering_Lab.txt. Private subject assets are outside Resources under Assets/CityForge/Development/ArchitecturalRenderingLab/SubjectAssets/V006; do not add this art or the lab scene to the source-only repository. The build guard restores the production pipeline and rejects an included lab scene. Recovery restores both live pipeline assignments and only the lab pipeline pointer fields on disk. All 38 original settings/rendering/scene snapshot files match their pre-task bytes; production remains Linear.
 Brownstone v006-Architectural-Lab retains approved bays/cornice/roof, refines23 standalone windows and side trim, adds two capped non-emissive masonry stacks, preserves the supplied wall at1254px and corrects native entrance pool axis placement. Native Near89045 / Medium27048 triangles, three renderers each. Candidate only: Far and city-scale performance/LOD/runtime certification outstanding. Matched seven-preset, Gamma/Linear, one-variable, compression/reflection, rear/roof and reusable vehicle-loader evidence is in the local review outputs. Small AO/normal changes are below the unchanged temporal-control variation, so do not rank them quantitatively from these captures.
+### November24 — asset grooming next
+
+User accepts Marquee Tower architecture; next pass is green foliage and less excessive black, preserving bracing and editable olive trim. This grooming remains pending. See Documentation/03_Technical/Asset_Grooming_Handoff.md and the originating chat outputs/Asset-Grooming-Handoff/Handoff.md for private continuation details.
+
+### November 24 — approved Marquee / Majestic fixed sign and materials
+
+Approved perpendicular double-sided Majestic sign is installed on Marquee Tower.
+AuthoredSignLighting shares one clock across native tiers, respects district/zoning
+pauses and preserves original emission strengths and cumulative sequence.
+AuthoredBuildingLighting forwards preview time and excludes sign slots from room
+emission. Lot Editor glow is conditional on sign-bearing previews; world lighting
+is unchanged. Private grooming restores green shrubs, green spandrels and raised
+gold fan accents without changing geometry/counts/UVs/pivots or stable IDs/GUIDs.
+179 isolated native Play assertions passed; both-tier day/night and close-ups
+reviewed, existing native lot roundtrip passed. Main installed files match QA.
+Approved private package is versioned through the shared repository as Marquee
+Tower/v003. Source only is committed here; art remains private. See
+Documentation/03_Technical/Marquee_Fixed_Sign.md. Reuse its sealed native kit;
+older converter/import harness would overwrite the fixed sign/material pass.
+
+## Townhouse / building customization checkpoint — November 25, 2026
+
+See `Documentation/03_Technical/Townhouse_Checkpoint.md` before continuing
+the approved modular Green Cornice Bay or the all-era R2 $$ roster reset.
+The approved v005 composition still needs native preparation; roster retirement
+and procedural townhouse fences are not installed by this checkpoint.
+
+
+## Combined source checkpoint — November 28, 2026
+
+See Documentation/03_Technical/Session_Handoff_2026_11_28.md for the consolidated main/F03/F04/F06 session state, approved native versions, private-art boundary, validation and deferred work. Full pending source snapshot authorized by user; reconciled with main dc22b1e. Earlier retired-building entries are historical.

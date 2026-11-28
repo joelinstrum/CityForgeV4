@@ -18,6 +18,9 @@ namespace CityForge.UI
         Action cancel;
         Action<IReadOnlyDictionary<string,BuildingAppearanceSettings>> apply;
         readonly Dictionary<string,BuildingAppearanceSettings> drafts=new();
+        float appearanceScroll=1;
+        readonly List<(Button Button,int Preset)> weatherButtons=new();
+        Text weatherLabel;
         readonly Dictionary<string,BuildingAppearanceSettings> originals=new();
         Button applyButton;
         Text status, tools;
@@ -100,28 +103,35 @@ namespace CityForge.UI
             Select(0);ShowTab();Fit();
         }
         void Select(int step)
-        {current=(current+step+buildings.Count)%buildings.Count;var asset=catalog.Find(buildings[current].assetId);buildingName.text=asset.label+(BuildingAppearance.IsPaintable(asset)?" · Paintable":BuildingAppearance.CanCustomize(asset)?" · Sign mounts":" · Original appearance")+(buildings.Count>1?$"   ({current+1} / {buildings.Count})":"");preview.Set(asset,drafts[buildings[current].id]);if(tabs!=null)ShowTab();}
+        {current=(current+step+buildings.Count)%buildings.Count;var asset=catalog.Find(buildings[current].assetId);buildingName.text=asset.label+(BuildingAppearance.IsPaintable(asset)?" · Paintable":BuildingAppearance.CanCustomize(asset)?" · Sign mounts":" · Original appearance")+(buildings.Count>1?$"   ({current+1} / {buildings.Count})":"");preview.Set(asset,drafts[buildings[current].id],buildings[current].id);if(tabs!=null)ShowTab();}
         void Heading(Transform p,string text,int icon,float x,float y,float w)
         {Icon(p,icon,x,y+3,32);Label(p,text,x+44,y,w-44,40,27);}
         void ShowTab()
         {
-            windowColors.Clear();windowSurfaces.Clear();windowLabel=null;paintButtons.Clear();paintLabel=null;awningButtons.Clear();awningLabel=null;wallButtons.Clear();wallLabel=null;wallSaturationLabel=null;wallSaturationSlider=null;
-            foreach(Transform child in content){child.gameObject.SetActive(false);Destroy(child.gameObject);}
+            weatherButtons.Clear();weatherLabel=null;windowColors.Clear();windowSurfaces.Clear();windowLabel=null;paintButtons.Clear();paintLabel=null;awningButtons.Clear();awningLabel=null;wallButtons.Clear();wallLabel=null;wallSaturationLabel=null;wallSaturationSlider=null;
+            foreach(var child in content.Cast<Transform>().ToArray()){child.gameObject.SetActive(false);DestroyUI(child.gameObject);}
             for(int i=0;i<tabs.Length;i++)tabs[i].image.sprite=i==tab?ZoneModalArtwork.Gold:ZoneModalArtwork.Dark;
             if(tab==0)
             {
-                var walls=Box(content,"Wall Tint",0,0,568,152);Heading(walls,FixedBrick?"Brick Finish":"Wall Paint",0,20,10,520);
+                var viewport=Rect(content,"Appearance viewport",0,0,1046,470);
+                viewport.gameObject.AddComponent<RectMask2D>();
+                var appearanceContent=Rect(viewport,"Appearance sections",0,0,1046,952);
+                var scroll=viewport.gameObject.AddComponent<ScrollRect>();scroll.viewport=viewport;scroll.content=appearanceContent;scroll.horizontal=false;scroll.vertical=true;scroll.movementType=ScrollRect.MovementType.Clamped;scroll.scrollSensitivity=35;scroll.verticalNormalizedPosition=appearanceScroll;scroll.onValueChanged.AddListener(v=>appearanceScroll=v.y);
+
+                var walls=Box(appearanceContent,"Wall Tint",0,0,568,152);Heading(walls,FixedBrick?"Brick Finish":"Wall Paint",0,20,10,520);
                 BuildWalls(walls);
-                var trim=Box(content,"Trim Tint",580,0,466,152);Heading(trim,"Trim Tint",1,20,10,425);
+                var trim=Box(appearanceContent,"Trim Tint",580,0,466,152);Heading(trim,"Trim Tint",1,20,10,425);
                 BuildTrim(trim);
-                var awnings=Box(content,"Awning Tint",0,164,568,182);Heading(awnings,"Awning Tint",2,20,10,520);
+                var awnings=Box(appearanceContent,"Awning Tint",0,164,568,182);Heading(awnings,"Awning Tint",2,20,10,520);
                 BuildAwnings(awnings);
                 Label(awnings,"Keep the original fabric texture and detail.",20,151,528,25,16,Muted);
-                SignCard(content,580,164,466,182);
-                var original=Box(content,"Original Materials",0,358,1046,112);
+                SignCard(appearanceContent,580,164,466,182);
+                var original=Box(appearanceContent,"Original Materials",0,358,1046,112);
                 Heading(original,"Original Textures",0,20,10,990);
                 Label(original,FixedBrick?"Choose a brick-and-mortar texture for the wall surfaces.":"Tint changes color while keeping the building’s original surface detail.",24,55,990,28,20,Muted);
                 Label(original,"Window frames have their own controls. Glazing, masonry and lighting are preserved.",24,82,990,24,17,Muted);
+                var weatherLink=Button(original,"Facade Weathering ↓",756,10,266,34,()=>{scroll.verticalNormalizedPosition=0;appearanceScroll=0;});weatherLink.GetComponentInChildren<Text>().fontSize=18;
+                BuildWeathering(appearanceContent);
             }
             else if(tab==1) BuildWindows();
             else if(tab==2)
@@ -137,6 +147,30 @@ namespace CityForge.UI
                 BuildSignage();
             }
             RefreshPaint();
+        }
+        void BuildWeathering(Transform parent)
+        {
+            var p=Box(parent,"Facade Weathering",0,482,1046,476);Heading(p,"Facade Weathering",0,20,8,990);
+            bool supported=BuildingArchitecturalWeathering.Supports(catalog.Find(buildings[current].assetId));
+            Label(p,supported?"Natural aging over the original materials. Scroll for all appearance options.":"Weathering is not available for this building yet.",24,51,990,26,17,Muted);
+            var names=new[]{"Pristine","Established","Weathered","Neglected"};
+            for(int i=0;i<4;i++){int preset=i;var b=Button(p,names[i],24+i*251,86,237,38,()=>ChooseWeather(FacadeWeatheringSettings.Preset(preset)));b.interactable=supported;weatherButtons.Add((b,preset));}
+            string[] channels={"Surface variation","Rainwater streaks","Soot and pollution","Foundation grime","Sun fading","Mineral deposits"};
+            for(int i=0;i<6;i++)
+            {
+                int channel=i;int column=i%2,row=i/2;float x=24+column*502,y=140+row*80;
+                var label=Label(p,channels[i]+": "+Mathf.RoundToInt(Draft.facadeWeathering.Get(i)*100)+"%",x,y,470,27,19,Muted);
+                var rail=Rect(p,"Weathering · "+channels[i],x,y+35,464,18);rail.gameObject.AddComponent<Image>().color=new Color(.12f,.17f,.20f);
+                var handle=Rect(rail,"Handle",0,-3,18,24);handle.gameObject.AddComponent<Image>().color=new Color(.93f,.84f,.62f);
+                var slider=rail.gameObject.AddComponent<Slider>();slider.minValue=0;slider.maxValue=100;slider.wholeNumbers=true;slider.handleRect=handle;slider.targetGraphic=handle.GetComponent<Image>();slider.SetValueWithoutNotify(Draft.facadeWeathering.Get(i)*100);slider.interactable=supported;
+                slider.onValueChanged.AddListener(v=>{var weather=Draft.facadeWeathering;weather.Set(channel,v/100);label.text=channels[channel]+": "+Mathf.RoundToInt(v)+"%";ChooseWeather(weather,false);});
+            }
+            var reset=Button(p,"Reset to original appearance",24,394,996,38,()=>ChooseWeather(default));reset.interactable=supported;
+            weatherLabel=Label(p,Draft.facadeWeathering.enabled?"Custom weathering · saved with this building":"Original authored weathering · no override",24,438,990,24,16,Muted);
+        }
+        void ChooseWeather(FacadeWeatheringSettings weather,bool rebuild=true)
+        {
+            var state=Draft;state.facadeWeathering=weather;drafts[buildings[current].id]=state;preview.Paint(state);if(rebuild)ShowTab();else RefreshPaint();
         }
         BuildingAppearanceSettings Draft => drafts[buildings[current].id];
         bool Paintable => BuildingAppearance.SupportsTrim(catalog.Find(buildings[current].assetId));
@@ -232,7 +266,7 @@ namespace CityForge.UI
             for(int i=0;i<BuildingWindowFrames.Surfaces.Length;i++)
             {var s=BuildingWindowFrames.Surfaces[i];var b=Button(p,s.Label,224+i*199,296,190,48,()=>ChooseWindow(s.Id,true));b.GetComponentInChildren<Text>().fontSize=18;windowSurfaces.Add((b,s.Id));}
             windowLabel=Label(p,"",24,358,990,36,20,Muted);
-            Label(p,"Painted wood and painted metal are nonmetallic. Only exposed metal is metallic.",24,399,990,30,18,Muted);
+            Label(p,"Painted wood and painted metal are nonmetallic. Exposed metal is metallic; Original surface keeps its authored response.",24,399,990,30,18,Muted);
             Label(p,"Stone lintels, sills, glazing and decorative masonry retain their original materials.",24,432,990,28,17,Muted);
         }
         void ChooseWindow(string id,bool surface)
@@ -249,6 +283,8 @@ namespace CityForge.UI
         }
         void RefreshPaint()
         {
+            foreach(var choice in weatherButtons){var preset=FacadeWeatheringSettings.Preset(choice.Preset);preset.seed=Draft.facadeWeathering.seed;choice.Button.image.sprite=FacadeWeatheringSettings.Same(preset,Draft.facadeWeathering)?ZoneModalArtwork.Gold:ZoneModalArtwork.Dark;}
+            if(weatherLabel)weatherLabel.text=Draft.facadeWeathering.enabled?"Custom weathering · saved with this building":"Original authored weathering · no override";
             bool frames=BuildingWindowFrames.Supports(catalog.Find(buildings[current].assetId));
             foreach(var choice in windowColors){choice.Button.interactable=frames;choice.Button.image.sprite=(Draft.windowFrameColor??"")==choice.Id?ZoneModalArtwork.Gold:ZoneModalArtwork.Dark;}
             foreach(var choice in windowSurfaces){choice.Button.interactable=frames;choice.Button.image.sprite=(Draft.windowFrameMaterial??"")==choice.Id?ZoneModalArtwork.Gold:ZoneModalArtwork.Dark;}
@@ -280,6 +316,7 @@ namespace CityForge.UI
             if(tools)tools.text=BuildingAppearance.IsPaintable(catalog.Find(buildings[current].assetId))?"Paintable\nSelected surfaces":"Defined sign\nmounts";
             applyButton.interactable=apply!=null&&drafts.Any(p=>!BuildingAppearance.Same(p.Value,originals[p.Key]));
             status.text=FixedBrick?"Choose a brick texture finish, then apply your changes.":supported||AwningTintable||WallTintable?"Preview tints, then apply your changes.":"Original materials retained. Tint controls are not available for this building yet.";
+            if(tab==0&&BuildingArchitecturalWeathering.Supports(catalog.Find(buildings[current].assetId))){tools.text="Appearance\nTints + weathering";status.text="Preview appearance changes, then apply to this building.";}
             if(tab==1){tools.text="Window frames\nColor + surface";status.text=frames?"Preview window finishes, then apply. Original restores the authored finish.":"Window frame customization is not available for this building yet.";}
             if(tab==3){tools.text="Choose a sign\nand preview it";status.text=applyButton.interactable?"Preview changes, then apply to this building.":"Choose a mount and browse compatible signs.";}
         }
@@ -337,7 +374,7 @@ namespace CityForge.UI
         void RefreshSignGrid()
         {
             if(!signGrid||browserMount==null)return;
-            foreach(Transform t in signGrid){t.gameObject.SetActive(false);Destroy(t.gameObject);}signButtons.Clear();
+            foreach(var t in signGrid.Cast<Transform>().ToArray()){t.gameObject.SetActive(false);DestroyUI(t.gameObject);}signButtons.Clear();
             var all=BuildingSigns.All();var signs=all.Where(s=>(showIncompatible||BuildingSignCompatibility.Evaluate(browserMount,s).Eligible)&&
                 ((s.label??s.id).IndexOf(signQuery,StringComparison.OrdinalIgnoreCase)>=0)).ToArray();
             signGrid.sizeDelta=new Vector2(674,Mathf.Max(279,Mathf.CeilToInt(signs.Length/3f)*164));
@@ -383,6 +420,7 @@ namespace CityForge.UI
         void Fit(){if(!frame)return;var r=(RectTransform)transform;float scale=Mathf.Min(1,(r.rect.width-36)/1340,(r.rect.height-52)/860);frame.localScale=Vector3.one*Mathf.Max(.1f,scale);}
         void Update(){if(Input.GetKeyDown(KeyCode.Escape))cancel?.Invoke();}
         void LateUpdate(){Fit();preview?.Render();}
-        void OnDestroy(){preview?.Dispose();if(ownsFont&&font)Destroy(font);foreach(var slice in slices)if(slice)Destroy(slice);}
+        static void DestroyUI(UnityEngine.Object value){if(Application.isPlaying)Destroy(value);else DestroyImmediate(value);}
+        void OnDestroy(){preview?.Dispose();if(ownsFont&&font)DestroyUI(font);foreach(var slice in slices)if(slice)DestroyUI(slice);}
     }
 }

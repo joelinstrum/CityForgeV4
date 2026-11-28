@@ -394,9 +394,10 @@ namespace CityForge.World
                 .Select(group => (group.Key, choices: group.ToArray())).ToArray();
             var vehicleCounts = new int[vehicleGroups.Length];
             var vehicleRoutes = districtRoadMeshes.Keys.Select(road =>
-                (Points: RoadCenterline(road).ToArray(), Closed: road.closed)).Concat(BridgeRoadRoutes()).Where(route => route.Points.Length > 1).ToArray();
+                (Points: MotorBoulevardCenterline(road), Closed: road.closed)).Concat(BridgeRoadRoutes()).Where(route => route.Points.Length > 1).ToArray();
             var teamRoutes = districtRoadMeshes.Keys.Select(road =>
             {
+                if (IsDividedBoulevard(road.surfaceId)) return (Points: MotorBoulevardCenterline(road), Closed: road.closed);
                 if (road.curved) return (Points: RoadCenterline(road).ToArray(), Closed: road.closed);
                 var points = new List<Vector2>();
                 // Keep the turn close to the intersection on square-cornered roads.
