@@ -36,7 +36,7 @@ The checkpoint also includes prepared building/prop/vehicle catalog support, off
 
 ## Validation and limits
 
-Fresh combined-source validation: Unity 6000.1.12f1 compilation passed with zero errors and zero warnings. Changed JSON configuration parsed successfully. Source boundary audit found no binary artwork or saved-lot payloads. Git whitespace/conflict checks are recorded with the final checkpoint.
+Fresh combined-source validation: Unity 6000.1.12f1 compilation passed with zero errors and zero warnings. Changed JSON configuration parsed successfully. Source boundary audit found no binary artwork or saved-lot payloads. Rendered surface-weathering checks also passed, including shader compilation, independent controls, junction seams, zero-intensity equality and JSON/rebuild consistency. The stale lighting-test noon assertion was updated to include the approved NoonSunScale. Git whitespace/conflict checks passed.
 
 Prior per-chat asset checks remain the visual/integration evidence: Bay actual Lot Editor/gallery/day/night/both sides, both routed tiers, door movement, private lot roundtrip, four frontage rotations and recessed window/wall checks; F13 native texture bindings and installed-payload consistency; F03 488 affected-building assertions and 3,072 structural wall rays per tier with zero mismatches; F04 362 initial assertions, 3,072 wall rays per tier and repaired hedge normals; F06 approved full-facade restoration, gallery/day/night/door/footprint/LOD review. These were performed during asset preparation, not all replayed during Git packaging. No player city was rewritten by the architectural checks.
 

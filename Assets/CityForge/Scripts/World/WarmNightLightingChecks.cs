@@ -30,7 +30,7 @@ public static class WarmNightLightingChecks {
  }
  Need(PrototypeRegionView.SunriseProgress(5)==0 && PrototypeRegionView.SunriseProgress(6)>0 && PrototypeRegionView.SunriseProgress(8)==1,"Dawn progression broken");
  PrototypeRegionView.ApplySun(light,RegionTimeOfDay.Noon,Quaternion.identity,1,Color.white);
- Need(Mathf.Abs(light.intensity-.76f)<.00001f,"Daytime lighting changed");
+ Need(Mathf.Abs(light.intensity-(.76f*PrototypeRegionView.NoonSunScale))<.00001f,"Daytime lighting changed");
  Debug.Log("WARM NIGHT LIGHTING CHECKS PASS: 22h/23h/midnight/2h/5h preserve approved 22h darker directional and ambient values; dark sky and dawn/daytime retained.");
  }finally{UnityEngine.Object.DestroyImmediate(root);}
  }
