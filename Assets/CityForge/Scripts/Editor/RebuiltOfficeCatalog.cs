@@ -22,7 +22,7 @@ namespace CityForge.EditorTools
         };
         [Serializable] internal sealed class PreparedBuilding
         {
-            public string folder, id, label, eraId, group, subcategory, zone, wealth;
+            public string folder, id, label, description, validationOutput, eraId, group, subcategory, zone, wealth;
             public string[] additionalEraIds;
             public float width, depth, height;
             public bool rowHouse;
@@ -66,7 +66,7 @@ namespace CityForge.EditorTools
                 var medium=AssetDatabase.LoadAssetAtPath<GameObject>(Root+b.folder+"/Medium.prefab");
                 if(!near||!medium)continue;
                 yield return new LotAssetCatalogEntry {
-                    id=b.id,label=b.label,description="Reconstructed building; authored metres and recessed illuminated rooms.",
+                    id=b.id,label=b.label,description=string.IsNullOrEmpty(b.description)?"Reconstructed building; authored metres and recessed illuminated rooms.":b.description,
                     category="Buildings",group=b.group,subcategory=b.subcategory,eraId=b.eraId,
                     additionalEraIds=b.additionalEraIds??Array.Empty<string>(),fromYear=CityForgeTimeline.Find(b.eraId).FirstYear,toYear=b.toYear,
                     prefab=near,distantPrefab=medium,materialOverride=null,preserveEmissionColors=true,

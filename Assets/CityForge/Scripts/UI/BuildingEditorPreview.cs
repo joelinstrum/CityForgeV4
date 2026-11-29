@@ -49,7 +49,7 @@ namespace CityForge.UI
             foreach(var r in rs)bounds.Encapsulate(r.bounds);
             SetTime(night);
         }
-        internal void Paint(BuildingAppearanceSettings appearance){if(model){model.GetComponent<BuildingPaint>()?.Set(appearance);model.GetComponent<BuildingWindowFrames>()?.Set(appearance);BuildingArchitecturalWeathering.Set(model,appearance);model.GetComponent<BuildingSignInstances>()?.Set(appearance);SetTime(night);}}
+        internal void Paint(BuildingAppearanceSettings appearance){if(model){model.GetComponent<BuildingPaint>()?.Set(appearance);model.GetComponent<BuildingPalettePaint>()?.Set(appearance);model.GetComponent<BuildingWindowFrames>()?.Set(appearance);BuildingArchitecturalWeathering.Set(model,appearance);model.GetComponent<BuildingSignInstances>()?.Set(appearance);SetTime(night);}}
         internal void Turn(float degrees){yaw+=degrees;}
         internal void SetTime(bool value)
         {

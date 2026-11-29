@@ -756,7 +756,8 @@ namespace CityForge.World
 
         private readonly Dictionary<(DistrictLotRecord Lot,string Item),Transform> lotBuildingViews = new();
 
-        private void RebuildDistrictLots()
+        private void RebuildDistrictLots()=>RegionBuildSteps.Complete(RebuildDistrictLotStages(false));
+        private System.Collections.IEnumerator RebuildDistrictLotStages(bool paced)
         {
             SyncRegionEvents();
             EnsureDistrictRats();
@@ -796,15 +797,17 @@ namespace CityForge.World
                 lotActions.SetActive(false);
                 placeLotLabel.text = PendingFounder != null ? "Founder’s Building…" : "Place saved lot";
             }
-            if (SelectedDistrict < 0) {GetComponentInChildren<DistrictWeather>()?.RefreshGround();return;}
-            if(PlacedLots.Count==0){ApplyZoneGroundPlanes();ApplyBridgeEarthwork();GetComponentInChildren<DistrictWeather>()?.RefreshGround();return;}
-            PresentDistrictLots(PlacedLots);
+            if (SelectedDistrict < 0) {GetComponentInChildren<DistrictWeather>()?.RefreshGround();yield break;}
+            if(PlacedLots.Count==0){ApplyZoneGroundPlanes();ApplyBridgeEarthwork();GetComponentInChildren<DistrictWeather>()?.RefreshGround();yield break;}
+            yield return PresentDistrictLotBatchStages(PlacedLots,false,paced);
             SelectDistrictLot(selectedDistrictLot);
         }
 
         private void PresentDistrictLots(IEnumerable<DistrictLotRecord> records)=>PresentDistrictLotBatch(records,false);
 
-        private void PresentDistrictLotBatch(IEnumerable<DistrictLotRecord> records,bool deferSidewalks)
+        private void PresentDistrictLotBatch(IEnumerable<DistrictLotRecord> records,bool deferSidewalks)=>
+            RegionBuildSteps.Complete(PresentDistrictLotBatchStages(records,deferSidewalks,false));
+        private System.Collections.IEnumerator PresentDistrictLotBatchStages(IEnumerable<DistrictLotRecord> records,bool deferSidewalks,bool paced)
         {
             LotPresentationBuilds++;
             MarkImmigrationSitesChanged();
@@ -826,6 +829,7 @@ namespace CityForge.World
             var cameraRig = camera ? camera.GetComponent<CityForgeCameraController>() : null;
             bool meadowGrade = ApprovedDistrict && camera &&
                 camera.GetUniversalAdditionalCameraData().renderPostProcessing;
+            var budget=System.Diagnostics.Stopwatch.StartNew();
             foreach (var record in presented)
             {
                 if (!active.Contains(record.district)) continue;
@@ -888,6 +892,8 @@ namespace CityForge.World
                     if (dockWorker && !item.characterScript.dockStayVisible) continue;
                     hasSeasonalLotTrees |= asset.IsSeasonalTree;
                     var instance = LotRuntimeLoader.InstantiateObject(item, asset, root, VisualSeason, cameraRig).transform;
+                    if(asset.category == "Buildings" && instance.childCount > 0)
+                        InteriorActorManager.Attach(instance.gameObject, instance.GetChild(0), asset.id, record.id + ":" + item.id, cameraRig);
                     if(asset.category=="Buildings")lotBuildingViews[(record,item.id)]=instance;
                     if(asset.IsCharacter && !LotPopulationReady(record)) {instance.gameObject.SetActive(false);delayedLotCharacters.Add((record,instance.gameObject));}
                     if (definition.type == LotType.Zoning && asset.category == "Trees")
@@ -971,10 +977,13 @@ namespace CityForge.World
                 lotSurfaces.Build(definition, SiteHeight, record.waterfrontDeckHeight, meadowGrade);
                 if(deferSidewalks)deferredLotStreetMasks.Add(lotSurfaces);
                 root.position+=Vector3.up*(definition.elevation+record.elevation);
+                if(paced && budget.ElapsedMilliseconds>=8){yield return null;budget.Restart();}
             }
             residentialGround.Build();
             InvalidateLotGridHeights(presented);
-            if(deferSidewalks)QueueDistrictSidewalkRefresh();else RefreshDistrictSidewalks();
+            if(deferSidewalks)QueueDistrictSidewalkRefresh();
+            else if(paced)yield return BuildDistrictSidewalks(true);
+            else RefreshDistrictSidewalks();
         }
 
         private static (LotObjectDefinition item, LotAssetCatalogEntry asset) VaryPlacedTree(

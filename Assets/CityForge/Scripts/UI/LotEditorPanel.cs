@@ -248,6 +248,12 @@ namespace CityForge.UI
                 () => ChangeObject(item => item.varyTreeOnPlacement = !item.varyTreeOnPlacement),
                 description: "Vary this tree’s species, size and rotation when a lot is placed");
 
+            Control(bar, "Ground Level", 236, 48, 140, () =>
+            {
+                session.Edit(draft => draft.elevation = 0f);
+                Refresh("Lot reset to ground level");
+            }, description: "Reset the whole lot to ground level, preserving individual object heights");
+
             Control(bar,"Object −",6,92,84,()=>ChangeObject(item=>item.elevation=Mathf.Max(-20,item.elevation-.25f)),description:"Lower the selected object 0.25 metres");
             Control(bar,"Object +",98,92,84,()=>ChangeObject(item=>item.elevation=Mathf.Min(20,item.elevation+.25f)),description:"Raise the selected object 0.25 metres");
             Control(bar,"Lot −",194,92,84,()=>{session.Edit(draft=>draft.elevation=Mathf.Max(-20,draft.elevation-.25f));Refresh();},description:"Lower the whole lot 0.25 metres");

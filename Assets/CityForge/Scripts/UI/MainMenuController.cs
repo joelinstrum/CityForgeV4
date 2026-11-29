@@ -15,7 +15,8 @@ namespace CityForge.UI
         Exit,
         CloseDialog,
         ToggleFullscreen,
-        CycleVolume
+        CycleVolume,
+        Experimental
     }
 
     public sealed class MainMenuController : MonoBehaviour
@@ -30,6 +31,7 @@ namespace CityForge.UI
         [SerializeField] private Texture2D menuIconSheet;
 
         private GameObject lotWorkspace;
+        private Experimental.ExperimentalForest experimentalForest;
         private GameObject lotMenuSelection;
 
         private const string VolumeKey = "CityForge.MasterVolume";
@@ -57,6 +59,10 @@ namespace CityForge.UI
             if (settingsPanel != null) settingsPanel.SetActive(false);
             if (informationPanel != null) informationPanel.SetActive(false);
             if (largeModal != null) largeModal.Close();
+#if !UNITY_EDITOR
+            var experimentalButton = settingsPanel ? settingsPanel.transform.parent.Find("ExperimentalButton") : null;
+            if (experimentalButton) experimentalButton.gameObject.SetActive(false);
+#endif
             AudioListener.volume = PlayerPrefs.GetFloat(VolumeKey, 1f);
             if (PlayerPrefs.HasKey(FullscreenKey))
                 Screen.fullScreen = PlayerPrefs.GetInt(FullscreenKey) == 1;
@@ -68,14 +74,14 @@ namespace CityForge.UI
         public bool IsOpeningRegion {get;private set;}
         private void Update()
         {
-            if (IsOpeningRegion || !Input.GetKeyDown(KeyCode.Escape)) return;
+            if (IsOpeningRegion || experimentalForest || !Input.GetKeyDown(KeyCode.Escape)) return;
             if (lotWorkspace) lotWorkspace.GetComponent<LotEditorPanel>().CancelInteraction();
             else CloseDialog();
         }
 
         public void Handle(MenuAction action)
         {
-            if (StartupLoadingScreen.IsLoading || IsOpeningRegion || lotWorkspace) return;
+            if (StartupLoadingScreen.IsLoading || IsOpeningRegion || lotWorkspace || experimentalForest) return;
             switch (action)
             {
                 case MenuAction.OpenRegion:
@@ -94,6 +100,13 @@ namespace CityForge.UI
                     break;
                 case MenuAction.Mods:
                     ShowInformation("MODS", "Mod support will be added as V4 content systems take shape.");
+                    break;
+                case MenuAction.Experimental:
+#if UNITY_EDITOR
+                    CloseDialog();
+                    experimentalForest = Experimental.ExperimentalForest.Open(
+                        settingsPanel.GetComponentInParent<Canvas>().gameObject, () => experimentalForest = null);
+#endif
                     break;
                 case MenuAction.Settings:
                     if (informationPanel != null) informationPanel.SetActive(false);

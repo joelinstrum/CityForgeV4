@@ -17,7 +17,7 @@ namespace CityForge.World
             // Repaint existing near/medium renderers in place: preserve clocks, agents and every other lot.
             foreach(var pair in changes)
                 if(lotBuildingViews.TryGetValue((record,pair.Key),out var root)&&root)
-                    {root.GetComponent<BuildingPaint>()?.Set(pair.Value);root.GetComponent<BuildingSignInstances>()?.Set(pair.Value);}
+                    {root.GetComponent<BuildingPaint>()?.Set(pair.Value);root.GetComponent<BuildingPalettePaint>()?.Set(pair.Value);root.GetComponent<BuildingSignInstances>()?.Set(pair.Value);}
         }
         private void EditSelectedBuilding()
         {

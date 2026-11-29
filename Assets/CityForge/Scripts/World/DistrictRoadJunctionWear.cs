@@ -23,7 +23,7 @@ namespace CityForge.World
             var axes = new Vector4[MaxDirtJunctions];
             foreach (var road in visible)
             {
-                if (road.Road.surfaceId != "dirt") continue;
+                if (!OriginalRoadPaving(road.Road) || road.Road.surfaceId != "dirt") continue;
                 int count = 0;
                 var bounds = road.Renderer.bounds;
                 bounds.Expand(1f);

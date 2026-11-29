@@ -5,6 +5,8 @@ Properties {
         _WeatherGrime("Grime / Inverse Scale / Moisture / Sidewalk", Vector) = (.12,.125,.08,0)
         _WeatherAccumulation("Sediment / Scale / Debris / Scale", Vector) = (.15,.588,.25,.333)
         _WeatherPavers("Bluestone Face Shuffle / Inverse Width / Height / Joint",Vector)=(0,1.17647,2,.018)
+        _WeatherPaving("Paving Kind / Wear / Cracks / Repairs",Vector)=(0,0,0,0)
+        _WeatherStreetDetails("Covers / Density",Vector)=(0,0,0,0)
         _WeatherPaverTone("Paver Tone / Tint Variation",Vector)=(.20,.09,0,0)
         _WeatherMicro("Micro: Intensity / Inverse Metres / Sin / Cos",Vector)=(.055,5.882,.292,.956)
         _WeatherMedium("Medium: Intensity / Inverse Metres / Sin / Cos",Vector)=(.12,.422,.9205,.3907)
@@ -25,6 +27,7 @@ Properties {
         _WeatherSediment("World Sediment", 2D) = "white" {}
         _WeatherDebris("World Debris RGBA", 2D) = "black" {}
 
+_JunctionPavingKinds("Layer Paving Kinds",Vector)=(0,0,0,0)
 _RecessDepth("Visual depth",Float)=0
 _RecessBorder("Curb lining",Float)=0
 _RecessDirt("Earth lining",2D)="white"{}
@@ -52,6 +55,7 @@ HLSLPROGRAM
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "../Region/SurfaceWeatheringProperties.hlsl"
 CBUFFER_START(UnityPerMaterial)
+float4 _JunctionPavingKinds;
 float4 _Tint0, _Tint1, _Tint2, _Tint3, _RecessFootprintRect;
 float _RecessDepth, _RecessBorder, _RecessUseFootprint;
 CITYFORGE_WEATHERING_PROPERTIES
@@ -108,7 +112,16 @@ surface.occlusion=1;surface.alpha=i.alpha;
 half3 weatherDebug=0;
 #if defined(_SURFACE_WEATHERING)
 UNITY_BRANCH if(_WeatherIntensity>0) {
-weatherDebug=ApplySurfaceWeathering(i.world,float4(1000,2000,0,0),edgeDistance,surface,lighting.normalWS);
+// Do not paint a cover across the asphalt/masonry boundary of a mixed junction.
+float modernWeight=dot(w,step(.5,_JunctionPavingKinds));
+SurfaceData originalSurface=surface;
+float concreteWeight=dot(w,step(1.5,_JunctionPavingKinds));
+float pavingKind=concreteWeight>modernWeight*.5?2:1;
+float detailCoverage=all(abs(_JunctionPavingKinds-_JunctionPavingKinds.x)<.1)?1:0;
+weatherDebug=ApplySurfaceWeathering(i.world,float4(1000,2000,0,0),edgeDistance,surface,lighting.normalWS,pavingKind,detailCoverage);
+surface.albedo=lerp(originalSurface.albedo,surface.albedo, _WeatherPaving.x>.5 ? modernWeight : 1);
+surface.smoothness=lerp(originalSurface.smoothness,surface.smoothness, _WeatherPaving.x>.5 ? modernWeight : 1);
+surface.metallic*= _WeatherPaving.x>.5 ? step(.995,modernWeight) : 1;
 lighting.bakedGI=SampleSH(lighting.normalWS);
 }
 #endif

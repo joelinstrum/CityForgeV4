@@ -88,21 +88,26 @@ namespace CityForge.World
                 if(node.Arms.Count<2)continue;
                 var outline=StreetJunctions.Outline(node);
                 if(outline.Count<3 || !CityForge.Geometry.PointWireGeometry.IsSimple(outline))continue;
-                var surfaces=node.Arms.Select(a=>a.Road.surfaceId).Distinct().Take(4).ToArray();
+                var surfaces=node.Arms.Select(a=>a.Road).GroupBy(RoadAppearanceKey).Select(g=>g.First()).Take(4).ToArray();
                 var mat=new Material(Resources.Load<Shader>("UI/StreetJunction")){renderQueue=DistrictLotSurfaces.SidewalkRenderQueue+1};
                 BindRoadRecess(mat);
-                GetComponent<SurfaceWeatheringSettings>().Bind(mat, DistrictRoadStyle(surfaces[0]).Id,
+                var weatherSurface = surfaces.FirstOrDefault(id => DistrictRoadStyle(id).Id is "weathered-charcoal-asphalt" or "weathered-concrete-pavement" or "concrete") ?? surfaces[0];
+                GetComponent<SurfaceWeatheringSettings>().Bind(mat, RoadWeatherMaterialId(weatherSurface),
                     DistrictAppearanceEra(SelectedDistrict), false);
-                mat.SetFloat("_RecessBorder", surfaces.Any(id => IsMasonryRoad(id) || id is "blacktop" or "paved-street") ? 1 : 0);
+                mat.SetFloat("_RecessBorder", surfaces.Any(road => IsMasonryRoad(road.surfaceId) || road.surfaceId is "blacktop" or "paved-street") ? 1 : 0);
                 mat.SetTexture("_RecessDirt", Resources.Load<Texture2D>("Lots/PathMaterials/DirtRoadEarth"));
+                var pavingKinds = Vector4.zero;
                 for(int i=0;i<4;i++)
                 {
-                    string id=surfaces[Mathf.Min(i,surfaces.Length-1)];
-                    var source=districtRoadMaterials[id];
-                    var earth = id is FoundersStreetId or "dirt" ? Resources.Load<Texture2D>("Lots/PathMaterials/DirtRoadEarth") : null;
-                    mat.SetTexture("_Layer"+i, earth ? earth : id == FoundersStreetId ? DistrictRoadStyle(id).Texture : source.GetTexture("_BaseMap"));
+                    var id=surfaces[Mathf.Min(i,surfaces.Length-1)];
+                    string pavingId=DistrictRoadStyle(id).Id;
+                    pavingKinds[i]=OriginalRoadPaving(id) && id.surfaceId=="blacktop" || pavingId=="weathered-charcoal-asphalt"?1:pavingId is "weathered-concrete-pavement" or "concrete"?2:0;
+                    var source=districtRoadMaterials[RoadAppearanceKey(id)];
+                    var earth = OriginalRoadPaving(id) && id.surfaceId is (FoundersStreetId or "dirt") ? Resources.Load<Texture2D>("Lots/PathMaterials/DirtRoadEarth") : null;
+                    mat.SetTexture("_Layer"+i, earth ? earth : OriginalRoadPaving(id) && id.surfaceId == FoundersStreetId ? DistrictRoadStyle(id).Texture : source.GetTexture("_BaseMap"));
                     mat.SetColor("_Tint"+i,source.GetColor("_BaseColor"));
                 }
+                mat.SetVector("_JunctionPavingKinds",pavingKinds);
                 var vertices=new List<Vector3>();var weights=new List<Color>();var alpha=new List<Vector2>();
                 var uv=new[]{new List<Vector2>(),new List<Vector2>(),new List<Vector2>(),new List<Vector2>()};
                 var triangles=new List<int>();
@@ -143,14 +148,14 @@ namespace CityForge.World
                         float along=Mathf.Max(0,Vector2.Dot(offset,arm.Direction));
                         float side=Vector2.Distance(offset,arm.Direction*along);
                         float value=1f/Mathf.Pow(.8f+side,3);
-                        int slot=System.Array.IndexOf(surfaces,arm.Road.surfaceId);if(slot<0)slot=surfaces.Length-1;w[slot]+=value;total+=value;
+                        int slot=System.Array.FindIndex(surfaces,road=>RoadAppearanceKey(road)==RoadAppearanceKey(arm.Road));if(slot<0)slot=surfaces.Length-1;w[slot]+=value;total+=value;
                         float reach=StreetJunctions.Reach(node,arm);
                         if(side<=arm.Road.width*.5f+.02f)endAlpha=Mathf.Min(endAlpha,1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(Mathf.Max(.15f, reach-3.5f),reach,along)));
                     }
                     weights.Add(new Color(w[0]/total,w[1]/total,w[2]/total,w[3]/total));alpha.Add(new Vector2(endAlpha,0));
                     for(int i=0;i<4;i++)
                     {
-                        var road=node.Arms.First(a=>a.Road.surfaceId==surfaces[Mathf.Min(i,surfaces.Length-1)]).Road;
+                        var road=surfaces[Mathf.Min(i,surfaces.Length-1)];
                         uv[i].Add(StreetSurfaceUV(road,p));
                     }
                 }
@@ -160,7 +165,7 @@ namespace CityForge.World
         {
             // Junction wear uses seamless earth rather than stretching wagon ruts or
             // repeating the wagon albedo's grassy shoulders through bends and crossings.
-            return point / (road.surfaceId is FoundersStreetId or "dirt" ? Vector2.one * 4.5f : DistrictRoadStyle(road.surfaceId).TileSize);
+            return point / (OriginalRoadPaving(road) && road.surfaceId is (FoundersStreetId or "dirt") ? Vector2.one * 4.5f : DistrictRoadStyle(road).TileSize);
         }
     }
 }

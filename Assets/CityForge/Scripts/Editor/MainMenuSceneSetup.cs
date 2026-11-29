@@ -96,6 +96,8 @@ namespace CityForge.Editor
                 CreateMainButton(canvasObject.transform, controller, names[i], actions[i], icons,
                     crops[i], 359f + i * 92f, font);
 
+            EnsureExperimentalButton(controller);
+
             CreateUtilityButton(canvasObject.transform, controller, "SETTINGS", MenuAction.Settings,
                 utilityIcons, new Rect(245f, 20f, 680f, 670f), -218f, font);
             CreateUtilityButton(canvasObject.transform, controller, "EXIT", MenuAction.Exit,
@@ -349,6 +351,22 @@ namespace CityForge.Editor
             CreateIcon(go.transform, "Icon", iconSheet, crop, new Vector2(24f, 0f), new Vector2(70f, 67f));
             CreateText(go.transform, "Label", label, font, 31, TextAnchor.MiddleLeft,
                 Ivory, 128f, 7f, 305f, 68f);
+        }
+
+        public static void EnsureExperimentalButton(MainMenuController controller)
+        {
+            var serialized = new SerializedObject(controller);
+            var settings = serialized.FindProperty("settingsPanel").objectReferenceValue as GameObject;
+            // During initial scene creation Configure has not run yet.
+            var canvas = settings ? settings.transform.parent : GameObject.Find("MainMenuCanvas")?.transform;
+            if (!canvas || canvas.Find("ExperimentalButton")) return;
+            var font = AssetDatabase.LoadAssetAtPath<Font>(Root + "/Fonts/Cinzel-Regular.ttf");
+            var button = CreatePanelButton(canvas, controller, MenuAction.Experimental,
+                "ExperimentalButton", "Experimental", font, 84f, 830f, 246f, 48f);
+            button.GetComponentInChildren<Text>().fontSize = 22;
+            // Keep modal overlays in front of this menu control.
+            var mods = canvas.Find("ModsButton");
+            if (mods) button.transform.SetSiblingIndex(mods.GetSiblingIndex() + 1);
         }
 
         private static void CreateUtilityButton(Transform parent, MainMenuController controller,

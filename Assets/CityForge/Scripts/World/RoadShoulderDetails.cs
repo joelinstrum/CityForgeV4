@@ -28,7 +28,7 @@ namespace CityForge.World
                 Length = Vector2.Distance(a, b);
                 RoadLength = roadLength;
                 HalfWidth = record.width * .5f;
-                Dirt = record.surfaceId == "dirt";
+                Dirt = string.IsNullOrEmpty(record.materialId) && record.surfaceId == "dirt";
                 Street = StreetJunctions.IsStreet(record.surfaceId);
                 Closed = record.closed;
             }
@@ -49,7 +49,7 @@ namespace CityForge.World
             {
                 var road = roads[i];
                 if (!active.Contains(road.district)) continue;
-                HasDirt |= road.surfaceId == "dirt";
+                HasDirt |= string.IsNullOrEmpty(road.materialId) && road.surfaceId == "dirt";
                 IReadOnlyList<Vector2> points = road.points;
                 if (road.curved)
                 {

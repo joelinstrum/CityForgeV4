@@ -47,12 +47,15 @@ half4 WeatherSample(TEXTURE2D_PARAM(map,mapSampler),float2 uv,float phase,float 
     return result;
 }
 #include "SurfaceWeatheringLayers.hlsl"
-half3 ApplySurfaceWeathering(float3 world, float4 ribbon, float knownBoundaryDistance, inout SurfaceData surface, inout half3 normalWS)
+#include "SurfaceWeatheringPaving.hlsl"
+half3 ApplySurfaceWeathering(float3 world, float4 ribbon, float knownBoundaryDistance, inout SurfaceData surface, inout half3 normalWS, float pavingKind=-1, float detailCoverage=1)
 {
     UNITY_BRANCH if (_WeatherIntensity <= 0) return half3(0,0,0);
     WeatherLayers layers=WeatherGetLayers(world.xz);
     WeatherApplyLayers(surface,layers);
     bool sidewalk = _WeatherGrime.w > .5;
+    float pixelFootprint=max(length(ddx(world.xz)),length(ddy(world.xz)));
+    float detail= _WeatherMaterialParams.y>.5 ? 1 : 1-smoothstep(.08,.32,pixelFootprint);
     float distance = max(0, min(ribbon.x, ribbon.y - ribbon.x));
     if (_RecessUseFootprint > .5 || _WeatherUseBoundary > .5)
         distance = knownBoundaryDistance < 999 ? abs(knownBoundaryDistance) : abs(RoadRecessDistance(world.xz));
@@ -61,7 +64,7 @@ half3 ApplySurfaceWeathering(float3 world, float4 ribbon, float knownBoundaryDis
         phase=WeatherNoise(world.xz*_WeatherVariation.y+_WeatherVariation.z*.137)*12;
     // World-space pockets vary along the connected exterior boundary, never per segment.
     half pocket = layers.medium;
-    UNITY_BRANCH if (_WeatherPattern.x > 0 && _WeatherMaterialParams.z < .5)
+    UNITY_BRANCH if (detail>0 && _WeatherPattern.x > 0 && _WeatherMaterialParams.z < .5)
     {
         UNITY_BRANCH if(_WeatherVariation.x>.5)
             pocket=smoothstep(.25,.75,WeatherNoise(world.xz*_WeatherPattern.y*3+_WeatherVariation.z*.319));
@@ -70,30 +73,30 @@ half3 ApplySurfaceWeathering(float3 world, float4 ribbon, float knownBoundaryDis
                 world.xz*_WeatherPattern.y+float2(.173,.619)).r);
     }
     float4 independentGutter=float4(1,1,1,1);
-    if(_WeatherMaterialParams.z>.5){
+    if(_WeatherMaterialParams.z>.5 && detail>0){
         float4 raw=WeatherGutterFields(world.xz,layers.footprint);
         independentGutter=lerp(float4(1,1,1,1),lerp(float4(.15,.12,.05,.03),float4(1.85,1.8,1.9,1.9),raw),saturate(_WeatherGutterVariations)*saturate(_WeatherPattern.x));
     }
     float patchWidth = lerp(1,lerp(.18,1.4,pocket),saturate(_WeatherPattern.x));
     if(_WeatherMaterialParams.z>.5)patchWidth=independentGutter.x;
     float physicalWidth=clamp(_WeatherGutter.x*patchWidth,.05,1.5);
-    float gutter = 1 - smoothstep(0, physicalWidth, distance);
+    float gutter = (1 - smoothstep(0, physicalWidth, distance))*detail;
     float outerEdge = sidewalk && _WeatherUseBoundary > .5 && _WeatherPattern.w > 0
-        ? 1-smoothstep(0,.22,abs(distance-_WeatherPattern.w)) : 0;
+        ? (1-smoothstep(0,.22,abs(distance-_WeatherPattern.w)))*detail : 0;
     float accumulation = gutter * lerp(1,lerp(.05,1,pocket),saturate(_WeatherPattern.x));
     if(_WeatherMaterialParams.z>.5)accumulation=gutter;
     float sedimentAmount=0;
     // Screen derivatives recover a world XZ gradient without changing the mesh or base tangent normal.
     float2 dx = ddx(world.xz), dy = ddy(world.xz);
     float determinant = dx.x * dy.y - dx.y * dy.x;
-    if (!sidewalk && _WeatherCamber > 0 && abs(determinant) > 1e-10)
+    if (detail>0 && !sidewalk && _WeatherCamber > 0 && abs(determinant) > 1e-10)
     {
         float2 gradient = float2(ddx(distance) * dy.y - ddy(distance) * dx.y,
             dx.x * ddy(distance) - dy.x * ddx(distance)) / determinant;
-        float slope = _WeatherIntensity * _WeatherCamber * (1 - saturate(distance / max(.1, min(ribbon.y,8) * .5)));
+        float slope = _WeatherIntensity * detail * _WeatherCamber * (1 - saturate(distance / max(.1, min(ribbon.y,8) * .5)));
         normalWS = normalize(normalWS - float3(gradient.x,0,gradient.y) * slope);
     }
-    float contact = (1 - smoothstep(0,.18,distance)) * _WeatherGutter.z;
+    float contact = (1 - smoothstep(0,.18,distance)) * _WeatherGutter.z*detail;
     // Contact needs a road/sidewalk boundary; standalone lot paths keep only their gutter controls.
     contact *= (sidewalk || _RecessBorder > .5) ? 1 : 0;
     surface.albedo *= 1 - _WeatherIntensity * contact;
@@ -109,14 +112,14 @@ half3 ApplySurfaceWeathering(float3 world, float4 ribbon, float knownBoundaryDis
         surface.albedo *= 1 - _WeatherIntensity * _WeatherGrime.x * grime * lerp(.35,1,gutter);
         surface.smoothness = saturate(surface.smoothness + _WeatherIntensity * _WeatherGrime.z * grime * .12);
     }
-    UNITY_BRANCH if (_WeatherAccumulation.x > 0)
+    UNITY_BRANCH if (detail>0 && _WeatherAccumulation.x > 0)
     {
         half3 sediment = WeatherSample(TEXTURE2D_ARGS(_WeatherSediment,sampler_WeatherSediment),world.xz*_WeatherAccumulation.y,phase,13,false).rgb;
-        float amount = _WeatherIntensity * _WeatherAccumulation.x * (accumulation * independentGutter.z + outerEdge * (_WeatherMaterialParams.z>.5?layers.medium:pocket) * .3) * lerp(.45,1,grime);
+        float amount = _WeatherIntensity * detail * _WeatherAccumulation.x * (accumulation * independentGutter.z + outerEdge * (_WeatherMaterialParams.z>.5?layers.medium:pocket) * .3) * lerp(.45,1,grime);
         sedimentAmount=saturate(amount);
         surface.albedo = lerp(surface.albedo,sediment * _WeatherSedimentTint.rgb,saturate(amount));
     }
-    UNITY_BRANCH if (_WeatherAccumulation.z > 0)
+    UNITY_BRANCH if (detail>0 && _WeatherAccumulation.z > 0)
     {
         half4 debris = WeatherSample(TEXTURE2D_ARGS(_WeatherDebris,sampler_WeatherDebris),world.xz*_WeatherAccumulation.w,phase,23,true);
         UNITY_BRANCH if (_WeatherPattern.z > 0)
@@ -132,10 +135,11 @@ half3 ApplySurfaceWeathering(float3 world, float4 ribbon, float knownBoundaryDis
         float leafBand = 1 - smoothstep(0,physicalWidth*1.6,distance);
         float leafAccumulation = leafBand * lerp(1,lerp(.08,1,pocket),saturate(_WeatherPattern.x));
         if(_WeatherMaterialParams.z>.5)leafAccumulation=leafBand*independentGutter.w;
-        float coverage = _WeatherIntensity * _WeatherAccumulation.z * leafAccumulation * saturate(debris.a * 1.3);
+        float coverage = _WeatherIntensity * detail * _WeatherAccumulation.z * leafAccumulation * saturate(debris.a * 1.3);
         surface.albedo = lerp(surface.albedo,debris.rgb * _WeatherDebrisTint.rgb,saturate(coverage));
     }
-    surface.albedo *= 1 - _WeatherIntensity * saturate(accumulation * independentGutter.y + outerEdge * (_WeatherMaterialParams.z>.5?layers.medium:pocket) * .6) * (sidewalk ? _WeatherGutter.w : _WeatherGutter.y);
+    surface.albedo *= 1 - _WeatherIntensity * detail * saturate(accumulation * independentGutter.y + outerEdge * (_WeatherMaterialParams.z>.5?layers.medium:pocket) * .6) * (sidewalk ? _WeatherGutter.w : _WeatherGutter.y);
+    WeatherApplyPaving(world.xz,distance,surface,pavingKind<0?_WeatherPaving.x:pavingKind,detailCoverage,ribbon);
     int debugMode=(int)_WeatherMaterialParams.y;
     if(debugMode==1)return ((layers.micro-.5)*layers.microFade+.5).xxx;
     if(debugMode==2)return layers.medium.xxx;

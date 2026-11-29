@@ -998,6 +998,7 @@ namespace CityForge.World
                 HandleDetonatePointer(pointer);
                 return;
             }
+            if(HandleRepeatRepavePointer(pointer,Application.isFocused && Input.GetKey(KeyCode.R)))return;
             DrawRoadPathHandles(pointer);
             if (pointer.button == 1)
             {
@@ -1144,8 +1145,18 @@ namespace CityForge.World
         }
 
         // Immediate entry remains available to existing editor checks and asset tools.
-        public void EnterDistrict(int index)=>RegionBuildSteps.Complete(EnterDistrictStages(index));
+        public void EnterDistrict(int index)=>RegionBuildSteps.Complete(BuildDistrictPresentationStages(index,null));
         public IEnumerator EnterDistrictStages(int index,System.Action<string,float> progress=null)
+        {
+            yield return BuildDistrictPresentationStages(index,(stage,value)=>progress?.Invoke(stage=="Ready"?"Finalizing district layout":stage,value*.88f));
+            progress?.Invoke("Finishing district surfaces",.89f);
+            while(queuedSidewalkJob!=null)yield return null;
+            yield return DistrictAssetReadiness.Prepare(transform,GetComponentInChildren<CityForgeCameraController>().GetComponent<Camera>(),
+                (stage,value)=>progress?.Invoke(stage,.9f+value*.095f));
+            progress?.Invoke("Ready",1f);
+            yield return null;
+        }
+        private IEnumerator BuildDistrictPresentationStages(int index,System.Action<string,float> progress)
         {
             if(index<0||index>=DistrictCount)throw new System.ArgumentOutOfRangeException(nameof(index));
             index=DistrictAnchor(index);
@@ -1184,10 +1195,12 @@ namespace CityForge.World
             RefreshTrees();
             yield return UpdateLandscapeModeStages();
             RefreshDistrictGrid();
-            RebuildDistrictRoads();
+            progress?.Invoke("Building district roads",.95f);
+            yield return RebuildDistrictRoadStages(true);
             RebuildGroundPaint();
             RebuildParkPaths();
-            RebuildDistrictLots();
+            progress?.Invoke("Loading district buildings and surfaces",.96f);
+            yield return RebuildDistrictLotStages(true);
             RebuildPlacedPedestrians();
             progress?.Invoke("Preparing construction grid",.99f);
             yield return PrepareDistrictGridStages();

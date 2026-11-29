@@ -107,7 +107,7 @@ namespace CityForge.World
             dismiss.navigation = new Navigation { mode = Navigation.Mode.None };
             dismiss.onClick.AddListener(CloseRoadContext);
 
-            var panel = FounderRect(roadContext, "Road actions", Vector2.zero, new Vector2(284, 390));
+            var panel = FounderRect(roadContext, "Road actions", Vector2.zero, new Vector2(284, 430));
             StyleTownPanel(panel, TownPanelColor);
             if (RectTransformUtility.ScreenPointToLocalPointInRectangle(roadContext, screen, null, out var point))
             {
@@ -119,8 +119,8 @@ namespace CityForge.World
             }
 
             FounderText(panel, RoadSurfaces[FindRoadSurface(road.surfaceId)].Label,
-                new Vector2(0, 172), new Vector2(258, 30), 21).color = TownGold;
-            var feedback = FounderText(panel, "", new Vector2(0, -173), new Vector2(258, 46), 15);
+                new Vector2(0, 192), new Vector2(258, 30), 21).color = TownGold;
+            var feedback = FounderText(panel, "", new Vector2(0, -193), new Vector2(258, 46), 15);
 
             TownButton(panel, lotFont, "Continue road", 12, -43, 260, () =>
             {
@@ -161,15 +161,18 @@ namespace CityForge.World
             TownButton(panel, lotFont, "Repave", 12, -238, 260, () =>
             {
                 CloseRoadContext();
-                if (lastRepaveSurface is int surface) RepaveRoad(road, surface);
-                else
-                {
-                    repaveTarget = road;
-                    OpenTransportModal("Roads");
-                }
+                OpenRoadRepave(road);
             });
 
-            if(HasSidewalks(road.surfaceId))TownButton(panel,lotFont,"Trees: "+StreetTreePalette.DisplayName(road.streetTreeStyle),12,-277,260,()=>
+            TownButton(panel,lotFont,"Repave (last texture)",12,-277,260,()=>
+            {
+                CloseRoadContext();RepeatRoadPaving(road);
+            }).interactable=CanRepeatRoadPaving;
+            feedback.text=CanRepeatRoadPaving
+                ? "Last: "+LotPathMaterial.Find(lastRepaveTexture).Label+" · R + click"
+                : "Choose a texture with Repave first.";
+
+            if(HasSidewalks(road.surfaceId))TownButton(panel,lotFont,"Trees: "+StreetTreePalette.DisplayName(road.streetTreeStyle),12,-316,260,()=>
             {
                 int current=System.Array.FindIndex(StreetTreePalette.Styles,p=>p.Id==road.streetTreeStyle);
                 road.streetTreeStyle=current+1<StreetTreePalette.Styles.Length?StreetTreePalette.Styles[current+1].Id:null;
@@ -252,53 +255,93 @@ namespace CityForge.World
             return nearest;
         }
 
-        private void ChooseRoadSurface(int surface)
-        {
-            var target = repaveTarget;
-            if (target == null)
-            {
-                StartRoadPlacement(surface);
-                return;
-            }
+        private bool CanRepeatRoadPaving => LotPathMaterial.Find(lastRepaveTexture) is { } style &&
+            style.IsAvailable && style.IsAvailableInEra(DistrictAppearanceEra(SelectedDistrict));
 
-            CloseTransportModal();
-            RepaveRoad(target, surface);
-            if(target.surfaceId==RoadSurfaces[surface].Id&&HasSidewalks(target.surfaceId))
-            {target.streetTreeStyle=newStreetTreeStyle;RefreshAutomaticStreetTrees();}
+        private void RepeatRoadPaving(DistrictRoadRecord road)
+        {
+            if(!CanRepeatRoadPaving){ShowDistrictMessage("Choose a texture with Repave first.");return;}
+            string materialId=lastRepaveTexture;
+            string problem=RepaveRoadTexture(road,materialId);
+            ShowDistrictMessage(problem??("Repaved with "+LotPathMaterial.Find(materialId).Label+"."));
         }
 
-        private void RepaveRoad(DistrictRoadRecord road, int surface)
+        private bool CanRepeatRepaveClick
         {
-            if (!CanEditRoad || !districtRoadMeshes.ContainsKey(road)) return;
-            CancelRoadPlacement();
-            lastRepaveSurface = surface;
-            var choice = RoadSurfaces[surface];
-            int width = HasSidewalks(choice.Id) ? DefaultRoadWidth(choice.Id) : road.width;
-            if (road.surfaceId != choice.Id || road.width != width)
+            get
             {
-                if (width > road.width)
-                {
-                    var candidate = new DistrictRoadRecord
-                    {
-                        district = road.district, surfaceId = choice.Id, points = road.points,
-                        closed = road.closed, curved = road.curved, width = width
-                    };
-                    var mesh = BuildDistrictRoadMesh(candidate);
-                    var problem = RoadSiteProblem(mesh);
-                    Destroy(mesh);
-                    if (problem != null)
-                    {
-                        ShowDistrictMessage(problem);
-                        return;
-                    }
-                }
-                road.surfaceId = choice.Id;
-                road.width = width;
-                RebuildDistrictRoads();
-                QueueLotGrowth();
-                RefreshDirtRoadEndFades();
+                if(!CanEditRoad || RoadPlacementArmed || showRoadPaths || selectedRoadPath!=null || draggingRoadPoint ||
+                    zoneToolArmed || detonateArmed || levelerArmed || BridgeInputActive || DistrictPaintOwnsInput ||
+                    ParkPathArmed || parkPathOptions || selectedParkPath!=null || ParkTreeBrushArmed || streetscapeAsset!=null ||
+                    armedDistrictActor!=null || lotPlacementDraft!=null || roadContext || transportModal || savedLotPicker ||
+                    DistrictScriptDialogOpen || RemakeBlocksInput || (townPanel && townPanel.gameObject.activeInHierarchy))return false;
+                var nature=GetComponent<NatureToolbar>();
+                if(nature && nature.Selected!=NatureTool.None)return false;
+                var events=EventSystem.current;
+                return !events || !events.currentSelectedGameObject || !events.currentSelectedGameObject.GetComponent<InputField>();
             }
-            ShowDistrictMessage($"Repaved as {choice.Label}.");
+        }
+
+        private bool HandleRepeatRepavePointer(Event pointer,bool repeatHeld)
+        {
+            var screen=new Vector2(pointer.mousePosition.x,Screen.height-pointer.mousePosition.y);
+            if(!TryRepeatRepaveClick(screen,pointer.type,pointer.button,pointer.modifiers,repeatHeld))return false;
+            pointer.Use();return true;
+        }
+
+        private bool TryRepeatRepaveClick(Vector2 screen,EventType type,int button,EventModifiers modifiers,bool repeatHeld)
+        {
+            const EventModifiers reserved=EventModifiers.Alt|EventModifiers.Control|EventModifiers.Command|EventModifiers.Shift;
+            if(!repeatHeld || button!=0 || type!=EventType.MouseDown || (modifiers&reserved)!=0 || !CanRepeatRepaveClick)return false;
+            var events=EventSystem.current;
+            if(events)
+            {
+                roadContextUiHits.Clear();events.RaycastAll(new PointerEventData(events){position=screen},roadContextUiHits);
+                if(roadContextUiHits.Count>0)return false;
+            }
+            if(!TryRoadGround(screen,out var point))return false;
+            var road=PickDistrictRoad(point);
+            if(road==null)return false;
+            RepeatRoadPaving(road);return true;
+        }
+
+        private void ChooseRoadSurface(int surface)
+        {
+            StartRoadPlacement(surface);
+        }
+
+        private void OpenRoadRepave(DistrictRoadRecord road)
+        {
+            if(!CanEditRoad || !districtRoadMeshes.ContainsKey(road))return;
+            CloseTransportModal();
+            repaveTarget=road;
+            var draft=new PedestrianPathOptions { materialId=DistrictRoadStyle(road).Id };
+            transportModal=PedestrianPathModal.Show(townToolbar.parent,lotFont,draft,true,
+                () =>
+                {
+                    string problem=RepaveRoadTexture(road,draft.materialId);
+                    CloseTransportModal();
+                    ShowDistrictMessage(problem??("Repaved with "+LotPathMaterial.Find(draft.materialId).Label+"."));
+                },CloseTransportModal,null,era:DistrictAppearanceEra(SelectedDistrict),surfaceOnly:true).GetComponent<RectTransform>();
+        }
+
+        private string RepaveRoadTexture(DistrictRoadRecord road,string materialId)
+        {
+            if(!CanEditRoad || !districtRoadMeshes.TryGetValue(road,out var filter))return "This road is unavailable.";
+            if(DistrictRoadStyle(road).Id==materialId && (!OriginalRoadPaving(road) || road.surfaceId is not ("dirt" or "wagon" or FoundersStreetId or "blacktop"))){lastRepaveTexture=materialId;return null;}
+            var style=LotPathMaterial.Find(materialId);
+            if(style==null || !style.IsAvailable || !style.IsAvailableInEra(DistrictAppearanceEra(SelectedDistrict)))
+                return "That paving is unavailable in this era.";
+            road.materialId=materialId;
+            var mesh=BuildDistrictRoadMesh(road);
+            var oldMesh=filter.sharedMesh;
+            filter.sharedMesh=mesh;
+            filter.GetComponent<MeshRenderer>().sharedMaterial=GetDistrictRoadMaterial(road);
+            roadPresentationAssets.Remove(oldMesh);roadPresentationAssets.Add(mesh);Destroy(oldMesh);
+            if(ApprovedDistrict)ApprovedDistrict.RefreshRoadShoulders(districtRoads);
+            RefreshDirtJunctionWear();
+            lastRepaveTexture=materialId;
+            return null;
         }
 
         private string EditDistrictRoad(DistrictRoadRecord road, Vector2[] points, bool curved, bool gridAligned)
@@ -311,6 +354,7 @@ namespace CityForge.World
             {
                 district = road.district,
                 surfaceId = road.surfaceId,
+                materialId = road.materialId,
                 width = road.width,
                 closed = road.closed,
                 curved = curved,

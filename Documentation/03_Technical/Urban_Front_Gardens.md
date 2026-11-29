@@ -17,3 +17,25 @@ F13 prepared building v002 uses matching fuller boxwood and raised flowers; it r
 Closed-end correction, November28: user caught an open cut face in the reused half-hedge. Garden v003 / flowering hedge v002 close the cut end with matched-scale leaf UVs; collapsed non-manifold Far strips use individual closed hulls. All27 receiving hedge meshes checked manifold with positive volume. Native near2144 / medium1088tri, offlineFar376. Existing IDs/GUIDs retained, all three fitted gardens refreshed, native both-end proofs and LOD/persistence tests pass. F13 prepared v003 has matching fix, remains uninstalled. Evidence: 2026-11-27/main/outputs/Hedge-Closure.
 
 November28 compact Bay revision: shared kitv004 fits the new8×16m Bay, with shallower beds/returns behind its1.79m stair line; front garden minY stays behind the physical stair front. Bay Near5184 /Medium2744 /offlineFar1326tri. F02/F15/standalone hedge runtime files byte-identical to v003; same caps/materials/flower heights. Body+garden runtime totals62414/29426. Other garden profiles remain8×20m. Actual Bay viewport and native bounds/LOD/UV/clock checked.
+
+## Supplied low-poly planting replacement — November 28, 2026
+
+Shared garden kit `v005-Optimized-Planting` replaces outdoor planting on Bay/F02/F15. F03/F04/F06/F13 receive matching separate planting assemblies in their existing native prefabs. The new private dependency is `cf-component-optimized-garden-planting-001/v001`, installed at `Resources/Lots/OptimizedGardenPlanting`. It uses the supplied Hedge Pack and a cream-petal derivative of the supplied single-daisy model. Leaf textures and opacity remain source based; Near/Medium use opaque alpha clipping with depth writes, two-sided leaves and shared 1024px maps. At most two planting material groups are added per building tier.
+
+| Outdoor planting only | Previous Near / Medium triangles | Replacement Near / Medium triangles |
+| --- | ---: | ---: |
+| Bay | 3,072 / 1,664 | 2,130 / 752 |
+| F02 | 3,616 / 1,856 | 1,539 / 532 |
+| F15 | 1,600 / 896 | 1,182 / 440 |
+| F03 | 1,605 / 1,605 | 1,404 / 768 |
+| F04 | 1,284 / 1,284 | 936 / 512 |
+| F06 | 3,614 / 452 | 1,182 / 440 |
+| F13 | 1,488 / 841 | 1,182 / 440 |
+
+One of each profile totals 16,279→9,555 Near and 8,598→3,884 Medium planting triangles (41.3% / 54.8% reductions). These are geometry measurements, not an FPS or overdraw benchmark. Architectural geometry, foundations, soil, fences, curbs, interior/window plants, doors, lighting, stable IDs and prefab GUIDs remain protected. F03 retains its newer 8×18m placement footprint. The standalone flowering-boxwood prop is unchanged.
+
+Original native building FBXs remain architecture inputs. Updated prefabs remove only their original garden mesh references; F13's mixed garden/window meshes retain exact upper faces in filtered mesh assets. New portable authoring exports and masters contain the revised planting. Do not rerun older whole-building converters over these reviewed prefabs. Use each new package's `stage_garden_package.py` and `GardenRevisionSeal.json`, which verify the shared dependency and preserve GUIDs.
+
+Shared garden raw FBXs are now named `Bay-Near-Source.fbx` and similarly for Bay/F02/F15 Near/Medium/Far, with unchanged mesh bytes and GUIDs. Their former names collided with prefab Resources paths: `Resources.Load` could return a raw FBX instead of the intended prefab. The sealed staging helper removes only byte-matching obsolete source paths. Keep the prefab names and runtime load paths unchanged.
+
+Runtime still routes Near/Medium. New planting Far assemblies remain offline in the private library; they do not create a third runtime building tier. Evidence and current package paths: `/Users/joelinstrum/Documents/Codex/2026-11-28/p/outputs/Garden-Optimization/`.
