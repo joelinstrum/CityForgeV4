@@ -1,5 +1,66 @@
 # Surface weathering — November 27, 2026
 
+## Asphalt and concrete paving — November 28, 2026
+
+Modern road materials now select separate `SurfaceWeathering/Asphalt` and
+`SurfaceWeathering/Concrete` profiles before explicit library/session overrides.
+Asphalt covers `weathered-charcoal-asphalt` and the legacy `blacktop` road;
+concrete covers `weathered-concrete-pavement` and `concrete`. Road save IDs and
+base texture/PBR maps are unchanged. Explicit session road profiles and existing
+last-matching material/era overrides still take priority. Sidewalk binding remains
+separate; masonry defaults keep their previous treatment.
+
+Both modern profiles use neutral gray variation instead of the warm broad tint,
+with sediment reduced from .60 to .045. Following the user’s leaf review, organic
+debris is 1 with the same dry-leaf tint (1.7,1.5,1.1) as cobblestone; the narrower
+modern gutter band keeps it along the curb.
+Asphalt has stronger charcoal irregularities and darker repair patches. Concrete
+has gentler gray mottling and narrow construction joints following the native
+road ribbon. Joints stop at junction overlays, which lack ribbon coordinates.
+
+`SurfaceWeatheringPaving.hlsl` draws one original 70cm round copper cover design,
+sparse branching cracks, and variably sized/rotated repair patches directly into
+the existing surface pass. Cover candidates use stable 12m world cells with a
+.55 probability before road exclusions; repair/crack candidates use a separate
+9m field. This is deliberately sparse, not a fixed interval along every road.
+Covers use the native signed road footprint to reject whole candidates near
+curbs. All fine details fade with pixel footprint. Broad gray fields are also
+distance filtered. No additional texture artwork, objects, meshes, colliders,
+draw passes or save schema are introduced. Covers have material response only;
+they are not interactive objects or modeled relief.
+
+Junctions carry their four paving-family identities alongside the existing
+material weights. Gray wear follows modern coverage; detail stamps are suppressed
+on mixed-family junction overlays to avoid cutting a cover across a material seam.
+Homogeneous asphalt/concrete junctions retain the same world-space stamp layout
+as their road ribbons. Mixed modern families use the shared neutral profile
+settings and the locally dominant family for paving wear. Masonry-only junctions
+retain the existing treatment.
+
+Inspector controls on each modern profile: Paving Kind (0 legacy / 1 asphalt /
+2 concrete), Paving Wear, Crack Strength, Repair Strength, Cover Strength and
+Cover Density. Existing intensity and seed controls remain authoritative. Setting
+intensity to zero bypasses all paving wear/details. Changing a profile propagates
+through the existing revision mechanism.
+
+Validation: targeted native checks passed, including visible independent wear,
+covers/cracks/repairs; profile routing/overrides; repeated-frame equality; seed
+redistribution; distance fade; whole-cover curb exclusion; native homogeneous and
+mixed junction rendering; legacy junction bypass; and both shader compilations.
+The existing surface-weathering regression suite also passes, including exact
+master-zero pixels, curve/X/T boundaries, JSON/rebuild/camera stability, live
+Inspector controls and SRP batcher compatibility code 0 for both shaders. Matched
+native curved-road isometric/detail/driving previews were reviewed. These are
+isolated native Unity checks, not a full saved-city acceptance or GPU benchmark.
+The extra procedural work and candidate footprint lookups have not been profiled
+in a populated district.
+
+Evidence and reproducible private QA harness:
+`/Users/joelinstrum/Documents/Codex/2026-11-28/includes-the-approved-restored-facade-retained/outputs/Road-Paving/`.
+See `Road-Paving-Review.html`, `Checks.txt`, `Regression/checks.txt`,
+`Installed-Files.json` and `Main-Install-Checks.txt`. Player saves, lighting,
+private building artwork and unrelated pending source edits are preserved.
+
 Surface weathering extends the existing LotPathBlend and StreetJunction surface passes. Road meshes, cross sections, UV0, base PBR textures, physical heights and draw counts are unchanged. Natural soft dirt sidewalks retain their previous treatment; paved/wood sidewalks have a separate profile. No decals or overlay meshes are created.
 
 ## Inspector controls
@@ -79,3 +140,98 @@ SurfaceWeatheringPavers.hlsl is included only in LotPathBlend. The branch is gua
 One explicit-gradient RGB lookup replaces the original base lookup. No new textures, geometry or passes. Face selection, crop/flips/tone and row layout use stable world/slab hashes. Subpixel layouts settle to averaged mips with tone and joint filtering, verified to be exactly seed-independent in the far probe. No fresh GPU timing is claimed for this sampler; earlier multi-scale figures predate it.
 
 Native checks: original2m repeat MAD0 versus shuffled23.22; same-seed exact stability and changed-seed layout; other-style/PBR guards; master-zero shader/texture restoration; far average equality. Existing curved/X/T/zero/Inspector/JSON/rebuild/camera/debug/SRP regressions pass. Matching curved, detail and driving native previews:2026-11-26/ple/outputs/Street-Brown-Pavers. No user scenes/saves changed, no commit.
+
+Copper cover follow-up (November 28): user requested warmer contrast against asphalt.
+The shared cover face/rim now use worn copper albedo (.28,.125,.06)/(.38,.19,.095),
+retaining .65 metallic and .22 smoothness response. Matched native asphalt/concrete
+close-ups confirm changes are confined to the cover pixels. Evidence: current road
+chat outputs/Road-Paving-Copper; its one-file receipt supersedes the initial shader
+hash. No profile, road, leaf or placement changes accompany this color adjustment.
+
+Worn-cover revision (November 28; supersedes the clean copper treatment above):
+user rejected its uniform bright disk appearance. Current cover has muted gray-brown
+copper, spatial tarnish/pitting with physical distance filtering, subtle oxidation,
+a fine crosshatched cast face, dark lifting holes and a narrow dark seating joint.
+Metallic response varies .30–.55; smoothness .09–.17. Broad bright rim is removed.
+Native asphalt/concrete close-ups reviewed; all image changes are confined to cover
+pixels. Source receipt and evidence: current road chat outputs/Road-Paving-Worn-Copper.
+
+
+Balanced copper follow-up (November 28; current): user requested a midpoint after the worn cover became too subdued. Face/rim albedo is now (.20,.13,.085)/(.255,.18,.12), retaining all tarnish/pitting/crosshatch, narrow dark seating joint and spatial roughness/metallic variation. Native asphalt/concrete renders reviewed; changes confined to cover pixels; installed shader matches tested QA. Current road chat outputs/Road-Paving-Balanced-Copper contains the latest close-ups, checks and superseding one-file hash receipt. No player saves or commits changed.
+
+
+## Approved modern road appearance — November 28, 2026
+
+User explicitly approved the balanced worn copper cover: “Perfect. Lock it in.” This is the appearance baseline. Preserve the balanced copper face/rim (.20,.13,.085)/(.255,.18,.12), tarnish/pitting, crosshatch, dark lifting holes and narrow seating joint, together with neutral gray asphalt/concrete wear and cobblestone-style curbside leaves. Do not restore the earlier clean bright copper or the overly subdued cover. Installed shader and both paving profiles match their reviewed receipts. Approval and reference: current road chat outputs/Road-Paving-Balanced-Copper/APPROVED.json and Asphalt-After/Manhole-and-Leaves.png; concrete reference alongside. No commit or push performed; existing shared source work retained.
+
+
+## Road Repave texture picker — November 28, 2026
+
+Right-click → Repave now always opens a texture-only version of the existing
+pedestrian-path surface browser, with real thumbnails, search, current selection,
+Cancel and explicit Repave. It no longer silently repeats lastRepaveSurface or
+uses road construction types as texture choices. Draft selection does not mutate
+the road. Escape/close follows the existing transport-modal cleanup.
+
+DistrictRoadRecord.materialId is an optional paving override. Missing/empty uses
+the original road treatment, preserving older saves. surfaceId retains road type,
+width, sidewalks, commercial frontage and boulevard median/traffic semantics.
+The selected road's mesh is refreshed for correct texture metre scale and its
+material changes in place; vertex positions, route flags, tree style and other
+road renderers remain intact. Appearance-specific material cache keys and junction
+layers keep same-type roads with different paving independent. Special dirt/wagon/
+blacktop sampling/tint applies only to original paving. Extension/clipping and
+partial-demolition copies retain the override. No terrain grading, full district
+road rebuild or lot regeneration is used by Repave. Texture availability follows
+the district era; retaining the current texture is a no-op.
+
+62 native Play-mode checks pass: actual context-menu button with a remembered
+choice, thumbnail search/selection, Cancel/Apply/current preselection, road/street/
+avenue/boulevard widths and exact physical vertices, native JSON/validation and
+legacy defaults, independent cached materials/junction textures, invalid choices,
+legacy blacktop tint replacement, demolition preservation and ordinary path modal
+controls. The modal was rendered and visually reviewed at 1600×900. This is
+disposable native QA, not a mutation of a player city. Approved paving shader,
+profiles, copper cover and leaves are unchanged.
+
+Evidence: current road chat outputs/Road-Repave (Checks.txt, Repave-Modal.png,
+Installed-Files.json, Main-Install-Checks.txt and private Validation sources).
+
+
+## Repeat repaving — November 28, 2026
+
+The road context menu now offers both Repave (the full picker) and
+Repave (last texture), which applies immediately. Repeat is disabled until a
+texture has been successfully applied, and when that material is unavailable
+in the current district era. The footer names the remembered texture and shows
+the R + click hint. Normal Repave continues to open the picker every time.
+
+Holding R and left-clicking a road repeats the same texture when idle. Only
+mouse-down commits; drag/release cannot spray-repave. The IMGUI adapter consumes
+successful road clicks before normal road/lot selection. Native terrain picking
+and UI raycasts determine the target. Reserved Ctrl/Cmd/Alt/Shift combinations,
+UI hits, text fields, drawing, road-path editing, zoning, bridges, nature/paint,
+path/tree/prop/actor/lot tools, modals, loading and saving block the shortcut.
+The road-drawing R roundabout binding is unchanged.
+
+The last successful material is region-view session state, separate from the
+legacy construction-surface preference. It survives closing menus and changing
+districts in that view; it is not added to player saves or persisted between
+region-view instances. Cancelled/failed choices do not replace it. Applying an
+already-matching valid texture still remembers it. Both repeat actions reuse
+RepaveRoadTexture, preserving existing width/route/median/tree and save behavior.
+
+95 native Play-mode checks pass: the complete existing picker/persistence/junction
+regression plus actual context-button repeat, disabled/remembered/cancel/failure
+semantics, native screen-to-terrain repeat command, plain/drag/release/modifier
+filtering, UI/text/tool/loading/saving guards and roundabout reservation. The
+keyboard-state/IMGUI wrapper is wired in OnGUI; hardware key presses were not
+synthesized. Context layout was rendered and reviewed. Evidence and private QA:
+current road chat outputs/Road-Repave-Repeat (Checks.txt, Repeat-Context-Menu.png,
+Installed-Files.json, Main-Install-Checks.txt and Validation/). Only three runtime
+sources changed; approved road artwork/shaders/profiles and player saves remain.
+
+
+## Paving texture streaming and detail cost — November 28, 2026
+
+Installed streamed paving imports and pixel-footprint detail culling, preserving approved close appearance and source maps. See [District asset readiness](District_Asset_Readiness.md) for the exact thresholds, import scope, native load checks, memory accounting and limitations. No global weathering intensity, copper-cover palette, physical tiling, authored road geometry or player-save schema changed.

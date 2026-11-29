@@ -1,3 +1,23 @@
+# Zoom-based shadow coverage — November 28, 2026
+
+The user approved a zoom-based replacement for the temporary all-off trial. MixedDistrictForest enables castTreeShadows and zoomBasedShadows. Targets: zoom0–2 full original shadow coverage; zoom3 half; zoom4–5 none. ShadowCoverage moves at2units/sec using unscaled time. Individual shadow opacity is unchanged: stable per-tree position ranks progressively enable/disable whole casters, making aggregate coverage change over the transition. A full-range change takes0.5seconds; half steps0.25seconds.
+
+Tree records own renderer-index ranges and original modes. Only crossed membership thresholds write renderer shadow flags; instanced shadow passes use the same membership. Once settled, coverage does not cause repeated selection rebuilds. Appended trees use the same rank rule. Renderer disable/destroy restores original modes; enabling reapplies current zoom immediately. castTreeShadows=false remains a master override. Other SpatialForestRenderer users retain their prior behavior unless zoomBasedShadows is enabled.
+
+Exact8,000-tree checks in both zoom directions:8000close,3901middle,0far; stable middle membership and zero settled policy rebuilds. Append/removal, lifecycle and placement/count preservation pass. Isolated native preview verifies full/partial/off at fixed framing. Game-view screenshots caught a startup overlay; excluded from clean visual/performance claims. A109ms Editor transition hitch occurred after coverage was settled with no selection rebuild, so do not promise hitch-free rendering. Standalone CPU/GPU profiling remains necessary. All79 save files unchanged.
+
+No geometry, materials, textures, density, global shadow resolution/cascades or building changes in this policy update. Keep the installed5720-triangle Chestnut04 far LOD and128-matrix upload buffers. Native fall/winter/tropical backends remain outside this mixed-summer policy. Evidence: Documents/Codex/2026-11-28/su/outputs/Tree-Zoom-Shadow-Policy/Review.html.
+
+# Temporary shadow-off trial and enabled Chestnut04 LOD — November 28, 2026
+
+User explicitly approved the four-triangle distant Chestnut04 and requested temporarily disabling forest shadows. Canonical Chestnut04 now uses the5720-triangle final LOD (formerly11336); all1404 cards remain, and only the final leaf MeshFilter reference changed. Near/medium, bark, materials, LOD thresholds and bounds remain. The original shadow mapping is retained for the new mesh. Private component revision v002-Native-Enabled preserves v001 and the user approval receipt.
+
+MixedDistrictForest sets SpatialForestRenderer.castTreeShadows=false before capture. The renderer applies this to both native LOD renderers and instanced color/shadow groups. Original shadow modes are retained; appended roots inherit the policy, and disable/destroy restore owned renderer modes. OnEnable reapplies the trial. Runtime flag changes update the cached state before the native-backend early return, avoiding repeated full hierarchy work at close zooms. Other users of SpatialForestRenderer default to shadows enabled. Native fall/winter/tropical backends and global pipeline shadows are outside this trial.
+
+Restore by setting that initializer true and re-entering the district, or toggle the active SpatialForestRenderer.castTreeShadows property. No global shadow resolution, cascade, light, material or building changes. This explicit user request supersedes earlier instructions to leave the mixed-forest candidate disabled and always retain its shadow casting.
+
+Actual8000-tree/four-camera-route checks confirm zero native and instanced tree shadow casters. Median/p95 Editor frame intervals: wide idle9.35/10.75ms, wide pan/orbit7.41/22.63, close pan4.34/4.70, zoom travel4.46/8.29. Counts, lifecycle, append/removal and7 near-toggle/cache checks pass; no native errors or player-save changes. Editor-only; no standalone FPS guarantee. Review and evidence: Documents/Codex/2026-11-28/su/outputs/Tree-Shadow-Off-and-LOD/Review.html.
+
 # Player tree review — November 21, 2026
 
 User's exported inventory decisions remove56 entries and retain49 (29 Keep plus20
@@ -27,6 +47,44 @@ Actual district verification covers the reviewed six-tree canopy, removed native
 plants, valid seasonal prototypes, summer/fall/winter/summer transitions and zoom
 changes. No player region data needs migration. Earlier palette proportions below
 are historical and superseded by this explicit player selection.
+
+# Matrix-buffer allocation and distant-leaf pilot — November 28, 2026
+
+SpatialForestRenderer now starts each CPU upload chunk at128 matrices, growing to256
+then511 as needed. Keep511 as the submission boundary; pass the actual instance
+count, not array capacity. Culling groups, bounds, LODs, matrices and shadow settings
+are unchanged. The8,000-tree scene uses16.375MiB of matrix element storage instead
+of63.875MiB (47.5MiB saved, about74%). This excludes array headers and is not GPU or
+whole-process memory accounting. Eighteen original plus three128-boundary checks
+verify ordered matrices through2,048 instances. The21 final checks pass.
+
+An aggressive16-matrix start saved more storage but showed higher wide-idle tails
+in a same-scene control, so it was not selected. The conservative128→511→128 trial
+had wide-idle median/p95=20.33/21.13,20.42/21.28,20.32/21.01ms; wide-pan p95=
+24.50/23.86/23.19ms. All use the same live scene and focus state; full controls confirm
+511-sized arrays throughout. Final actual128-code validation retains exact static
+geometry/submission counts,8,000 trees and zero buildings. Editor timings are not a
+standalone30fps guarantee; focus and background caps materially affect these tests.
+
+Chestnut04 far-card pilot: all1,404 cards retained,8→4 triangles per card; full final
+LOD11,336→5,720tri. Near/medium, bark, materials, thresholds, bounds and original
+shadow meshes pass45 native checks. The two-triangle variant lost6–9% coverage and
+was rejected. The four-triangle pilot reduced mixed-scene triangle work~8%, but did
+not establish a frame-time benefit, so the production tree prefab/library stay
+unchanged. Prepared private component cf-tree-approved-chestnut04-far-001 is a
+candidate, not a default replacement; its Blender materials are geometry placeholders.
+
+Disabling instanced forest shadows diagnostically reduced typical wide-idle frame
+interval~23→11.7ms and pan~14.5→8.1ms, but tails were not uniformly better. Normal
+shadows were restored. Preserve approved4096/four-cascade policy and existing tree
+shapes; investigate shadow-specific geometry/representations and standalone GPU
+profiling before claiming30fps solved. The earlier per-entry texture-retention
+signal is not fixed by smaller managed upload arrays.
+
+Evidence: Documents/Codex/2026-11-28/su/outputs/Tree-LOD-Pilot/Review.html.
+Private QA lives under PreparedBuildings/PerformanceStressQA/Editor. No buildings,
+source textures, shared materials or density settings changed. All79 tracked region
+files retain identical bytes/mtimes; no commit/push.
 
 # Larch foliage tint — November 3, 2026
 

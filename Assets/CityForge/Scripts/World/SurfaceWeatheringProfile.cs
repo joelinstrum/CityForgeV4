@@ -69,6 +69,15 @@ namespace CityForge.World
         [Range(.005f,.04f)] public float paverJointWidth = .018f;
         [Range(0,.4f)] public float paverToneVariation = .20f;
         [Range(0,.3f)] public float paverTintVariation = .09f;
+        [Header("Modern paving (zero preserves masonry treatment)")]
+        [Tooltip("0: existing masonry; 1: asphalt; 2: concrete.")]
+        [Range(0,2)] public int pavingKind;
+        [Range(0,1)] public float pavingWear = .35f;
+        [Range(0,1)] public float crackStrength = .65f;
+        [Range(0,1)] public float repairStrength = .3f;
+        [Range(0,1)] public float coverStrength = 1f;
+        [Tooltip("Probability per 12m world cell, before road-edge exclusions.")]
+        [Range(0,1)] public float coverDensity = .5f;
         public Texture2D grimeMask, gutterSediment, organicDebris;
         internal static int Revision;
         void OnValidate() { unchecked { Revision++; } }
@@ -77,6 +86,8 @@ namespace CityForge.World
             if (!material || !material.HasProperty("_WeatherIntensity")) return;
             if (intensity > 0) material.EnableKeyword("_SURFACE_WEATHERING");
             else material.DisableKeyword("_SURFACE_WEATHERING");
+            material.SetVector("_WeatherPaving", new Vector4(pavingKind, pavingWear, crackStrength, repairStrength));
+            material.SetVector("_WeatherStreetDetails", new Vector4(coverStrength, coverDensity, 0, 0));
             material.SetFloat("_WeatherIntensity", Mathf.Clamp01(intensity));
             material.SetVector("_WeatherGutter", new Vector4(Mathf.Clamp(gutterWidth,.05f,1.5f), gutterDarkness, contactShading, sidewalkEdgeWeathering));
             material.SetVector("_WeatherGrime", new Vector4(grimeStrength, 1 / Mathf.Max(.1f,grimeScale), moistureVariation, sidewalk ? 1 : 0));

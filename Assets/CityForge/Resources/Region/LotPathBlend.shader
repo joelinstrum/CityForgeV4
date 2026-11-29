@@ -26,6 +26,8 @@ Shader "CityForge/Lot Path Blend"
         _WeatherGrime("Grime / Inverse Scale / Moisture / Sidewalk", Vector) = (.12,.125,.08,0)
         _WeatherAccumulation("Sediment / Scale / Debris / Scale", Vector) = (.15,.588,.25,.333)
         _WeatherPavers("Bluestone Face Shuffle / Inverse Width / Height / Joint",Vector)=(0,1.17647,2,.018)
+        _WeatherPaving("Paving Kind / Wear / Cracks / Repairs",Vector)=(0,0,0,0)
+        _WeatherStreetDetails("Covers / Density",Vector)=(0,0,0,0)
         _WeatherPaverTone("Paver Tone / Tint Variation",Vector)=(.20,.09,0,0)
         _WeatherMicro("Micro: Intensity / Inverse Metres / Sin / Cos",Vector)=(.055,5.882,.292,.956)
         _WeatherMedium("Medium: Intensity / Inverse Metres / Sin / Cos",Vector)=(.12,.422,.9205,.3907)
@@ -224,7 +226,10 @@ Shader "CityForge/Lot Path Blend"
                     }
                 }
                 #if defined(_PARALLAXMAP)
-                    ApplyPerPixelDisplacement(GetViewDirectionTangentSpace(input.tangentWS, input.normalWS, view), uv);
+                    // Height relief is useful only at close range; keep texture mips for normal/color filtering.
+                    float pavingPixel=max(length(ddx(input.positionWS.xz)),length(ddy(input.positionWS.xz)));
+                    float parallaxDetail=1-smoothstep(.015,.08,pavingPixel);
+                    UNITY_BRANCH if(parallaxDetail>0){float2 flatUV=uv;ApplyPerPixelDisplacement(GetViewDirectionTangentSpace(input.tangentWS, input.normalWS, view), uv);uv=lerp(flatUV,uv,parallaxDetail);}
                 #endif
                 SurfaceData surface;
                 #if defined(_SURFACE_WEATHERING)

@@ -50,6 +50,8 @@ namespace CityForge.World
             var renderer=holder.AddComponent<SpatialForestRenderer>();renderer.viewCamera=land.View.GetComponentInChildren<Camera>();
             renderer.shadowSources=library.shadowSources;renderer.shadowReplacements=library.shadowReplacements;
             renderer.simplifiedDistantShadows=true;renderer.minimumInstancedViewSize=200;renderer.instanced=true;
+            // Close views retain shadows; zoom 3 transitions coverage, and zoom 4–5 omit tree casters.
+            renderer.castTreeShadows=true;renderer.zoomBasedShadows=true;
             renderer.Capture(prepareInstancedView:true);Ready=true;RefreshVisibility();
         }
         public int AddTrees(IReadOnlyList<TreeInstance> source)

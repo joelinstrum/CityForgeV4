@@ -15,6 +15,7 @@ namespace CityForge.World
     {
         public int district;
         public string surfaceId;
+        public string materialId; // Optional paving override; missing keeps the original road appearance.
         public string streetTreeStyle; // Missing/empty in older saves means no automatic planting.
         public Vector2[] points;
         public bool closed;
@@ -99,6 +100,7 @@ namespace CityForge.World
         private Button finishRoadButton;
         private int roadSurfaceIndex;
         private int? lastRepaveSurface;
+        private string lastRepaveTexture; // Last successful texture application in this region session.
         private DistrictRoadRecord repaveTarget;
         private DistrictRoadRecord roadExtensionHint, preferredRoadExtension;
         private bool preferredRoadPrepend;
@@ -131,7 +133,7 @@ namespace CityForge.World
             foreach (var record in records)
             {
                 if (record == null || record.district < 0 || record.district >= districtCount ||
-                    FindRoadSurface(record.surfaceId) < 0 || (IsAvenue(record.surfaceId) ? record.width != DefaultRoadWidth(record.surfaceId) : record.width != OneTileRoadWidth && Array.IndexOf(LotPathSurface.Widths, record.width) < 0) ||
+                    FindRoadSurface(record.surfaceId) < 0 || (!string.IsNullOrEmpty(record.materialId) && LotPathMaterial.Find(record.materialId)==null) || (IsAvenue(record.surfaceId) ? record.width != DefaultRoadWidth(record.surfaceId) : record.width != OneTileRoadWidth && Array.IndexOf(LotPathSurface.Widths, record.width) < 0) ||
                     RoadGuideProblem(record.points, record.closed, mapSide * .5f) != null || !StreetTreePalette.Valid(record.streetTreeStyle))
                     throw new InvalidDataException("Invalid district road.");
             }
@@ -156,6 +158,15 @@ namespace CityForge.World
             // Source-only checkouts can still render these roads with the simpler surface.
             return IsMasonryRoad(id) && !style.IsAvailable ? LotPathMaterial.Find(id is "brick" or FoundersBrickStreetId ? "brick" : "cobblestone") : style;
         }
+
+        private static LotPathMaterial DistrictRoadStyle(DistrictRoadRecord road) =>
+            !string.IsNullOrEmpty(road.materialId) && LotPathMaterial.Find(road.materialId) is { } style
+                ? style : DistrictRoadStyle(road.surfaceId);
+        private static string RoadAppearanceKey(DistrictRoadRecord road) =>
+            string.IsNullOrEmpty(road.materialId) ? road.surfaceId : road.surfaceId+"|"+road.materialId;
+        private static bool OriginalRoadPaving(DistrictRoadRecord road) => string.IsNullOrEmpty(road.materialId);
+        private static string RoadWeatherMaterialId(DistrictRoadRecord road) =>
+            OriginalRoadPaving(road) && road.surfaceId=="blacktop" ? "blacktop" : DistrictRoadStyle(road).Id;
 
         private static string RoadGuideProblem(IReadOnlyList<Vector2> points, bool closed, float halfMap)
         {
@@ -485,7 +496,7 @@ namespace CityForge.World
                 if (run.Count >= 2 && RoadGuideProblem(run, false, MapSide * .5f) == null)
                     pieces.Add(new DistrictRoadRecord
                     {
-                        district = proposal.district, surfaceId = proposal.surfaceId, width = proposal.width,streetTreeStyle=proposal.streetTreeStyle,
+                        district = proposal.district, surfaceId = proposal.surfaceId, materialId = proposal.materialId, width = proposal.width,streetTreeStyle=proposal.streetTreeStyle,
                         points = run.ToArray(), curved = proposal.curved
                     });
                 run.Clear();
@@ -596,7 +607,7 @@ namespace CityForge.World
             int added = guide.Length - road.points.Length;
             var extension = new DistrictRoadRecord
             {
-                district = road.district, surfaceId = road.surfaceId, width = road.width, curved = road.curved,streetTreeStyle=road.streetTreeStyle,
+                district = road.district, surfaceId = road.surfaceId, materialId = road.materialId, width = road.width, curved = road.curved,streetTreeStyle=road.streetTreeStyle,
                 points = prepend ? guide.Take(added + 1).ToArray() : guide.Skip(road.points.Length - 1).ToArray()
             };
             var pieces = UnpavedRoadPieces(extension, road);
@@ -655,7 +666,7 @@ namespace CityForge.World
 
         private Mesh BuildDistrictRoadMesh(DistrictRoadRecord record)
         {
-            var style = DistrictRoadStyle(record.surfaceId);
+            var style = DistrictRoadStyle(record);
             var path = new LotPathDefinition
             {
                 points = record.points,
@@ -665,7 +676,7 @@ namespace CityForge.World
             };
             float lift = HasSidewalks(record.surfaceId) ? MasonryPavingLift : RoadSurfaceLift;
             var mesh = LotPathSurface.BuildMesh(path, style.TileSize, lift, LotHeight, sharpCorners: record.junctionCorners);
-            if (record.surfaceId == FoundersStreetId)
+            if (OriginalRoadPaving(record) && record.surfaceId == FoundersStreetId)
             {
                 var ribbon = new List<Vector4>();
                 mesh.GetUVs(1, ribbon);
@@ -678,12 +689,13 @@ namespace CityForge.World
             return mesh;
         }
 
-        private void PresentDistrictRoad(DistrictRoadRecord record, Mesh mesh, int order)
+        private Material GetDistrictRoadMaterial(DistrictRoadRecord record)
         {
-            if (!districtRoadMaterials.TryGetValue(record.surfaceId, out var material))
+            string appearanceKey=RoadAppearanceKey(record);
+            if (!districtRoadMaterials.TryGetValue(appearanceKey, out var material))
             {
-                material = DistrictRoadStyle(record.surfaceId).CreateMaterial();
-                if (record.surfaceId == "blacktop")
+                material = DistrictRoadStyle(record).CreateMaterial();
+                if (OriginalRoadPaving(record) && record.surfaceId == "blacktop")
                     material.SetColor("_BaseColor", new Color(.27f, .28f, .30f));
                 LotPathMaterial.ApplyEdgeTreatment(material, new LotPathDefinition
                 {
@@ -692,7 +704,7 @@ namespace CityForge.World
                 }, HasSidewalks(record.surfaceId) ? 0 : 8, 0);
                 material.renderQueue = DistrictLotSurfaces.PathRenderQueue + 1;
                 BindRoadRecess(material);
-                if (record.surfaceId == "dirt" && material.HasProperty("_RoadWearMap"))
+                if (OriginalRoadPaving(record) && record.surfaceId == "dirt" && material.HasProperty("_RoadWearMap"))
                 {
                     const string folder = "Lots/PathMaterials/";
                     var earth = Resources.Load<Texture2D>(folder + "DirtRoadEarth");
@@ -706,7 +718,7 @@ namespace CityForge.World
                         material.EnableKeyword("_ROAD_WEAR");
                     }
                 }
-                if (record.surfaceId is "wagon" or FoundersStreetId)
+                if (OriginalRoadPaving(record) && record.surfaceId is ("wagon" or FoundersStreetId))
                 {
                     var albedo = Resources.Load<Texture2D>("Lots/PathMaterials/WagonRoadAlbedo");
                     var mask = Resources.Load<Texture2D>("Lots/PathMaterials/WagonRoadMask");
@@ -723,10 +735,16 @@ namespace CityForge.World
                     }
                 }
                 GetComponent<SurfaceWeatheringSettings>().Bind(material,
-                    DistrictRoadStyle(record.surfaceId).Id, DistrictAppearanceEra(SelectedDistrict), false);
-                districtRoadMaterials.Add(record.surfaceId, material);
+                    RoadWeatherMaterialId(record), DistrictAppearanceEra(SelectedDistrict), false);
+                districtRoadMaterials.Add(appearanceKey, material);
                 roadPresentationAssets.Add(material);
             }
+            return material;
+        }
+
+        private void PresentDistrictRoad(DistrictRoadRecord record, Mesh mesh, int order)
+        {
+            var material=GetDistrictRoadMaterial(record);
             if (!districtRoadRoot)
             {
                 districtRoadRoot = new GameObject("Placed district roads").transform;
@@ -746,19 +764,22 @@ namespace CityForge.World
             roadPresentationAssets.Add(mesh);
         }
 
-        private void RebuildDistrictRoads()
+        private void RebuildDistrictRoads()=>RegionBuildSteps.Complete(RebuildDistrictRoadStages(false));
+        private System.Collections.IEnumerator RebuildDistrictRoadStages(bool paced)
         {
             CancelBridgeTool();
             RestoreBridgeEarthwork();
             ClearBridgePresentation();
             ClearDistrictRoadPresentation();
-            if (SelectedDistrict < 0) return;
+            if (SelectedDistrict < 0) yield break;
             ApplyZoneGroundPlanes();
             var active = new HashSet<int>(ActiveDistrictMembers);
+            var budget=System.Diagnostics.Stopwatch.StartNew();
             for (int i = 0; i < districtRoads.Count; i++)
             {
                 var road = districtRoads[i];
                 if (active.Contains(road.district)) PresentDistrictRoad(road, BuildDistrictRoadMesh(road), i);
+                if(paced && budget.ElapsedMilliseconds>=8){yield return null;budget.Restart();}
             }
             RebuildBridgePresentation();
             RefreshRoadShoulderDetails();

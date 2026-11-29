@@ -38,6 +38,7 @@ namespace CityForge.UI
         private Material overlayPreviewMaterial;
         private bool night;
         private bool animationsPaused;
+        private InteriorActorManager interiorActors;
         private readonly LotCharacterPreview characterPreview = new LotCharacterPreview();
         private string draggedObject, selectedObject;
         private bool movingSelection, characterFocus;
@@ -137,6 +138,10 @@ namespace CityForge.UI
             cameraView.backgroundColor = new Color32(28, 37, 46, 255);
             cameraView.cullingMask = 1 << PreviewLayer;
             cameraView.allowHDR = true;
+            if(Application.isPlaying){
+                var actorLibrary=Resources.Load<InteriorActorLibrary>("Interiors/ActorMale001/Library");
+                if(actorLibrary){interiorActors=cameraView.gameObject.AddComponent<InteriorActorManager>();interiorActors.library=actorLibrary;interiorActors.viewCamera=cameraView;interiorActors.previewMode=true;interiorActors.previewLighting=renderer=>ApplyPreviewProbe(renderer,daylightProbe);}
+            }
             var cameraData = cameraView.GetUniversalAdditionalCameraData();
             cameraData.renderPostProcessing = true;
             cameraData.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
@@ -189,6 +194,7 @@ namespace CityForge.UI
         public bool ToggleAnimations()
         {
             animationsPaused = !animationsPaused;
+            if(interiorActors)interiorActors.previewPaused=animationsPaused;
             if (animationsPaused)
             {
                 characterPreview.ShowShopkeepersForEditing();
@@ -339,10 +345,13 @@ namespace CityForge.UI
                 daylightProbe = new SphericalHarmonicsL2();
                 daylightProbe.AddAmbientLight(new Color(.16f, .18f, .21f));
                 daylightProbe.AddDirectionalLight(Vector3.up, new Color(.8f, .87f, 1f), .12f);
+                if (time == RegionTimeOfDay.Noon)
+                    daylightProbe *= PrototypeRegionView.NoonAmbientFillScale;
                 previewGrade.postExposure.Override(-.25f);
                 previewGrade.contrast.Override(4f);
                 previewGrade.saturation.Override(0f);
             }
+            if(interiorActors)interiorActors.previewTime=time;
             cameraView.backgroundColor = night ? new Color32(10, 16, 27, 255) : new Color32(28, 37, 46, 255);
             UpdateDraftingLighting();
             foreach (var renderer in previewLitSurfaces)
@@ -392,16 +401,17 @@ namespace CityForge.UI
             previewCharacters.Clear();
             characterPreview.BeginRefresh(lot, catalog, growablePreview);
             var pausedPoses = CapturePausedPoses();
+            if(interiorActors)interiorActors.ClearBuildings();
             ClearOverlayPreview();
             if (content)
             {
                 ForgetAnimations(content);
                 content.gameObject.SetActive(false);
-                Destroy(content.gameObject);
+                DestroyPreviewObject(content.gameObject);
             }
-            foreach (var material in materials) Destroy(material);
+            foreach (var material in materials) DestroyPreviewObject(material);
             materials.Clear();
-            foreach (var mesh in pathMeshes) Destroy(mesh);
+            foreach (var mesh in pathMeshes) DestroyPreviewObject(mesh);
             pathMeshes.Clear();
             pathTargets.Clear();
             selectedPathEdges = null;
@@ -551,6 +561,8 @@ namespace CityForge.UI
                 if (asset == null || !asset.prefab || LotAssetCatalog.IsRetiredTree(asset.id) ||
                     !EraAppearance.Allows(lot, asset, previewAppearanceEra)) continue;
                 var instance = LotRuntimeLoader.InstantiateObject(item, asset, content);
+                if(interiorActors && asset.category=="Buildings" && instance.transform.childCount>0)
+                    interiorActors.Register(instance,instance.transform.GetChild(0),asset.id,lot.id+":"+item.id);
                 PrototypeRegionView.SetVehicleMotion(instance.transform, asset.id, false);
                 foreach (var child in instance.GetComponentsInChildren<Transform>(true))
                     child.gameObject.layer = PreviewLayer;
@@ -634,7 +646,7 @@ namespace CityForge.UI
                 selectedPathRenderer.sharedMaterial = opaque;
                 materials.Remove(material);
                 materials.Add(opaque);
-                Destroy(material);
+                DestroyPreviewObject(material);
             }
         }
 
@@ -684,8 +696,8 @@ namespace CityForge.UI
             if (!overlayPreview) return;
             overlayPreview.gameObject.SetActive(false);
             materials.Remove(overlayPreviewMaterial);
-            Destroy(overlayPreviewMaterial);
-            Destroy(overlayPreview.gameObject);
+            DestroyPreviewObject(overlayPreviewMaterial);
+            DestroyPreviewObject(overlayPreview.gameObject);
             overlayPreview = null;
             overlayPreviewMaterial = null;
         }
@@ -742,7 +754,7 @@ namespace CityForge.UI
             box.transform.localPosition = center;
             box.transform.localScale = scale;
             box.GetComponent<Renderer>().sharedMaterial = material;
-            Destroy(box.GetComponent<Collider>());
+            DestroyPreviewObject(box.GetComponent<Collider>());
             return box;
         }
 
@@ -846,7 +858,7 @@ namespace CityForge.UI
                 }
                 renderer.sharedMaterials = slots;
             }
-            ghostFootprint=GameObject.CreatePrimitive(PrimitiveType.Cube);ghostFootprint.name="Placement fit indicator";ghostFootprint.transform.SetParent(stage,false);ghostFootprint.layer=PreviewLayer;Destroy(ghostFootprint.GetComponent<Collider>());
+            ghostFootprint=GameObject.CreatePrimitive(PrimitiveType.Cube);ghostFootprint.name="Placement fit indicator";ghostFootprint.transform.SetParent(stage,false);ghostFootprint.layer=PreviewLayer;DestroyPreviewObject(ghostFootprint.GetComponent<Collider>());
             ghostFootprintMaterial=new Material(Shader.Find("Universal Render Pipeline/Unlit"));LotGroundTexture.ConfigureTransparentLayer(ghostFootprintMaterial,LotGroundOverlay.MaxCount+2);ghostFootprint.GetComponent<Renderer>().sharedMaterial=ghostFootprintMaterial;ghostFootprint.GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;ghostFootprint.SetActive(false);
             PauseAnimations(placementGhost.transform);
             placementGhost.SetActive(false);
@@ -858,13 +870,13 @@ namespace CityForge.UI
             {
                 ForgetAnimations(placementGhost.transform);
                 placementGhost.SetActive(false);
-                Destroy(placementGhost);
+                DestroyPreviewObject(placementGhost);
             }
-            if(ghostFootprint)Destroy(ghostFootprint);if(ghostFootprintMaterial)Destroy(ghostFootprintMaterial);ghostFootprint=null;ghostFootprintMaterial=null;
+            if(ghostFootprint)DestroyPreviewObject(ghostFootprint);if(ghostFootprintMaterial)DestroyPreviewObject(ghostFootprintMaterial);ghostFootprint=null;ghostFootprintMaterial=null;
             placementGhost = null;
             ghostAsset = null;
             ghostPointer = null;
-            foreach (var material in ghostMaterials.Values) Destroy(material);
+            foreach (var material in ghostMaterials.Values) DestroyPreviewObject(material);
             ghostMaterials.Clear();
         }
 
@@ -1250,7 +1262,7 @@ namespace CityForge.UI
             if (marquee)
             {
                 var bounds = new Rect(marquee.anchoredPosition + image.rectTransform.rect.min, marquee.sizeDelta);
-                Destroy(marquee.gameObject);
+                DestroyPreviewObject(marquee.gameObject);
                 marquee = null;
                 var ids = new HashSet<string>();
                 var view = image.rectTransform.rect;
@@ -1589,12 +1601,20 @@ namespace CityForge.UI
             }
         }
 
+        // The same viewport is used by isolated asset QA without entering Play mode.
+        private static void DestroyPreviewObject(UnityEngine.Object owned)
+        {
+            if(!owned)return;
+            if(Application.isPlaying)UnityEngine.Object.Destroy(owned);
+            else UnityEngine.Object.DestroyImmediate(owned);
+        }
+
         private void ReleaseTarget()
         {
             if (!target) return;
             if (cameraView) cameraView.targetTexture = null;
             target.Release();
-            Destroy(target);
+            DestroyPreviewObject(target);
         }
 
         private void OnEnable()
@@ -1614,15 +1634,15 @@ namespace CityForge.UI
         {
             SetFootprintCursor(-1);
             foreach (var cursor in footprintCursors)
-                if (cursor) Destroy(cursor);
+                if (cursor) DestroyPreviewObject(cursor);
             ReleaseTarget();
             ClearPlacementGhost();
-            if (scaleFigure) Destroy(scaleFigure.sharedMaterial);
-            if (stage) Destroy(stage.gameObject);
-            if (previewProfile) Destroy(previewProfile);
-            Destroy(draftingTexture);
-            foreach (var mesh in pathMeshes) Destroy(mesh);
-            foreach (var material in materials) Destroy(material);
+            if (scaleFigure) DestroyPreviewObject(scaleFigure.sharedMaterial);
+            if (stage) DestroyPreviewObject(stage.gameObject);
+            if (previewProfile) DestroyPreviewObject(previewProfile);
+            DestroyPreviewObject(draftingTexture);
+            foreach (var mesh in pathMeshes) DestroyPreviewObject(mesh);
+            foreach (var material in materials) DestroyPreviewObject(material);
         }
     }
 }

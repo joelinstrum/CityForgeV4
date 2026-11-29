@@ -47,6 +47,16 @@ namespace CityForge.World
             var profile = b.sidewalk ? sidewalkProfile : roadProfile;
             if (!profile) profile = library ? (b.sidewalk ? library.sidewalkProfile : library.roadProfile)
                 : Resources.Load<SurfaceWeatheringProfile>(b.sidewalk ? "SurfaceWeathering/Sidewalk" : "SurfaceWeathering/Road");
+            if (!b.sidewalk && !roadProfile)
+            {
+                string paving = b.id is "weathered-charcoal-asphalt" or "blacktop" ? "Asphalt"
+                    : b.id is "weathered-concrete-pavement" or "concrete" ? "Concrete" : null;
+                if (paving != null)
+                {
+                    var specific = Resources.Load<SurfaceWeatheringProfile>("SurfaceWeathering/" + paving);
+                    if (specific) profile = specific;
+                }
+            }
             if (library)
                 foreach (var entry in library.overrides)
                     if (Matches(entry,b)) profile = entry.profile;

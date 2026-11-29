@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace CityForge.UI
 {
     // Shared draft/preview UI; consumers own undo and the persistence scope.
-    internal sealed class BuildingEditorModal : MonoBehaviour
+    internal sealed partial class BuildingEditorModal : MonoBehaviour
     {
         static readonly Color Cream=new(1,.91f,.73f), Muted=new(.69f,.75f,.78f);
         RectTransform frame, content;
@@ -108,10 +108,12 @@ namespace CityForge.UI
         {Icon(p,icon,x,y+3,32);Label(p,text,x+44,y,w-44,40,27);}
         void ShowTab()
         {
+            paletteButtons.Clear();paletteLabel=null;
             weatherButtons.Clear();weatherLabel=null;windowColors.Clear();windowSurfaces.Clear();windowLabel=null;paintButtons.Clear();paintLabel=null;awningButtons.Clear();awningLabel=null;wallButtons.Clear();wallLabel=null;wallSaturationLabel=null;wallSaturationSlider=null;
             foreach(var child in content.Cast<Transform>().ToArray()){child.gameObject.SetActive(false);DestroyUI(child.gameObject);}
             for(int i=0;i<tabs.Length;i++)tabs[i].image.sprite=i==tab?ZoneModalArtwork.Gold:ZoneModalArtwork.Dark;
-            if(tab==0)
+            if(tab==0 && BuildingPalettes.Supports(catalog.Find(buildings[current].assetId))) BuildPalettes();
+            else if(tab==0)
             {
                 var viewport=Rect(content,"Appearance viewport",0,0,1046,470);
                 viewport.gameObject.AddComponent<RectMask2D>();
@@ -317,6 +319,7 @@ namespace CityForge.UI
             applyButton.interactable=apply!=null&&drafts.Any(p=>!BuildingAppearance.Same(p.Value,originals[p.Key]));
             status.text=FixedBrick?"Choose a brick texture finish, then apply your changes.":supported||AwningTintable||WallTintable?"Preview tints, then apply your changes.":"Original materials retained. Tint controls are not available for this building yet.";
             if(tab==0&&BuildingArchitecturalWeathering.Supports(catalog.Find(buildings[current].assetId))){tools.text="Appearance\nTints + weathering";status.text="Preview appearance changes, then apply to this building.";}
+            RefreshPalettes();
             if(tab==1){tools.text="Window frames\nColor + surface";status.text=frames?"Preview window finishes, then apply. Original restores the authored finish.":"Window frame customization is not available for this building yet.";}
             if(tab==3){tools.text="Choose a sign\nand preview it";status.text=applyButton.interactable?"Preview changes, then apply to this building.":"Choose a mount and browse compatible signs.";}
         }

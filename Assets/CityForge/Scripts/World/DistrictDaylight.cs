@@ -400,7 +400,8 @@ namespace CityForge.World
         }
 
         // Shared noon-only sunlight adjustment; keep exposure, ambient and phase timing independent.
-        internal const float NoonSunScale = .85f;
+        internal const float NoonSunScale = .95f;
+        internal const float NoonAmbientFillScale = 1.40f;
         private const float NoonElevation = 55f;
         private static readonly Color NoonSunColor = new Color(1f, .99f, .965f);
 
@@ -554,7 +555,9 @@ namespace CityForge.World
             return probe;
         }
 
-        internal float DistrictAmbientScale => (CalibratedAfternoon || UseBalancedNoon(View.TimeOfDay)) ? View.AfternoonAmbient : 1f;
+        internal float DistrictAmbientScale =>
+            ((CalibratedAfternoon || UseBalancedNoon(View.TimeOfDay)) ? View.AfternoonAmbient : 1f) *
+            (View.TimeOfDay == RegionTimeOfDay.Noon && !IsRegionOverview ? PrototypeRegionView.NoonAmbientFillScale : 1f);
         internal Color DistrictAmbientTint => CalibratedAfternoon || UseBalancedNoon(View.TimeOfDay)
             ? PrototypeRegionView.CalibratedAmbientTint(PrototypeRegionView.HeldDaylight(View.TimeOfDay)) : Color.white;
 
@@ -654,15 +657,16 @@ namespace CityForge.World
             var morning = PrototypeRegionView.AmbientPreset(RegionTimeOfDay.Morning);
             float noon = hour >= 6f && hour < 12f ? PrototypeRegionView.MorningLightingProgress(Mathf.InverseLerp(6f, 12f, hour)) : 0f;
             float level = Mathf.Lerp(Mathf.Lerp(night.level, morning.level, rise), 1f, noon);
+            float noonFill = Mathf.Lerp(1f, PrototypeRegionView.NoonAmbientFillScale, noon);
             var tint = Color.Lerp(Color.Lerp(night.tint, morning.tint, rise), Color.white, noon) * DistrictAmbientTint;
             RenderSettings.ambientSkyColor = Baseline.ambientSky * tint;
             RenderSettings.ambientEquatorColor = Baseline.ambientEquator * tint;
             RenderSettings.ambientGroundColor = Baseline.ambientGround * tint;
-            RenderSettings.ambientIntensity = Baseline.ambientIntensity * 1.20f * level * .90f * DistrictAmbientScale;
+            RenderSettings.ambientIntensity = Baseline.ambientIntensity * 1.20f * level * .90f * DistrictAmbientScale * noonFill;
             var probe = new SphericalHarmonicsL2();
             for (int c = 0; c < 3; c++)
             for (int k = 0; k < 9; k++)
-                probe[c, k] = Baseline.ambientSH[c * 9 + k] * (c == 2 ? 1.28f : 1.20f) * level * tint[c] * .90f * DistrictAmbientScale;
+                probe[c, k] = Baseline.ambientSH[c * 9 + k] * (c == 2 ? 1.28f : 1.20f) * level * tint[c] * .90f * DistrictAmbientScale * noonFill;
             RenderSettings.ambientProbe = probe;
         }
 

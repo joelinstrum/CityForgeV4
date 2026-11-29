@@ -9,7 +9,7 @@ namespace CityForge.Lots
         internal static float FrontageOffset(string assetId) => assetId switch
         {
             LotAssetCatalog.ArtDecoCityCenter => 180f,
-            "cf-building-italianate-brick-townhouse-001" or "cf-building-artdeco-vertical-015" or "cf-building-artdeco-bluegray-002" or "cf-building-artdeco-lightblue-013" or "cf-building-artdeco-three-column-green-003" or "cf-building-artdeco-egyptian-004" or "cf-building-artdeco-livedin-bay-001" or "cf-building-artdeco-chicago-bay-006" => 180f,
+            "cf-building-victorian-italianate-townhouse-001" or "cf-building-italianate-brick-townhouse-001" or "cf-building-artdeco-vertical-015" or "cf-building-artdeco-bluegray-002" or "cf-building-artdeco-lightblue-013" or "cf-building-artdeco-three-column-green-003" or "cf-building-artdeco-egyptian-004" or "cf-building-artdeco-livedin-bay-001" or "cf-building-artdeco-chicago-bay-006" or "cf-building-victorian-painted-lady-townhouse-001" => 180f,
             // The vertical-siding model's gabled entrance is on its +X wall.
             "v3-building-low-wealth-vertical-siding-front-gable" or "v3-building-low-wealth-front-gable-cottage" => 90f,
             "v3-building-medium-wealth-old-yeller" or "v3-building-medium-wealth-stone-house" => 90f,

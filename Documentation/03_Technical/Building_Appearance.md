@@ -328,3 +328,14 @@ fit and lot JSON roundtrip. Three FBX reimports and source geometry/UV/texture/
 seven-pose door checks passed. The GUID-stable revised native payload is installed;
 v002 remains immutable and v003 is sealed and registered. Evidence: ple
 outputs/Sandstone-Townhouse-2x5. No player saves were edited.
+
+
+### F08 coordinated palettes — November 28, 2026
+
+F08 Bow Front Right has five coordinated choices: Sage Teal (default), Oxblood, Midnight, Woodland and Graphite. In Lot Editor, place/select the F08 Facade Shell and use Edit Building → Appearance → Building Palette. Preview, Apply Changes, then save the lot. Ceramic accents/cores and every current brick wall/return change together; limestone, lanterns and surface relief remain authored. Future full-body side/rear walls must join the same explicit wall binding when authored.
+
+`BuildingPaletteProfile` opts in explicit material references on both native tiers. `BuildingPalettePaint` applies prepared albedos through per-material property blocks, preserving existing probe/emission properties and shared materials. The additive `buildingAppearance.paletteId` field persists through lot JSON, .cflot save/load, undo/redo and district appearance application. Empty restores the original; an unavailable saved ID renders the original without deleting its saved identity. New unavailable choices are rejected atomically. Existing buildings retain their prior appearance UI.
+
+Near remains 9,344 triangles; the new Medium is 6,632 (all submeshes counted). Current native routing uses Near zoom0–2 / Medium3–5. The asset is a manual-only facade shell (zone None), with an 8×8m study placement envelope; body, roof, windows, doors, Far and final whole-building footprint remain unfinished. It does not auto-grow. No player city saves were edited.
+
+Native checks include five palette/35 LOD-switch combinations, independent same-asset copies, shared-material preservation, original/missing-ID fallback, actual .cflot roundtrip/undo/redo, all five real chooser buttons/Apply, and actual LotEditorViewport noon/rear/night captures. Repeating palette albedos and normal/PBR maps must use Repeat wrap mode and correct sRGB/data import. Private art and native payloads remain ignored by git. Evidence: November28 main chat outputs/F08-Palettes.

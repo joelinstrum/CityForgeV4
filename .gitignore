@@ -339,6 +339,8 @@ venv/
 !/Assets/CityForge/Resources/Region/SurfaceWeathering.hlsl.meta
 !/Assets/CityForge/Resources/Region/SurfaceWeatheringProperties.hlsl
 !/Assets/CityForge/Resources/Region/SurfaceWeatheringProperties.hlsl.meta
+!/Assets/CityForge/Resources/Region/SurfaceWeatheringPaving.hlsl
+!/Assets/CityForge/Resources/Region/SurfaceWeatheringPaving.hlsl.meta
 !/Assets/CityForge/Resources/Region/PathMaterialInput.hlsl
 !/Assets/CityForge/Resources/Region/PathMaterialInput.hlsl.meta
 !/Assets/CityForge/Resources/SurfaceWeathering/
@@ -355,3 +357,6 @@ venv/
 !/Assets/CityForge/Shaders/Architecture/*.hlsl
 !/Assets/CityForge/Shaders/Architecture/*.txt
 !/Assets/CityForge/Shaders/Architecture/*.meta
+
+# Local scratch output; never publish generated inspection files.
+/work/
